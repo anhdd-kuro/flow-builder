@@ -2,10 +2,10 @@ name: Check
 
 # The release gate, on every pull request and push to main. A vX.Y.Z tag needs this run and the
 # Candidate run (build, sign, notarize, smoke-test) green on its exact commit
-# (scripts/release/releaseStatus.mts, REQUIRED_CHECK_JOBS; promote.mts proves it again).
+# (apps/desktop/scripts/release/releaseStatus.mts, REQUIRED_CHECK_JOBS; promote.mts proves it again).
 #
 # What it is since 1.4.25: the static checks, and the Windows risk set, the suites that failed on
-# Windows only in 1.4.24 for a Windows-only bug class (scripts/release/windowsRiskSuites.mts). The
+# Windows only in 1.4.24 for a Windows-only bug class (apps/desktop/scripts/release/windowsRiskSuites.mts). The
 # full suite is no longer here: it runs locally in the pre-push gate (release:ship refuses a commit
 # whose tree has no local gate marker) and on GitHub every night and on demand (suite.yml), and it
 # never blocks a release. Why: 1.4.24 took 7 rounds of 20 to 30 minutes of this workflow after the
@@ -44,13 +44,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm --prefix studio ci
-      - run: npm run format:check
-      - run: npm run check:policy
-      - run: node --experimental-strip-types scripts/release/windowsRiskScan.mts
-      - run: npm run typecheck
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run format:check
+      - run: pnpm run check:policy
+      - run: node --experimental-strip-types apps/desktop/scripts/release/windowsRiskScan.mts
+      - run: pnpm run typecheck
 
   # The desktop static checks with the builds (`--checks=desktop`: tsc, ESLint, Prettier, the
   # policy scan, the adapter ratchet). Linux only: their verdict does not depend on the platform.
@@ -63,13 +64,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm --prefix studio ci
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
       - run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
-      - run: xvfb-run --auto-servernum npm test -- --checks=desktop
+          sudo chown root:root apps/desktop/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 apps/desktop/node_modules/electron/dist/chrome-sandbox
+      - run: xvfb-run --auto-servernum pnpm test --checks=desktop
 
   # The Windows risk set (windowsRiskSuites.mts): about two minutes of suites that catch the
   # Windows-only bug classes a developer's Mac cannot (short temp paths, cmd.exe and .cmd shims,
@@ -83,13 +85,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm --prefix studio ci
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
       - id: risk
-        run: node --experimental-strip-types scripts/release/windowsRiskSuites.mts
+        run: node --experimental-strip-types apps/desktop/scripts/release/windowsRiskSuites.mts
       # Plain suite paths, checked by windowsRiskArguments; the list arrives through the environment.
       - shell: bash
-        run: npm test -- $SUITES
+        run: pnpm test $SUITES
         env:
           SUITES: ${{ steps.risk.outputs.suites }}

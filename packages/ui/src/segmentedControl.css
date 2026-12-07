@@ -1,0 +1,60 @@
+/* The unlayered reset clears padding. Track overrides and the measured indicator share the spacing variables. */
+.u-segmented {
+  --seg-pad: var(--space-2);
+  --seg-gap: var(--space-1);
+  padding: var(--seg-pad);
+}
+
+/* Button defaults and states use the same cascade layer as the global button rules, so the global
+   fill, spacing, font shorthand and transitions cannot override the segmented button. */
+.u-segmented-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-tight);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+.u-segmented-button:hover:not(:disabled) {
+  background: none;
+  color: var(--color-text-primary);
+}
+.u-segmented-button.is-selected {
+  color: var(--color-text-primary);
+}
+.u-segmented-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--border-width-default) var(--color-border-focus);
+}
+.u-segmented.is-disabled .u-segmented-button {
+  cursor: not-allowed;
+}
+.u-segmented.is-disabled .u-segmented-button:not(.is-selected):hover {
+  color: var(--color-text-tertiary);
+}
+
+/* Icon-only segments are centered within the button. */
+.u-segmented-button svg {
+  display: block;
+  margin: 0 auto;
+  width: 14px;
+  height: 14px;
+}
+/* Keep tooltip padding above the same reset. */
+.u-segmented-popup {
+  padding: var(--space-3) var(--space-4);
+}
+.u-segmented-popup strong {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}

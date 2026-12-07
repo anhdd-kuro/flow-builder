@@ -473,6 +473,6 @@ rather than hand-editing imports.
   Code comments cite it as "plan §".
 - [`docs/editor-core-tracker.md`](editor-core-tracker.md): step-by-step record and measurements.
 - [`docs/enforcement.md`](enforcement.md): each rule and the check that holds it.
-- [`test/README.md`](../test/README.md): running tests, the round-trip gate and the simulator.
+- [`test/README.md`](../apps/desktop/test/README.md): running tests, the round-trip gate and the simulator.
 - [`docs/archive/`](archive/): finished plans, kept for their reasoning; paths in them are from
   before the restructure.

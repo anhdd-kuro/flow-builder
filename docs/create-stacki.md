@@ -1,18 +1,21 @@
-# Publishing create-stacki
+# Building create-flow-builder
 
-For the combined Desktop and Studio release, see [release checks and recovery notes](./releases.md).
+Flow Builder's installer is named `@flow-builder/create-flow-builder`. The inherited
+upstream npm workflow is inactive in this fork. The publication notes below describe
+the upstream package. For Flow Builder, build and test a local tarball.
 
-`npm create stacki@latest` resolves to the `create-stacki` package. Its CLI and the desktop wizard
+The CLI and the Desktop wizard
 share the same release parser and transactional installer. The npm artifact bundles the Studio
 source release so a GitHub release does not have to exist first.
 
 ## Build and inspect
 
-Keep `packages/create-stacki/package.json` at the same version as root `package.json`.
-After installing root and Studio dependencies:
+Keep `packages/create-stacki/package.json` at the same version as
+`apps/desktop/package.json`. From the workspace root:
 
 ```sh
-npm run create-stacki:build
+pnpm install --frozen-lockfile
+pnpm create-stacki:build
 npm pack ./packages/create-stacki --pack-destination /tmp
 ```
 
@@ -23,10 +26,10 @@ files, and configured `cloudflare/` files. It includes unconfigured templates in
 Test the tarball against a disposable Astro project:
 
 ```sh
-npm exec --yes --package=/tmp/create-stacki-0.1.48.tgz -- create-stacki /path/to/test-site --yes
+npm exec --yes --package=/tmp/flow-builder-create-flow-builder-1.4.27.tgz -- create-flow-builder /path/to/test-site --yes
 ```
 
-## First publication
+## Upstream Stacki publication history
 
 The package must exist before configuring an npm trusted publisher. Sign in to the intended npm
 account locally; never paste tokens or passwords into source or chat.

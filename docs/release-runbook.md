@@ -1,5 +1,8 @@
 # Release runbook
 
+> This runbook describes upstream Stacki. Flow Builder release publishing is
+> inactive. Use the [local packaging commands](../README.md#packaging-installers).
+
 ```sh
 npm run release:preflight            # on a clean, up-to-date main: the full gate here (or its marker) and the Windows risk scan
 npm run release:ship                 # where the release stands, and the next step; writes nothing

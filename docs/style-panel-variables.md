@@ -35,7 +35,7 @@ How it is built:
 (with the same counts), so a new input cannot ship without this decision.
 `test/renderer/style/keywordVariables.test.js` drives the converted keyword controls.
 
-Totals: 53 files, 77 controls: 30 took variables before, 26 converted, 21 exempt (not a CSS value, or one facet of a compound value whose own field takes variables).
+The audit covers 55 files and 79 controls. Of these, 30 already supported variables, 26 gained support, and 23 have an exemption documented below.
 
 | File | Control (property) | Takes variables | Why not |
 | --- | --- | --- | --- |
@@ -117,3 +117,4 @@ Totals: 53 files, 77 controls: 30 took variables before, 26 converted, 21 exempt
 | `embed/ResolvedRows.tsx` | vertical-align dropdown | Yes (converted) |  |
 | `embed/SelectorPicker.tsx` | selector picker | No | selectors, not property values |
 | `embed/StyleCard.tsx` | state and breakpoint menus | No | which rule is edited, not a value |
+| `embed/StylexSelectionPanel.tsx` | StyleX padding | No | the verified write replaces a numeric TSX literal |

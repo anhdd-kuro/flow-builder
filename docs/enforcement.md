@@ -4,6 +4,10 @@ AGENTS.md states the rules; this page says which machine holds each one, so a re
 rule that cannot be broken from one that relies on review. Everything below runs the same way for
 a person, for Claude Code, for Codex, and for Pi, because every gate calls the same code.
 
+Desktop tooling, source and test paths in this document are relative to `apps/desktop/`.
+Run the pnpm commands from the workspace root. The release commands that publish
+to upstream remain restricted to upstream.
+
 ## Gates
 
 | Gate | When | What runs | Can it be skipped? |
@@ -13,37 +17,38 @@ a person, for Claude Code, for Codex, and for Pi, because every gate calls the s
 | Agent stop | When an agent tries to finish | Changed-file formatting, scan and lint; Studio's whole check when Studio's sources changed; all Desktop compiler targets and test source paths | After 3 refusals for the same findings the session may end, and the human is told; new findings start a new round |
 | `pre-commit` | `git commit` | Prettier check, scan, ESLint on staged files | `--no-verify`, which agent hooks refuse |
 | `commit-msg` | `git commit` | Typed subject ≤ 72 characters, blank line, body | As above |
-| Local development | `npm run dev` or `npm run check:local` | All Desktop compiler targets, full lint, formatting, policy, test source paths, Studio static checks | Run directly at any time |
-| `pre-push` | `git push` | The full gate: clean builds, Desktop and Studio static checks and every suite; a pushed version tag (`refs/tags/v<digit>…`) then runs the Linux preflight. Skipped only when every pushed tree already passed the full gate here (a marker keyed by tree hash and gate version, `scripts/gate/gateMarker.ts`); `npm run check:local` (and the static Linux preflight for a tag) still runs. Since 1.4.25 this is where the full suite blocks | As above |
-| Release (`npm run release:preflight`, `npm run release:ship`) | Every release | Preflight runs the Windows risk scan and the full gate on a clean checkout of `origin/main` (or finds its marker). Ship bumps and tags only when that tree (or a version-only bump's parent) has a local gate marker (`scripts/release/localGate.mts`), and `Check` and `Candidate` are green on the exact SHA (`promote.mts` proves those two again before publishing) | None: `release.yml` refuses to publish without both proofs |
-| CI release gate (`check.yml`) | Every pull request and push to `main` | Format, policy scan, Windows risk scan (`scripts/release/windowsRiskScan.mts`), both type-check programs, the desktop static checks with builds (`npm test -- --checks=desktop`), and the Windows risk set (`scripts/release/windowsRiskSuites.mts`, the suites that failed on Windows only in 1.4.24) | **No**, once `main` requires the `Check` workflow |
+| Local development | `pnpm dev` or `pnpm check:local` | All Desktop compiler targets, full lint, formatting, policy, test source paths, Studio static checks | Run directly at any time |
+| `pre-push` | `git push` | The full gate: clean builds, Desktop and Studio static checks and every suite; a pushed version tag (`refs/tags/v<digit>…`) then runs the Linux preflight. Skipped only when every pushed tree already passed the full gate here (a marker keyed by tree hash and gate version, `scripts/gate/gateMarker.ts`); `pnpm check:local` (and the static Linux preflight for a tag) still runs. Since 1.4.25 this is where the full suite blocks | As above |
+| Release (`pnpm release:preflight`, `pnpm release:ship`) | Every release | Preflight runs the Windows risk scan and the full gate on a clean checkout of `origin/main` (or finds its marker). Ship bumps and tags only when that tree (or a version-only bump's parent) has a local gate marker (`scripts/release/localGate.mts`), and `Check` and `Candidate` are green on the exact SHA (`promote.mts` proves those two again before publishing) | None: `release.yml` refuses to publish without both proofs |
+| CI release gate (`check.yml`) | Every pull request and push to `main` | Format, policy scan, Windows risk scan (`scripts/release/windowsRiskScan.mts`), both type-check programs, the desktop static checks with builds (`pnpm test --checks=desktop`), and the Windows risk set (`scripts/release/windowsRiskSuites.mts`, the suites that failed on Windows only in 1.4.24) | **No**, once `main` requires the `Check` workflow |
 | Candidate (`candidate.yml`) | Every push to `main` while its version is unreleased | Build, sign, notarize; start the packaged app on macOS and Windows (`scripts/release/packagedSmoke.ts`) and the installed Linux packages (`linuxSmoke.ts`); check the update feeds | No: the tag needs it green on the exact SHA |
-| Full suite (`suite.yml`, `npm test -- --shard=k/4`) | Every night and on demand | Exactly `npm test` on all three platforms (`scripts/gate/testShard.ts`); a red night opens or comments on one issue. Does not block a release | Not a gate |
-| Nightly tier (`npm test -- --tier=nightly`) | Every night (`nightly.yml`, all three platforms; a red night opens or comments on one issue) | The endurance suites marked `tier: 'nightly'` in `scripts/gate/testSuites.ts`, which `npm test`, the shards and pre-push leave out; `test/scripts/gate/testTiers.test.ts` proves every suite is in exactly one tier | Not a gate since 1.4.25 |
+| Full suite (`suite.yml`, `pnpm test --shard=k/4`) | Every night and on demand | Exactly `pnpm test` on all three platforms (`scripts/gate/testShard.ts`); a red night opens or comments on one issue. Does not block a release | Not a gate |
+| Nightly tier (`pnpm test --tier=nightly`) | Every night (`nightly.yml`, all three platforms; a red night opens or comments on one issue) | The endurance suites marked `tier: 'nightly'` in `scripts/gate/testSuites.ts`, which `pnpm test`, the shards and pre-push leave out; `test/scripts/gate/testTiers.test.ts` proves every suite is in exactly one tier | Not a gate since 1.4.25 |
 | Quarantine (`scripts/gate/quarantine.json`) | Every gate run | A listed suite's failure is reported and tolerated only with an owner, a reason, two red run URLs and an expiry at most 7 days after it was added; an expired, invalid or protected (correctness, safety, data-write) entry fails the gate (`scripts/gate/quarantine.ts`) | Renewing an entry needs a new commit with a new reason |
 
 The adapters are thin: `.claude/settings.json` and `.codex/hooks.json` call
 `scripts/agent/{claude,codex}.mts`; `.pi/extensions/stacki-policy/` imports the same modules. Git
-hooks live in `.githooks/` and are installed by `npm install` (`scripts/policy/installGitHooks.mts`).
+hooks live in the workspace root `.githooks/` and the Desktop postinstall
+registers them during `pnpm install` (`scripts/policy/installGitHooks.mts`).
 
 Commands for people and agents:
 
-- `npm run check:changed` — what the stop hook runs. Use it before you finish.
-- `npm run check:local` — fast, repository-wide checks before starting development.
-  `npm run dev` runs these automatically before building and launching the app.
-- `npm run typecheck` — checks the root, scripts, contracts, Electron, preload and preview
+- `pnpm check:changed` — what the stop hook runs. Use it before you finish.
+- `pnpm check:local` — fast, repository-wide checks before starting development.
+  `pnpm dev` runs these automatically before building and launching the app.
+- `pnpm typecheck` — checks the Desktop renderer, scripts, contracts, Electron, preload and preview
   compiler configurations with separate incremental caches. The broad root program alone
   cannot catch differences in the build targets' library and module settings.
-- `npm run check:policy` — the repository policy scan.
-- `npm run lint`, `npm run typecheck`, `npm run format` — the individual tools.
+- `pnpm check:policy` — the repository policy scan.
+- `pnpm lint`, `pnpm typecheck`, `pnpm format` — the individual tools.
 - Files this clone hides from git for itself (`.git/info/exclude`, the global excludes file; a
   local notes folder, say) are skipped by every gate, not only by the scan: ESLint's config ignores
   them (`scripts/policy/gitExcludes.mts`), and Prettier runs over git's file list
-  (`scripts/policy/formatTree.mts`, behind `npm run format`, `format:check`, `check:local` and the
+  (`scripts/policy/formatTree.mts`, behind `pnpm format`, `format:check`, `check:local` and the
   gate) because it walks the folder and reads no exclude list. `.gitignore` and `.prettierignore`
   apply as before, so a clean checkout is checked exactly as it was.
-- `env -u ELECTRON_RUN_AS_NODE npm test` — the full gate CI runs.
-- `env -u ELECTRON_RUN_AS_NODE npm test -- <suite or folder/>` — only the named suites, for
+- `env -u ELECTRON_RUN_AS_NODE pnpm test` — the full gate CI runs.
+- `env -u ELECTRON_RUN_AS_NODE pnpm test <suite or folder/>` — only the named suites, for
   iterating. It builds over the existing tree (incrementally) and skips the clean and the
   whole-tree static checks, so it is no substitute for `check:changed` or the full gate
   (`scripts/gate/gatePlan.ts`).
@@ -56,9 +61,10 @@ clean dependency installation and all three operating systems; local checks cove
 
 ### The gate files
 
-Some files define the gates themselves: `AGENTS.md`, `CLAUDE.md`, `eslint.config.mjs`, the
-Prettier config, every `tsconfig*.json`, `scripts/{eslintPlugin,policy,agent}/`, `.githooks/`,
-the agent configs, `.github/workflows/`, `shared/core/limits.ts`, and this page. An agent that edits one
+The gate files include `AGENTS.md`, `CLAUDE.md`, `apps/desktop/eslint.config.mjs`,
+`apps/studio/eslint.config.ts`, the Prettier config, every `tsconfig*.json`,
+`apps/desktop/scripts/{eslintPlugin,policy,agent}/`, the root `.githooks/`,
+the agent configs, `.github/workflows/`, `apps/desktop/shared/core/limits.ts`, and this page. An agent that edits one
 — with an edit tool, or with a shell command that writes it — is stopped for a human decision:
 Claude Code asks; Codex and Pi refuse and tell the agent to ask. A human who starts an agent with
 `STACKI_ALLOW_POLICY_EDITS=1` has approved such edits for that session (the agent cannot set it:

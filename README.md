@@ -1,10 +1,10 @@
-# Stacki
+# Flow Builder
 
 Visual Builder for Astro.
 
 A shared visual editor for [Astro](https://astro.build): desktop apps for Mac, Windows, and Linux, and a project-owned Studio hosted on Cloudflare.
 
-MIT licensed — fork it, build on it, ship your own version.
+Flow Builder is an MIT-licensed fork of [Stacki by Timothy Ricks](https://github.com/flowtricks/stacki). See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Features
 
@@ -21,45 +21,50 @@ MIT licensed — fork it, build on it, ship your own version.
 
 ## Running in development
 
+Use Node.js 22.19 or newer and the pnpm version pinned in [package.json](package.json).
+Run these commands from the workspace root.
+
 ```bash
-npm ci
-npm --prefix studio ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-`npm run dev` starts Vite (renderer hot reload) and launches Electron against it.
+`pnpm dev` starts Vite with renderer hot reload and launches Electron against it.
 
 To run against a production build of the UI:
 
 ```bash
-npm start
+pnpm start
 ```
 
 ## Shared Studio source
 
-The root `src`, `shared`, and `electron` directories are the canonical editor.
-`studio/` contains collaboration, Cloudflare hosting, and browser transport adapters.
-`npm run studio:build` assembles the shared editor into `studio/vendor/stacki` before
-building; never maintain that generated copy by hand. Native filesystem writes stay
-in Electron. Hosted writes go through the authenticated Cloudflare Container draft.
+`apps/desktop/` holds the canonical editor in `src/`, `shared/`, and `electron/`.
+`apps/studio/` contains collaboration, Cloudflare hosting, and browser transport adapters.
+The workspace packages in `packages/core`, `packages/editor`, and `packages/ui`
+own the page contract, stylesheet write pipeline, and segmented control.
+`pnpm studio:build` generates `apps/studio/vendor/stacki` from the canonical editor and
+its Studio adapters and shared packages before building. Native filesystem writes stay in Electron.
+Hosted writes go through the authenticated Cloudflare Container draft.
 
 The desktop installation uses its own editor version for every project it opens.
 Each website can separately pin and customize its hosted Studio source. Releases
 are opt-in per website and replace all Studio customizations while retaining the
 website, deployment configuration, secrets, and drafts. See
-[Studio releases and updates](studio/docs/releases.md).
+[Studio releases and updates](apps/studio/docs/releases.md).
 
 ```sh
-npm run studio:install
-npm --prefix studio/test/fixtures/site ci --ignore-scripts
-npm run studio:dev
-npm test                   # both packages' strict checks and test suites
-npm run check:changed      # routes changed files to their package checks
-npm run studio:release     # versioned source bundle
+npm --prefix apps/studio/test/fixtures/site ci --ignore-scripts
+pnpm studio:dev
+pnpm test                  # both apps' strict checks and test suites
+pnpm check:changed         # routes changed files to their package checks
+pnpm studio:release        # versioned source bundle
 ```
 
-Studio uses its own dependency lockfile so native modules never enter its cloud
-installation. Both artifacts use the root Stacki version and the same release feed.
+The workspace has one `pnpm-lock.yaml`. The Studio release bundle also carries
+an npm manifest and lockfile so a website can install Studio with `npm ci`
+outside the workspace. Both artifacts use the Desktop package version and the
+fork's release feed.
 
 ## Packaging installers
 
@@ -67,46 +72,47 @@ If you're building for yourself or from a fork, use the unsigned build — it
 needs no Apple Developer account and no certificates:
 
 ```bash
-npm run dist:mac:unsigned   # .dmg + .zip, no signing (build on macOS)
-npm run dist:win            # NSIS installer (build on Windows)
-npm run dist:linux          # x64 .AppImage + .deb (build on Linux)
+pnpm dist:mac:unsigned   # .dmg + .zip, no signing (build on macOS)
+pnpm dist:win            # NSIS installer (build on Windows)
+pnpm dist:linux          # x64 .AppImage + .deb (build on Linux)
 ```
 
-Output lands in `release/`. macOS will warn the first time you open an
+Output lands in `apps/desktop/release/`. macOS will warn the first time you open an
 unsigned build; right-click the app and choose Open to get past Gatekeeper.
 
 The signed variants are for maintainers with the release certificates:
 
 ```bash
-npm run dist:mac   # requires a Developer ID cert + notarization credentials
+pnpm dist:mac   # requires a Developer ID cert + notarization credentials
 ```
 
 ## Releases
 
-Official builds are published by CI, not from anyone's laptop. Pushing a
-`v*` tag runs `.github/workflows/release.yml`, which builds a signed and
-notarized macOS builds for Apple Silicon and Intel, a Windows installer, and Linux x64
-AppImage and Debian packages, plus a versioned Studio source bundle. It uploads them to the
-`stacki-releases` repo and only
-makes the release visible once every platform has landed and the Linux
-packages pass installed-app smoke tests. Shipped apps auto-update from that feed via
-`electron-updater`.
+Desktop updates and the Studio catalog use [Flow Builder GitHub Releases](https://github.com/anhdd-kuro/flow-builder/releases).
+The upstream release and npm publish workflows are inactive in the fork. Until
+the fork has its own release credentials and publishing workflows, use the local
+packaging commands above and `pnpm studio:release` for a Studio source bundle in
+`apps/studio/release/`.
+
+Flow Builder continues to read `.stacki/` metadata and handle `stacki://` links.
+If both apps are installed, the operating system chooses which app handles that
+scheme. The Stacki Marketplace and GitHub connection broker still use their
+upstream endpoints. Flow Builder Desktop has no usage-count endpoint.
 
 ## Linux installation
 
-Download the `.deb` or `.AppImage` from the
-[latest release](https://github.com/flowtricks/stacki-releases/releases/latest).
-Official Linux builds support x86-64 desktops. The native terminal is built on
-Ubuntu 22.04; installed packages are tested on Ubuntu 22.04 and 24.04.
+Build the `.deb` or `.AppImage` with `pnpm dist:linux` on an x86-64 Linux machine.
+The candidate workflow builds the native terminal on Ubuntu 22.04 and tests
+installed packages on Ubuntu 22.04 and 24.04.
 
 On Ubuntu or Debian, install the `.deb` with your package manager:
 
 ```bash
-sudo apt install ./stacki_VERSION_amd64.deb
+sudo apt install ./apps/desktop/release/flow-builder_VERSION_amd64.deb
 ```
 
-Replace `VERSION` with the downloaded version. Open Stacki from the application
-menu or run `stacki`. The installer configures Chromium's sandbox helper, including
+Replace `VERSION` with the package version. Open Flow Builder from the application
+menu or run `flow-builder`. The installer configures Chromium's sandbox helper, including
 on Ubuntu 24.04. Updates use the same in-app update menu and may request your
 administrator password to replace the installed package.
 
@@ -114,8 +120,8 @@ For other compatible glibc-based distributions, make the AppImage executable
 and launch it:
 
 ```bash
-chmod +x Stacki-VERSION.AppImage
-./Stacki-VERSION.AppImage
+chmod +x apps/desktop/release/Flow-Builder-VERSION.AppImage
+./apps/desktop/release/Flow-Builder-VERSION.AppImage
 ```
 
 Keep it in a writable folder so automatic updates can replace it. AppImages
@@ -126,7 +132,7 @@ or XWayland; native Wayland and ARM64 packages are not currently tested.
 
 Building from source on Linux additionally needs Python 3, make, and a C++
 compiler for `node-pty` (`sudo apt install build-essential python3` on Ubuntu).
-Use Node.js 22.18 or newer to build Stacki. Build installers on Linux itself so
+Use Node.js 22.19 or newer to build the workspace. Build installers on Linux itself so
 the terminal contains a Linux native module, rather than a Mac or Windows binary.
 
 The install script backports the temporary-keychain password fix from
@@ -141,14 +147,14 @@ triggered from forks — so a fork can build and run everything here, but
 cannot produce a build signed with the official identity. That's intended.
 
 If you fork this and publish your own builds, change `build.appId` and
-`build.publish` in `package.json` to your own identifiers so your releases
+`build.publish` in `apps/desktop/package.json` to your own identifiers so your releases
 don't collide with the official update feed.
 
 ## Contributing
 
 Issues and pull requests are welcome. A few notes:
 
-- `npm run dev` is all you need for day-to-day work — no credentials required.
+- `pnpm dev` starts day-to-day development without credentials.
 - Please don't add workflows that use `pull_request_target`, or any workflow
   that exposes secrets to code from a fork.
 - Report security issues privately to the maintainer rather than opening a
@@ -158,7 +164,7 @@ Issues and pull requests are welcome. A few notes:
 
 A lean, nothing-required plan for stronger real-app verification is in [`docs/verification/`](./docs/verification/README.md). It is a proposal; none of it is built and none of it blocks a change.
 
-## Requirements
+## Requirements for working on a site
 
 - Node.js 18+ and npm (the app shells out to `npm install` / `astro dev` for opened projects)
 - `git` for version control features
@@ -174,20 +180,17 @@ rewritten destructively.
 
 ## Repository layout
 
-`src/` is the renderer: layers (`lib`, `ipc`, `editor`, `ui`, `app`) and one
-folder per feature in `src/features/`. `electron/` is the main process in
-areas (`parse`, `documents`, `content`, …), `shared/` the contracts between
-them, `scripts/` the tooling, and `test/` mirrors all four. The map and the
-rules that hold it are in `docs/codebase.md` ("Directory map").
+- `apps/desktop/` holds the Electron main process, renderer, shared contracts,
+  resources, tooling, and tests. The renderer keeps its layers and feature
+  folders under `src/`. [Directory map](docs/codebase.md#directory-map)
+- `apps/studio/` holds the web editor, server, preview integration, and Cloudflare deployment.
+- `packages/create-stacki/` builds the `create-flow-builder` installer for existing Astro sites.
+- Root package scripts route common commands to the relevant workspace app.
 
 ## Build output
 
-`npm run build` starts from a clean `dist/` directory and writes the Electron
-CommonJS runtime to `dist/electron/`, shared contracts to `dist/shared/`, and
-the Vite renderer to `dist/renderer/`. Content workers and runtime icons are
-copied under `dist/` too. `npm run dev` rebuilds the runtime and serves the
-renderer through Vite. Only `dist/` needs ignoring for compiler output;
-JavaScript files elsewhere in the repository are authored source.
-
-Use `npm run build:clean` to remove generated output. Build before running an
-individual runtime test; `npm test` performs the clean build automatically.
+`pnpm build` writes the Electron runtime, contracts, and Vite renderer under
+`apps/desktop/dist/`. `pnpm studio:build` writes the web app under `apps/studio/dist/`.
+`pnpm dev` rebuilds the Electron runtime and serves the renderer through Vite.
+Use `pnpm build:clean` to remove generated Desktop output. `pnpm test` performs
+the clean build before running the full gate.

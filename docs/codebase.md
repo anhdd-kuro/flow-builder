@@ -4,6 +4,9 @@
 conversion on `main`, following PR #26 and `v0.1.26`. Sections marked
 "migration" describe in-flight work; see `docs/archive/migration-tracker.md` for verification.
 
+Desktop source, tooling and test paths in this document are relative to
+`apps/desktop/`. The Studio app lives in `apps/studio/`.
+
 ## What Stacki is
 
 Stacki is a **visual builder for Astro projects** — a desktop app (Electron,

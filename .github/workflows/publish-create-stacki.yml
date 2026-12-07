@@ -17,6 +17,8 @@ env:
 
 jobs:
   preflight:
+    # This workflow's trusted publishing registration belongs to upstream Stacki.
+    if: github.repository == 'flowtricks/stacki'
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -58,32 +60,34 @@ jobs:
           package-manager-cache: false
       # The suite already passed this exact commit in check.yml on every platform
       # (release.yml waited for that before it published), so it runs here only
-      # when that cannot be shown (scripts/release/releasePlan.mts). The package
+      # when that cannot be shown (apps/desktop/scripts/release/releasePlan.mts). The package
       # build and the pack below always run.
       - id: plan
-        run: node --experimental-strip-types scripts/release/releasePlan.mts --sha="$GITHUB_SHA" --wait-minutes=30 --force-tests=false
+        run: node --experimental-strip-types apps/desktop/scripts/release/releasePlan.mts --sha="$GITHUB_SHA" --wait-minutes=30 --force-tests=false
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm install --global npm@11.21.2
-      - run: npm ci
-      - run: npm --prefix studio ci
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
       # The bake tests' fixture site, outside the Studio verify's time-limited test batches (check.yml says why).
       - if: steps.plan.outputs.run_tests == 'true'
-        run: npm --prefix studio/test/fixtures/site ci --ignore-scripts --no-audit --no-fund
+        run: npm --prefix apps/studio/test/fixtures/site ci --ignore-scripts --no-audit --no-fund
       - if: steps.plan.outputs.run_tests == 'true'
         run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          sudo chown root:root apps/desktop/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 apps/desktop/node_modules/electron/dist/chrome-sandbox
       - if: steps.plan.outputs.run_tests == 'true'
-        run: xvfb-run --auto-servernum npm test
-      - run: npm run create-stacki:build
+        run: xvfb-run --auto-servernum pnpm test
+      - run: pnpm run create-stacki:build
       - id: pack
         run: |
           set -euo pipefail
           directory="${RUNNER_TEMP}/package"
           mkdir -p "${directory}"
           npm pack ./packages/create-stacki --pack-destination "${directory}"
-          tarball="create-stacki-$(node -p "require('./packages/create-stacki/package.json').version").tgz"
+          tarball="flow-builder-create-flow-builder-$(node -p "require('./packages/create-stacki/package.json').version").tgz"
           sha256="$(sha256sum "${directory}/${tarball}" | cut -d ' ' -f 1)"
           echo "tarball=${tarball}" >> "${GITHUB_OUTPUT}"
           echo "sha256=${sha256}" >> "${GITHUB_OUTPUT}"

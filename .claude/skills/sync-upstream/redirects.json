@@ -1,0 +1,6 @@
+{
+  "src/features/style/model/webflow.ts": {
+    "queueFileWrite": "packages/editor/src/style/index.ts#createStylesheetWriteQueue",
+    "writeFileNow": "packages/editor/src/style/index.ts#writeStylesheet"
+  }
+}
