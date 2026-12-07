@@ -4,7 +4,7 @@ import { parseRenameFolders } from '../../../vendor/stacki/shared/properties/pag
 import { parseWorkspaceId } from '../../shared/workspaceIdentity';
 import { parseScanPages, type ScanPage } from '../../../vendor/stacki/shared/properties/projectScan';
 import { parseProjectRendering, type ProjectRendering } from '../../../vendor/stacki/shared/properties/pageRendering';
-import { parseNumericBindings, type NumericStyleBinding } from '../../shared/numericStyleProtocol';
+import { parseNumericBindings, type NumericStyleBinding } from '../preview/numericStyleProtocol';
 import { responseError, StudioRequestError } from '../../shared/responseError';
 import { parseField, type PropField } from '../../../vendor/stacki/shared/properties/propSchema';
 import { beginOperation } from '../session/activity';

@@ -2,7 +2,7 @@ import { studioTranslate } from '../../shared/studioTranslate';
 import { readFile, rm, stat } from 'node:fs/promises';
 import { storedUpload } from '../../shared/assetStateContract';
 import path from 'node:path';
-import { safePath } from '../../shared/projectFiles';
+import { safePath } from '../project/projectFiles';
 import { record, string } from '../../shared/validation';
 import type { PublishedFile } from '../publishing/publishSource';
 import { SerialQueue } from '../../shared/serialQueue';

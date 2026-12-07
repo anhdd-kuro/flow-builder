@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { numericStyleBindings } from '../src/features/preview/numericStyleBindings';
-import { parseNumericBindings } from '../src/shared/numericStyleProtocol';
+import { parseNumericBindings } from '../src/features/preview/numericStyleProtocol';
 const heading = await readFile('test/fixtures/site/src/components/typography/Heading.astro', 'utf8');
 test('direct numeric width binding is read from Astro without changing its fields', () => {
   assert.deepEqual(numericStyleBindings(heading), [{ prop: 'maxWidth', variable: '--_mw', unit: 'ch', marker: '0.0.0' }]);

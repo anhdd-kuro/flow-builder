@@ -18,6 +18,8 @@ Flow Builder edits Astro projects through an Electron Desktop app and the Studio
 
 ## References
 
+Numbered rule references in tooling and diagnostics point to the coding standards below.
+
 | Read | When |
 | --- | --- |
 | [Coding standards](.agents/CODING_STANDARDS.md) | Writing or reviewing TypeScript, boundaries, state or module structure |

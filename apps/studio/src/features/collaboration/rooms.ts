@@ -30,7 +30,7 @@ import { applyEdits, parseAction } from '../source/source';
 import { BatchedWriter } from '../storage/batchedWriter';
 import { DraftStorage } from '../storage/draftStorage';
 import { SerialQueue } from '../../shared/serialQueue';
-import { readSource, preparePath } from '../../shared/projectFiles';
+import { readSource, preparePath } from '../project/projectFiles';
 import { ADMIN_VIEW, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { assertComponentInsertAllowed, assertDocumentActionAllowed, assertDocumentChangeAllowed, assertEditorContentAllowed } from '../roles/documentAccess';
 import { EditorUndo } from '../roles/editorUndo';

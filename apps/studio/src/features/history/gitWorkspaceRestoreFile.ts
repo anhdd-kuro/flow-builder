@@ -15,7 +15,7 @@ import { assertDocumentChangeAllowed, assertEditorContentAllowed } from '../role
 import { CodeRefusal, fileKind, writesCode } from '../roles/codeGuard';
 import { assertRoleWrite } from '../roles/writeRules';
 import { changeFiles } from '../project/changeFiles';
-import { readSource } from '../../shared/projectFiles';
+import { readSource } from '../project/projectFiles';
 import { sourcePath } from '../../shared/validation';
 import { gitRevision, gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import type { GitWorkspaceState } from './gitWorkspace';

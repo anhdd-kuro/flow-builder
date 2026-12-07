@@ -10,7 +10,7 @@ import { filePath, supportedSource } from '../../shared/validation';
 import { readAssetState, saveAssetState } from '../assets/assetState';
 import { searchFile } from '../../shared/assetStateContract';
 import type { createRooms } from '../collaboration/rooms';
-import { preparePath, safePath } from '../../shared/projectFiles';
+import { preparePath, safePath } from '../project/projectFiles';
 import { forgetAsset, storeUpload } from '../storage/assetStorage';
 
 type Rooms = ReturnType<typeof createRooms>;

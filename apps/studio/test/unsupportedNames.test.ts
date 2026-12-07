@@ -10,7 +10,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { scanProject } from '../src/features/project/projectServer';
-import { readListedSource, readSource, safePath } from '../src/shared/projectFiles';
+import { readListedSource, readSource, safePath } from '../src/features/project/projectFiles';
 import { readSources } from '../src/features/bake/bakeSite';
 import { scanComponentUsage } from '../src/features/components/componentUsageServer';
 import { scanProjectVariables, variableRoutes } from '../src/features/variables/variableServer';

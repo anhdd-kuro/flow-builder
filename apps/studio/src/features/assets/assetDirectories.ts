@@ -1,6 +1,6 @@
 import { ReferencedError } from '../../shared/referencedError';
 import { readdir } from 'node:fs/promises';
-import { safePath } from '../../shared/projectFiles';
+import { safePath } from '../project/projectFiles';
 import { managedAsset } from '../../shared/assetStateContract';
 
 // Validate every directory entry before a move; the generic project scan skips

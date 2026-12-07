@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { runChild } from '../policy/child.mts';
-import { repositoryPath, tokenize, writeUnits } from './core.mts';
+import { COMMAND_CHARS_MAX, repositoryPath, tokenize, writeUnits } from './core.mts';
 import { field, type HookPayload } from './payload.mts';
 
 const MAPPING_SKILL = '.agents/skills/sync-upstream/SKILL.md';
@@ -88,6 +88,9 @@ function diffRemovesDeclaration(lines: readonly string[]): boolean {
 }
 
 function movedTrackedFile(root: string, cwd: string, command: string): boolean {
+  if (command.length > COMMAND_CHARS_MAX) {
+    return false;
+  }
   if (!/(?:^|[\s;&|])mv\s/.test(command)) {
     return false;
   }

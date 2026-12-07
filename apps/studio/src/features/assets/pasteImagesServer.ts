@@ -14,7 +14,7 @@ import {
   type PasteImportResult,
 } from '../../../vendor/stacki/shared/properties/pasteImport';
 import { saveAsset } from '../storage/assetStorage';
-import { safePath } from '../../shared/projectFiles';
+import { safePath } from '../project/projectFiles';
 import { assetFolderPath } from './assetFolders';
 import { readAssetState, saveAssetState } from './assetState';
 import { managedAsset } from '../../shared/assetStateContract';

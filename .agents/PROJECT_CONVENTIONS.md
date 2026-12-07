@@ -7,6 +7,10 @@
 - `packages/` holds workspace contracts, the shared UI and editor packages, and the CLI publication package.
 - A feature owns the code that changes together. Put genuinely shared code in a lower layer or expose a named entry point. See [Coding standards §16](CODING_STANDARDS.md#16-file-organization--order-matters).
 
+## Agent checkout
+
+Claude Code discovers instructions through `CLAUDE.md` and skills through `.claude/skills`. Both paths require a symlink-enabled checkout. On Windows, enable symlink support before checkout and verify that both aliases resolve to their targets before starting Claude Code.
+
 ## Upstream
 
 Use the [sync-upstream skill](skills/sync-upstream/SKILL.md) when moving or splitting an upstream-owned source file, moving a source symbol to another file, or porting changes from Stacki. Record affected paths and symbols in the mapping beside the skill. Add a new canonical Desktop source to Studio's inventory if a vendored module imports it. Keep the upstream base pinned during fork-only refactors.

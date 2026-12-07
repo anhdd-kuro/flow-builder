@@ -62,7 +62,7 @@ clean dependency installation and all three operating systems; local checks cove
 ### The gate files
 
 The gate files include `AGENTS.md`, `CLAUDE.md`, `apps/desktop/eslint.config.mjs`,
-`apps/studio/eslint.config.ts`, the standards references indexed in `AGENTS.md`, the Prettier config, every `tsconfig*.json`,
+`apps/studio/eslint.config.ts`, the four standards documents under `.agents/`, the Prettier config, every `tsconfig*.json`,
 `apps/desktop/scripts/{eslintPlugin,policy,agent}/`, the root `.githooks/`,
 the agent configs, `.github/workflows/`, `apps/desktop/shared/core/limits.ts`, and this page. An agent that edits one
 — with an edit tool, or with a shell command that writes it — is stopped for a human decision:

@@ -1,5 +1,5 @@
 import { readFile, writeFile, rm } from 'node:fs/promises';
-import { preparePath, safePath } from '../../shared/projectFiles';
+import { preparePath, safePath } from './projectFiles';
 import type { createRooms } from '../collaboration/rooms';
 
 export interface FileChange {

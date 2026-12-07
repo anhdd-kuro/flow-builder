@@ -1,8 +1,8 @@
 import { opendir, readFile, realpath, stat, mkdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
-import { sourcePath, filePath } from './validation';
-import { isDataFile, sourceBytesMax } from './dataFileLimit';
-import { dataFileTooLarge } from './dataFileRefusal';
+import { sourcePath, filePath } from '../../shared/validation';
+import { isDataFile, sourceBytesMax } from '../../shared/dataFileLimit';
+import { dataFileTooLarge } from '../../shared/dataFileRefusal';
 
 export async function safePath(root: string, relative: string): Promise<string> {
   filePath(relative);

@@ -6,7 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promis
 import path from 'node:path';
 import os from 'node:os';
 import { scanProject } from '../src/features/project/projectServer';
-import { safePath } from '../src/shared/projectFiles';
+import { safePath } from '../src/features/project/projectFiles';
 import { loadInsertionDefaults } from '../src/features/settings/loadDefaults';
 import { componentInsertionEdits } from '../src/features/source/componentInsertion';
 import { applyEdits } from '../src/features/source/source';

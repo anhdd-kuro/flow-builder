@@ -36,6 +36,7 @@ test('a queued commit carries the latest CSS and finishes before a scheduled rea
   const waiting = queue.write(document, filePath, 'live');
   document.css = latest;
   const committed = queue.write(document, filePath, 'commit');
+  assert.equal(committed, waiting, 'coalesced callers await the same write');
   const reloaded = queue.afterPending(filePath, async () => source);
   assert.equal(writes.length, 1);
   release.resolve();

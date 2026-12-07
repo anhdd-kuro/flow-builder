@@ -2,7 +2,7 @@ import { metadataFiles } from '../settings/projectMetadata';
 import type { ChatInput } from './chatContracts';
 import { parse } from '@astrojs/compiler';
 import { record, string, sourcePath, MAX_SOURCE } from '../../shared/validation';
-import { readSource, walk } from '../../shared/projectFiles';
+import { readSource, walk } from '../project/projectFiles';
 
 export interface ProposedChange {
   readonly file: string;

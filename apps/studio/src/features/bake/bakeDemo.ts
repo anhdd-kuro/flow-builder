@@ -7,7 +7,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Result } from '../../../vendor/stacki/shared/core/result';
 import { MEDIA_EXT } from '../../shared/assetStateContract';
-import { supportedPath, walk } from '../../shared/projectFiles';
+import { supportedPath, walk } from '../project/projectFiles';
 import { BAKE_RUNTIME_DIRECTORY } from './bakeProtocol';
 import { ASSET_URL_LIMITS, BAKE_ASSET_URLS_FILE, matchAssetURLs, parseAssetURLs, type HashedFile } from './bakeAssetURLs';
 import { bakeSite as bakeDocuments, type BakeError, type BakeOptions, type BakeReport } from './bakeSite';

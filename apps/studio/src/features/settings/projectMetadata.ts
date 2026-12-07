@@ -7,7 +7,7 @@ import {
   validateMetadata,
   type MetadataKind,
 } from '../../../vendor/stacki/shared/properties/projectMetadata';
-import { readSource, preparePath, safePath } from '../../shared/projectFiles';
+import { readSource, preparePath, safePath } from '../project/projectFiles';
 import { parseDefaultsSource } from '../../../vendor/stacki/shared/properties/componentDefaults';
 import { relinkDefaultAssets } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
 import { parseComponentCanvasSource, relinkCanvasAssets, serializeComponentCanvas } from '../../../vendor/stacki/shared/properties/componentCanvas';

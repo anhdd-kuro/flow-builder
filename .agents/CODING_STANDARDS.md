@@ -2,6 +2,8 @@
 
 Paths under `src/`, `electron/`, `shared/`, `scripts/` and `test/` are relative to `apps/desktop/`. The [enforcement map](../docs/enforcement.md) identifies the checks for each numbered rule.
 
+Apply the zero-technical-debt policy to code in scope. When touched code conflicts with a rule, resolve the conflict in that change. Keep a feature's panel, state, bridge, styles and tests under the same ownership. Record the rationale for trade-offs that a reader cannot infer from the code.
+
 ## Non-negotiables
 
 1. **No `any`.** Use `unknown` and narrow.

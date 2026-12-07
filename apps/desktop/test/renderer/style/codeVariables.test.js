@@ -362,6 +362,7 @@ test('the clip-path editor’s code has the dot and the chooser, and binding wri
   assert.ok(frame?.classList.contains('code-editor_frame'), 'the code sits in the variables frame');
   const dot = frame.querySelector(':scope > .embed-editor_varconnect-dot');
   assert.ok(dot, 'the code has the bind dot');
+  assert.equal(dot.getAttribute('aria-label'), 'Connect clip-path to a variable');
   // The dot's corner is the visible box's corner only if they share the anchor:
   // the frame wears VariableConnect's positioned class, and the box it holds is
   // the editor itself, with nothing between them (see the CSS test below).

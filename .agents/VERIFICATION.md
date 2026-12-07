@@ -13,6 +13,13 @@ Desktop source, scripts and tests are relative to `apps/desktop/`. Run workspace
 
 See [enforcement](../docs/enforcement.md) for hook, gate and CI details.
 
+## Completion checklist
+
+- Review new boundaries, failure cases and invariants against the [coding standards](CODING_STANDARDS.md).
+- Check the owning feature, layer and package for each moved module. Keep upstream routes and Studio inventory aligned.
+- Verify behavior through the affected runtime paths, including refusal cases and artifact checks where applicable.
+- Run the required checks above and report any remaining verification limits.
+
 ## Repository contract surface
 
 `shared/` is the only cross-process contract surface. Read

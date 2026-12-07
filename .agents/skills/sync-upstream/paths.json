@@ -55,7 +55,6 @@
     "src/ui/segmentedControl.css": "packages/ui/src/segmentedControl.css",
     "studio/src/features/assets/assetStateTypes.ts": "apps/studio/src/shared/assetStateContract.ts",
     "studio/src/features/history/gitWorkspaceContract.ts": "apps/studio/src/shared/gitWorkspaceContract.ts",
-    "studio/src/features/preview/numericStyleProtocol.ts": "apps/studio/src/shared/numericStyleProtocol.ts",
     "studio/src/features/project/responseError.ts": "apps/studio/src/shared/responseError.ts",
     "tsconfig.json": "apps/desktop/tsconfig.json",
     "vite.config.mjs": "apps/desktop/vite.config.mjs"

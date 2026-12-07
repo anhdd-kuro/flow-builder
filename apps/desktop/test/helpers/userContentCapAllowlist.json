@@ -126,7 +126,7 @@
         "src/features/props/ClassInput.tsx",
         "src/lib/searchText.ts",
         "studio/src/features/project/projectClient.ts",
-        "studio/src/features/project/projectServer.ts"
+        "studio/src/features/project/projectFiles.ts"
       ],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
@@ -156,7 +156,7 @@
         "src/features/preview/canvasTextSource.ts",
         "studio/src/features/bake/bakeTemplates.ts",
         "studio/src/features/pages/pageFolders.ts",
-        "studio/src/features/project/projectServer.ts",
+        "studio/src/features/project/projectFiles.ts",
         "studio/src/features/roles/codeGuard.ts",
         "studio/src/features/settings/settingsEdits.ts"
       ],

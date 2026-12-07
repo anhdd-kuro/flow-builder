@@ -2,7 +2,7 @@ import { ReferencedError } from '../../shared/referencedError';
 import { gitDraftHeaders } from '../history/gitWorkspaceStorage';
 import { mkdir, readFile, rename, writeFile, rm, rmdir } from 'node:fs/promises';
 import path from 'node:path';
-import { safePath } from '../../shared/projectFiles';
+import { safePath } from '../project/projectFiles';
 import { emptyAssetState, parseAssetState, type AssetState } from '../../shared/assetStateContract';
 
 export async function readAssetState(root: string): Promise<AssetState> {

@@ -31,7 +31,7 @@ test('routes split symbols and the shared agent skill layout', () => {
   assert.equal(assetBatch.redirects?.['convertible'], 'apps/desktop/src/features/assets/assetKinds.ts#convertibleAssetName');
   const studioProject = find('studio/src/features/project/projectServer.ts');
   assert.equal(studioProject.kind, 'manual');
-  assert.equal(studioProject.redirects?.['readSource'], 'apps/studio/src/shared/projectFiles.ts#readSource');
+  assert.equal(studioProject.redirects?.['readSource'], 'apps/studio/src/features/project/projectFiles.ts#readSource');
 });
 
 test('reports a mapped rename, deletion, addition and overlapping edit on the current fork tree', (context) => {

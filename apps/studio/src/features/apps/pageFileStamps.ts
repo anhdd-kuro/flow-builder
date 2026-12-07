@@ -6,7 +6,7 @@
 import { stat } from 'node:fs/promises';
 import { assert } from '../../../vendor/stacki/shared/core/assert';
 import { APP_FILE_STAMPS_MAX } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
-import { safePath } from '../../shared/projectFiles';
+import { safePath } from '../project/projectFiles';
 import { record, sourcePath } from '../../shared/validation';
 
 export interface FileStampReply {

@@ -36,7 +36,7 @@ import { CANVAS_ROUTE_FILE, CANVAS_ROUTE_PATTERN } from '../../vendor/stacki/ele
 import { astroConfigFile, configImportFiles } from '../../vendor/stacki/electron/preview/configImports';
 import { createRooms } from '../features/collaboration/rooms';
 import { assert } from '../../vendor/stacki/shared/core/assert';
-import { safePath, preparePath, readSource } from '../shared/projectFiles';
+import { safePath, preparePath, readSource } from '../features/project/projectFiles';
 import { filePath, sourcePath, string, record } from '../shared/validation';
 import { bodyBytes, routeBody } from './boundedBody';
 import { SOURCE_REQUEST_BYTES_MAX } from '../shared/dataFileLimit';

@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { can, type RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { messageRef, type TypedMessageRef } from '../../../vendor/stacki/shared/properties/i18n/messageRef';
 import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { readSource, safePath, supportedPath, walk } from '../../shared/projectFiles';
+import { readSource, safePath, supportedPath, walk } from '../project/projectFiles';
 import { batchedRead } from '../../shared/batchedRead';
 import { MAX_SOURCE } from '../../shared/validation';
 import { stat } from 'node:fs/promises';

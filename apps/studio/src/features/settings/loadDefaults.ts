@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import { scanProject } from '../project/projectServer';
-import { listedPath } from '../../shared/projectFiles';
+import { listedPath } from '../project/projectFiles';
 import { defaultAssetUses } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
 import { readMetadataSource } from './projectMetadata';
 import { parseDefaultsSource, type ComponentDefaults } from '../../../vendor/stacki/shared/properties/componentDefaults';

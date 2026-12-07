@@ -1,4 +1,4 @@
-import type { NumericStyleBinding } from '../../shared/numericStyleProtocol';
+import type { NumericStyleBinding } from './numericStyleProtocol';
 import ts from 'typescript';
 import { withoutRawTextElements } from '../../../vendor/stacki/shared/core/markupStrip';
 import { frontmatterRange } from '../source/frontmatter';

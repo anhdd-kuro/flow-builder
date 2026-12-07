@@ -13,7 +13,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { commandSegments, commandVerdict, pathVerdict, patchPaths, repositoryPath, tokenize, writeUnits } from '../../../scripts/agent/core.mts';
+import {
+  COMMAND_CHARS_MAX,
+  commandSegments,
+  commandVerdict,
+  pathVerdict,
+  patchPaths,
+  repositoryPath,
+  tokenize,
+  writeUnits,
+} from '../../../scripts/agent/core.mts';
 import { parseHookPayload } from '../../../scripts/agent/payload.mts';
 import { decideStop, parseStopState, reportDigest } from '../../../scripts/agent/stopState.mts';
 import { upstreamMappingReminder } from '../../../scripts/agent/upstreamMapping.mts';
@@ -425,6 +434,19 @@ test('read-only commands and ordinary source edits do not emit a reminder', () =
     { tool_name: 'Edit', tool_input: { file_path: 'script.ts', old_string: 'export const value = 1;', new_string: 'export const value = 2;' } },
   ]) {
     const output = runEntry('codex.mts', 'upstream-mapping', { ...payload, cwd: ROOT, hook_event_name: 'PostToolUse', session_id: 's' });
+    assert.deepEqual(output, { status: 0, stdout: '', stderr: '' });
+  }
+});
+
+test('an oversized shell command stays silent in the advisory hook', () => {
+  const command = `mv first.ts ${'x'.repeat(COMMAND_CHARS_MAX)}.ts`;
+  for (const entry of ['codex.mts', 'claude.mts']) {
+    const output = runEntry(entry, 'upstream-mapping', {
+      hook_event_name: 'PostToolUse',
+      tool_name: 'Bash',
+      tool_input: { command },
+      cwd: ROOT,
+    });
     assert.deepEqual(output, { status: 0, stdout: '', stderr: '' });
   }
 });

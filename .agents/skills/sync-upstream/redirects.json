@@ -69,15 +69,15 @@
     "dataFileTooLargeText": "apps/studio/src/shared/dataFileRefusal.ts#dataFileTooLargeText"
   },
   "studio/src/features/project/projectServer.ts": {
-    "safePath": "apps/studio/src/shared/projectFiles.ts#safePath",
-    "containedPath": "apps/studio/src/shared/projectFiles.ts#containedPath",
-    "supportedPath": "apps/studio/src/shared/projectFiles.ts#supportedPath",
-    "listedPath": "apps/studio/src/shared/projectFiles.ts#listedPath",
-    "readListedSource": "apps/studio/src/shared/projectFiles.ts#readListedSource",
-    "editableSource": "apps/studio/src/shared/projectFiles.ts#editableSource",
-    "preparePath": "apps/studio/src/shared/projectFiles.ts#preparePath",
-    "readSource": "apps/studio/src/shared/projectFiles.ts#readSource",
-    "walk": "apps/studio/src/shared/projectFiles.ts#walk"
+    "safePath": "apps/studio/src/features/project/projectFiles.ts#safePath",
+    "containedPath": "apps/studio/src/features/project/projectFiles.ts#containedPath",
+    "supportedPath": "apps/studio/src/features/project/projectFiles.ts#supportedPath",
+    "listedPath": "apps/studio/src/features/project/projectFiles.ts#listedPath",
+    "readListedSource": "apps/studio/src/features/project/projectFiles.ts#readListedSource",
+    "editableSource": "apps/studio/src/features/project/projectFiles.ts#editableSource",
+    "preparePath": "apps/studio/src/features/project/projectFiles.ts#preparePath",
+    "readSource": "apps/studio/src/features/project/projectFiles.ts#readSource",
+    "walk": "apps/studio/src/features/project/projectFiles.ts#walk"
   },
   "studio/src/features/source/sourceOperations.ts": {
     "insertFragment": "apps/studio/src/features/source/sourcePlanner.ts#insertFragment"

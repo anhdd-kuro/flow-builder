@@ -7,7 +7,7 @@ import { batchedRead } from '../../shared/batchedRead';
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { MAX_SOURCE } from '../../shared/validation';
-import { readSource, safePath, supportedPath, walk } from '../../shared/projectFiles';
+import { readSource, safePath, supportedPath, walk } from './projectFiles';
 import { packageComponentFiles, readPackageSource, packageComponentImport } from '../../../vendor/stacki/electron/lib/componentSources';
 import { componentSpecifier } from '../../../vendor/stacki/electron/properties/componentImports';
 import { packageOf } from '../../../vendor/stacki/electron/lib/installedPackages';
