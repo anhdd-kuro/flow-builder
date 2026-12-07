@@ -12,7 +12,7 @@ import { CollapseVerticalIcon, FolderIcon, FolderPlusIcon, PlusIcon, RefreshIcon
 import { PanelHeader } from '../../ui/PanelHeader';
 import { PanelSearch } from '../../ui/PanelSearch';
 import { Skeleton, SkeletonRows } from '../../ui/Skeleton';
-import { FileEntryIcon } from '../../ui/ElementIcons';
+import { FileEntryIcon } from '../../ui/FileIcons';
 import { GitStatusBadge, gitTone } from '../../ui/GitStatus';
 import { fileGitMark, type FileGitMarks } from './fileGitMarks';
 import { createIn, renameTo, type FilesActionContext } from './filesActions';

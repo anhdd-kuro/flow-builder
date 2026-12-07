@@ -37,8 +37,9 @@ export function loadMapping() {
         return { kind: 'generated', reason: generated };
       }
       const manual = manualFiles.get(source);
+      const symbols = redirects.get(source);
       if (manual !== undefined) {
-        return { kind: 'manual', ...manual };
+        return { kind: 'manual', ...manual, ...(symbols === undefined ? {} : { redirects: symbols }) };
       }
       const folder = prefixMatch(source, manualDirectories);
       if (folder !== undefined) {
@@ -47,13 +48,12 @@ export function loadMapping() {
       }
       const directory = prefixMatch(source, directories);
       const target = files.get(source) ?? (directory === undefined ? undefined : directory[1] + source.slice(directory[0].length));
-      const symbols = redirects.get(source);
       if (symbols !== undefined) {
         const targets = new Set(Object.values(symbols).map((value) => value.slice(0, value.lastIndexOf('#'))));
         if (target !== undefined) {
           targets.add(target);
         }
-        return { kind: 'manual', targets: [...targets], reason: 'Symbols from this file moved to a shared package.', redirects: symbols };
+        return { kind: 'manual', targets: [...targets], reason: 'This source has symbols with separate owners in the fork.', redirects: symbols };
       }
       return target === undefined ? { kind: 'unmapped' } : { kind: 'mapped', target };
     },

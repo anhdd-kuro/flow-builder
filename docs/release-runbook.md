@@ -12,7 +12,7 @@ npm run release:ship -- --confirm    # every next step until live, or a stop wit
 That is the whole process. `release:ship` reads and writes GitHub only, plus this clone's local
 gate markers. Stop it any time (Ctrl-C) and run it again; it resumes where the release is.
 Why it is built this way, with measurements: [release-speed.md](./release-speed.md).
-History: [releases.md](./releases.md). npm detail: [create-stacki.md](./create-stacki.md).
+See the [release history](./releases.md) and [npm publication runbook](../packages/create-stacki/docs/publication.md).
 
 ## 1. What blocks a release
 

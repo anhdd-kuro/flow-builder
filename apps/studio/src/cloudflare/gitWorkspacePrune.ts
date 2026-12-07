@@ -1,5 +1,5 @@
 import type { Environment } from './environment';
-import type { GitWorkspaceManifest } from '../features/history/gitWorkspaceContract';
+import type { GitWorkspaceManifest } from '../shared/gitWorkspaceContract';
 
 // Old document epochs are redundant after the draft is checkpointed in Git. Keep
 // recent epochs for in-flight bootstrap requests, and bound retained namespaces.

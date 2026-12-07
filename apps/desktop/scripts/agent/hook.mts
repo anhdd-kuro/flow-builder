@@ -2,17 +2,18 @@
 // payload on stdin, a decision on stdout or exit code 2 with feedback on
 // stderr. Configured in .claude/settings.json and .codex/hooks.json:
 //
-//   node scripts/agent/claude.mts pre-tool|post-tool|stop
-//   node scripts/agent/codex.mts pre-tool|post-tool|stop
+//   node scripts/agent/claude.mts pre-tool|post-tool|upstream-mapping|stop
+//   node scripts/agent/codex.mts pre-tool|post-tool|upstream-mapping|stop
 //
 // pre-tool   refuses commands that skip the gates and asks before edits to the
 //            files that define them (core.mts).
 // post-tool  formats and checks the files the edit touched (checks.mts).
+// upstream-mapping adds context after an edit that might change a mapped destination.
 // stop       checks everything changed since HEAD; a failure sends the agent
 //            back to work, at most POLICY_LIMITS.stopContinuationsMax times.
 //
-// A payload this script cannot parse fails loudly (exit 2): a silent pass
-// would turn a harness upgrade into a gate that quietly checks nothing.
+// A gate payload this script cannot parse fails loudly (exit 2). The separate
+// mapping reminder is advisory, so an unrecognized payload produces no output.
 
 import fs from 'node:fs';
 import { assert } from '../policy/assert.mts';
@@ -21,9 +22,10 @@ import { POLICY_LIMITS } from '../policy/limits.mts';
 import { parseHookPayload, type HookPayload } from './payload.mts';
 import { commandVerdict, pathVerdict, patchPaths, repositoryPath, type Verdict } from './core.mts';
 import { clearStopState, decideStop, readStopState, reportDigest, writeStopState } from './stopState.mts';
+import { upstreamMappingReminder } from './upstreamMapping.mts';
 
 export type Harness = 'claude' | 'codex';
-const EVENTS = ['pre-tool', 'post-tool', 'stop'] as const;
+const EVENTS = ['pre-tool', 'post-tool', 'upstream-mapping', 'stop'] as const;
 
 // The exit code both harnesses read as "blocked; show stderr to the model".
 const EXIT_FEEDBACK = 2;
@@ -36,8 +38,19 @@ const POLICY_EDIT_APPROVAL = 'STACKI_ALLOW_POLICY_EDITS';
 // codex.mts name the harness, so the configured commands stay short.
 export function runHook(harness: Harness, argumentsList: readonly string[]): number {
   const event = EVENTS.find((candidate) => candidate === argumentsList[0]);
-  assert(event !== undefined, 'hook: event must be pre-tool, post-tool, or stop');
+  assert(event !== undefined, 'hook: expected a configured event');
   const raw = fs.readFileSync(0, 'utf8');
+  if (event === 'upstream-mapping') {
+    const parsed = parseHookPayload(raw, 'post-tool');
+    if (parsed.ok) {
+      const additionalContext = upstreamMappingReminder(repositoryRoot(), parsed.value);
+      if (additionalContext !== undefined) {
+        const output = { hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext } };
+        process.stdout.write(`${JSON.stringify(output)}\n`);
+      }
+    }
+    return 0;
+  }
   const parsed = parseHookPayload(raw, event);
   if (!parsed.ok) {
     process.stderr.write(`stacki hook: ${parsed.error}\n`);

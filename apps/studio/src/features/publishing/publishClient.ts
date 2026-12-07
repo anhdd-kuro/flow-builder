@@ -1,7 +1,7 @@
 import type { PublishRequestTarget } from '../../../vendor/stacki/shared/properties/publishDestinations';
 import type { PublishState } from './publish';
 import { request } from '../project/projectClient';
-import { StudioRequestError } from '../project/responseError';
+import { StudioRequestError } from '../../shared/responseError';
 import { beginOperation } from '../session/activity';
 import { record, string } from '../../shared/validation';
 import { parseOptionalMessageRef } from '../../../vendor/stacki/shared/core/i18n/messageReference';

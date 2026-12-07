@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { published } from '../publishing/publishFailure';
 import { publishGit } from '../publishing/publishGit';
-import { gitBranchName, gitWorkspaceBranch } from './gitWorkspaceContract';
+import { gitBranchName, gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import type { GitWorkspaceState } from './gitWorkspace';
 import { gitWorkspaceCommit, gitWorkspaceRun, snapshotGitWorkspace, fetchGitWorkspaceHeads } from './gitWorkspaceObjects';
 import { mergeGitWorkspace } from './gitWorkspaceMerge';

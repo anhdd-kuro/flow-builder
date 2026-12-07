@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import { mediaService, uniqueName } from '#dist/electron/content/media/mediaService.js';
 import { applyOrder, orderAfter, parseOrderManifest } from '#dist/electron/content/media/mediaOrder.js';
 import { MediaConnectionStore } from '#dist/electron/content/media/mediaConnectionStore.js';
-import type { MediaStore, StoredListing } from '#dist/electron/content/media/mediaStore.js';
+import type { MediaStore, StoredListing } from '#dist/electron/content/media/mediaObjects.js';
 
 // A flat key space, as S3 and R2 keep one: folders are prefixes and markers.
 function memoryStore(initial: Readonly<Record<string, string>> = {}) {

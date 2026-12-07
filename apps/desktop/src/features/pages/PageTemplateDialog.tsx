@@ -26,7 +26,7 @@ import Dropdown from '../../ui/Dropdown';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { NoticeToast } from '../../ui/NoticeToast';
 import TipAnchor from '../../ui/TipAnchor';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { CmsIcon, PlusIcon, RefreshIcon, SanityIcon, TrashIcon } from '../../ui/Icons';
 import Popup from '../../ui/Popup';
 import { SkeletonRows } from '../../ui/Skeleton';

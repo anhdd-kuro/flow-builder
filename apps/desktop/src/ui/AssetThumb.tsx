@@ -6,7 +6,7 @@ import { Skeleton } from './Skeleton';
 import { THUMBNAIL_EXT, useThumbnail } from './assetThumbnails';
 import { FONT_PREVIEW_EXTENSIONS, acquireFontPreview, releaseFontPreview, useFontPreview } from './fontPreview';
 import type { WireAssetEntry } from '../../shared/ipc/ipcResults';
-import { FileTypeIcon } from './ElementIcons';
+import { FileTypeIcon } from './FileIcons';
 
 export const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp)$/i;
 export const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)$/i;

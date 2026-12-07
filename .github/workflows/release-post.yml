@@ -81,7 +81,7 @@ jobs:
           SHA: ${{ needs.resolve.outputs.sha }}
 
   # Registry lag is normal: 30-second retries for up to 30 minutes, the same
-  # version and tarball throughout (docs/create-stacki.md).
+  # version and tarball throughout (packages/create-stacki/docs/publication.md).
   wait-npm:
     needs: [resolve, publish-npm]
     runs-on: ubuntu-latest

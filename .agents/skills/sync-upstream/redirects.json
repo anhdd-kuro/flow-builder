@@ -1,0 +1,85 @@
+{
+  "electron/content/media/mediaStore.ts": {
+    "MEDIA_FOLDER_KEYS_MAX": "apps/desktop/electron/content/media/mediaObjects.ts#MEDIA_FOLDER_KEYS_MAX",
+    "StoredFile": "apps/desktop/electron/content/media/mediaObjects.ts#StoredFile",
+    "StoredListing": "apps/desktop/electron/content/media/mediaObjects.ts#StoredListing",
+    "MediaStore": "apps/desktop/electron/content/media/mediaObjects.ts#MediaStore",
+    "StoreOptions": "apps/desktop/electron/content/media/mediaObjects.ts#StoreOptions",
+    "publicURLOf": "apps/desktop/electron/content/media/mediaObjects.ts#publicURLOf",
+    "CONTENT_TYPES": "apps/desktop/electron/content/media/mediaObjects.ts#CONTENT_TYPES",
+    "contentTypeOf": "apps/desktop/electron/content/media/mediaObjects.ts#contentTypeOf"
+  },
+  "electron/content/sources/collectionSources.ts": {
+    "recognizeCollection": "apps/desktop/electron/content/sources/collectionRecognition.ts#recognizeCollection",
+    "markerIn": "apps/desktop/electron/content/sources/collectionRecognition.ts#markerIn"
+  },
+  "electron/project/publishCommands.ts": {
+    "publishEnvironment": "apps/desktop/electron/project/publishEnvironment.ts#publishEnvironment"
+  },
+  "src/app/settings/FolderSettings.tsx": {
+    "FolderTitle": "apps/desktop/src/app/settings/FolderTitle.tsx#FolderTitle"
+  },
+  "src/app/shell/AppShell.tsx": {
+    "CodeTab": "apps/desktop/src/app/shell/CanvasCodeEditor.tsx#CanvasCodeEditor",
+    "projectFileOf": "apps/desktop/src/app/shell/CanvasCodeEditor.tsx#projectFileOf",
+    "revealedCode": "apps/desktop/src/app/shell/CanvasCodeEditor.tsx#revealedCode"
+  },
+  "src/features/assets/AssetBatchTools.tsx": {
+    "convertible": "apps/desktop/src/features/assets/assetKinds.ts#convertibleAssetName"
+  },
+  "src/features/audits/AuditsPanel.tsx": {
+    "FileKindIcon": "apps/desktop/src/features/audits/FileKindIcon.tsx#FileKindIcon"
+  },
+  "src/features/props/propNodeEditors.tsx": {
+    "parseMapHead": "apps/desktop/src/editor/loopBindings.ts#parseMapHead"
+  },
+  "src/features/preview/guideSettings.ts": {
+    "parseGuideSettings": "apps/desktop/src/features/preview/guideSettingsRecord.ts#parseGuideSettings",
+    "parseGuideColor": "apps/desktop/src/features/preview/guideSettingsRecord.ts#parseGuideColor",
+    "storedColumns": "apps/desktop/src/features/preview/guideSettingsRecord.ts#storedColumns",
+    "columnsOr": "apps/desktop/src/features/preview/guideSettingsRecord.ts#columnsOr",
+    "colorOr": "apps/desktop/src/features/preview/guideSettingsRecord.ts#colorOr",
+    "opacityOr": "apps/desktop/src/features/preview/guideSettingsRecord.ts#opacityOr",
+    "sizeOr": "apps/desktop/src/features/preview/guideSettingsRecord.ts#sizeOr",
+    "storedLength": "apps/desktop/src/features/preview/guideSettingsRecord.ts#storedLength",
+    "GUIDE_COLUMN_DEFAULTS_VERSION": "apps/desktop/src/features/preview/guideSettingsRecord.ts#GUIDE_COLUMN_DEFAULTS_VERSION",
+    "loadLegacyGuideSettings": "apps/desktop/src/features/preview/guidePersistence.ts#loadLegacyGuideSettings",
+    "storageKey": "apps/desktop/src/features/preview/guidePersistence.ts#storageKey",
+    "GUIDE_STORAGE_PREFIX": "apps/desktop/src/features/preview/guidePersistence.ts#GUIDE_STORAGE_PREFIX",
+    "GUIDE_STORED_CHARS_MAX": "apps/desktop/src/features/preview/guidePersistence.ts#GUIDE_STORED_CHARS_MAX"
+  },
+  "src/features/props/propFieldModel.ts": {
+    "valueFromExpr": "apps/desktop/src/features/props/normalFieldDecision.ts#literalValue"
+  },
+  "src/features/style/model/webflow.ts": {
+    "queueFileWrite": "packages/editor/src/style.ts#createStylesheetWriteQueue",
+    "writeFileNow": "packages/editor/src/style.ts#writeStylesheet"
+  },
+  "src/ui/ElementIcons.tsx": {
+    "FILE_GLYPHS": "apps/desktop/src/ui/FileIcons.tsx#FILE_GLYPHS",
+    "FileGlyph": "apps/desktop/src/ui/FileIcons.tsx#FileGlyph",
+    "FileHue": "apps/desktop/src/ui/FileIcons.tsx#FileHue",
+    "FileLook": "apps/desktop/src/ui/FileIcons.tsx#FileLook",
+    "fileLookOf": "apps/desktop/src/ui/FileIcons.tsx#fileLookOf",
+    "FileTypeIcon": "apps/desktop/src/ui/FileIcons.tsx#FileTypeIcon",
+    "ContentCollectionIcon": "apps/desktop/src/ui/FileIcons.tsx#ContentCollectionIcon",
+    "FileEntryIcon": "apps/desktop/src/ui/FileIcons.tsx#FileEntryIcon"
+  },
+  "studio/src/features/cms/cmsSaveLimit.ts": {
+    "dataFileTooLargeText": "apps/studio/src/shared/dataFileRefusal.ts#dataFileTooLargeText"
+  },
+  "studio/src/features/project/projectServer.ts": {
+    "safePath": "apps/studio/src/shared/projectFiles.ts#safePath",
+    "containedPath": "apps/studio/src/shared/projectFiles.ts#containedPath",
+    "supportedPath": "apps/studio/src/shared/projectFiles.ts#supportedPath",
+    "listedPath": "apps/studio/src/shared/projectFiles.ts#listedPath",
+    "readListedSource": "apps/studio/src/shared/projectFiles.ts#readListedSource",
+    "editableSource": "apps/studio/src/shared/projectFiles.ts#editableSource",
+    "preparePath": "apps/studio/src/shared/projectFiles.ts#preparePath",
+    "readSource": "apps/studio/src/shared/projectFiles.ts#readSource",
+    "walk": "apps/studio/src/shared/projectFiles.ts#walk"
+  },
+  "studio/src/features/source/sourceOperations.ts": {
+    "insertFragment": "apps/studio/src/features/source/sourcePlanner.ts#insertFragment"
+  }
+}

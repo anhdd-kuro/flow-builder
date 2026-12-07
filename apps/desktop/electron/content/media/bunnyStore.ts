@@ -9,7 +9,7 @@ import { assert } from '../../../shared/core/assert';
 import { described, type Described } from '../../../shared/properties/i18n/messageRef';
 import { MEDIA_HOSTING_LIMITS, parseMediaName, type BunnyRegion, type MediaConnection } from '../../../shared/properties/mediaHosting';
 import { MEDIA_HTTP_LIMITS, MediaHostError, expectOk, readBounded, readText, send, statusProblem, type MediaFetch, type MediaRequest } from './mediaHttp';
-import { contentTypeOf, publicURLOf, type MediaStore, type StoredFile } from './mediaStore';
+import { contentTypeOf, publicURLOf, type MediaStore, type StoredFile } from './mediaObjects';
 import { sha256Hex } from './sigV4';
 
 type BunnyConnection = Extract<MediaConnection, { readonly kind: 'bunny' }>;

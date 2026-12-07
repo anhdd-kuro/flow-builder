@@ -28,7 +28,7 @@ import type { CanvasOpener, FilesHost, ReferenceMove } from '../../features/file
 import { useFilesView } from '../../features/files/filesState';
 import { useCurrentRole } from '../../lib/useCurrentRole';
 import type { ShellView } from '../App';
-import { CodeTab } from './AppShell';
+import { CanvasCodeEditor } from './CanvasCodeEditor';
 import { filesCanvasTargetOf } from './filesCanvasTarget';
 import { useComponentManagement } from './useComponentManagement';
 
@@ -94,8 +94,8 @@ export function FilesCover({ app }: { readonly app: ShellView }) {
       showToast={app.showToast}
       // Only a file there is something to ask about: a config or a note keeps the plain editor.
       codeExtensions={codeIntelAnswers(editor.path) ? intelligence : undefined}
-      // The Code panel's editor carries the change markers itself (CodeTab).
-      liveEditor={live ? <CodeTab app={app} /> : undefined}
+      // The live editor carries its own change markers.
+      liveEditor={live ? <CanvasCodeEditor app={app} /> : undefined}
       canvasOpener={canvasOpener}
     />
   );

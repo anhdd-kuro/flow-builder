@@ -4,7 +4,7 @@ import React, { createContext, useContext, useEffect, useId, useLayoutEffect, us
 import type { ReactNode } from 'react';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { ChevronRightIcon, ChevronLeftIcon, CmsIcon, ElementComponentIcon, FileIcon, CodeIcon, GearIcon, FrontmatterVariableIcon } from '../../ui/Icons';
 import { pathSteps, previewText, treeKindLabel } from '../../editor/dataSample';
 import type { TypedMessageRef, Translator } from '../../../shared/properties/i18n/messageRef';

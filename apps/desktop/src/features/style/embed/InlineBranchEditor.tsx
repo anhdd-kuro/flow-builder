@@ -10,7 +10,7 @@ import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemir
 import { RangeSetBuilder, type Extension } from '@codemirror/state';
 import Dropdown from '../../../ui/Dropdown';
 import { assert } from '../../../../shared/core/assert';
-import { CodeEditor } from '../components/CssCodeEditor';
+import { CssDeclarationEditor } from '../components/CssDeclarationEditor';
 import { useDraftOverSource } from './useDraftOverSource';
 import {
   STYLE_BLOCK_PREFIX,
@@ -88,12 +88,11 @@ export function InlineBranchEditor({ view, busy }: { readonly view: InlineBranch
   return (
     <>
       {view.writesTo === undefined ? undefined : <p className="embed-editor_inline-writes-to">{view.writesTo}</p>}
-      <CodeEditor
+      <CssDeclarationEditor
         key={view.selected.key}
         value={draft}
         language="css"
         ariaLabel={translate('styleModel.embed.branch.declarations', { branch: translateRef(view.selected.labelRef) })}
-        variables={{ kind: 'declarations' }}
         minHeight="64px"
         lineOverflow="wrap"
         extensions={extensions}

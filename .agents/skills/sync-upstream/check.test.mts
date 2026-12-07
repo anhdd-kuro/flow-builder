@@ -13,12 +13,25 @@ const checker = fileURLToPath(new URL('check.mts', import.meta.url));
 
 test('canonical packages, manual ports and generated trees take precedence over app roots', () => {
   const { find } = loadMapping();
-  assert.deepEqual(find('shared/page/pageNode.ts'), { kind: 'mapped', target: 'packages/core/src/page/pageNode.ts' });
+  assert.deepEqual(find('shared/page/frontmatter.ts'), { kind: 'mapped', target: 'packages/core/src/page/frontmatter.ts' });
   assert.equal(find('src/ui/SegmentedControl.tsx').kind, 'manual');
   assert.deepEqual(find('studio/vendor/phosphor/LICENSE'), { kind: 'mapped', target: 'apps/studio/vendor/phosphor/LICENSE' });
   assert.equal(find('studio/vendor/stacki/shared/page/pageNode.ts').kind, 'generated');
   assert.deepEqual(find('unknown/new.ts'), { kind: 'unmapped' });
   assert.throws(() => find('../outside'), /repository-relative/);
+});
+
+test('routes split symbols and the shared agent skill layout', () => {
+  const { find } = loadMapping();
+  assert.deepEqual(find('.claude/skills/reorder-by-drag/SKILL.md'), { kind: 'mapped', target: '.agents/skills/reorder-by-drag/SKILL.md' });
+  assert.deepEqual(find('docs/create-stacki.md'), { kind: 'mapped', target: 'packages/create-stacki/docs/publication.md' });
+  const assetBatch = find('src/features/assets/AssetBatchTools.tsx');
+  assert.equal(assetBatch.kind, 'manual');
+  assert.ok(assetBatch.targets.includes('apps/desktop/src/features/assets/assetKinds.ts'));
+  assert.equal(assetBatch.redirects?.['convertible'], 'apps/desktop/src/features/assets/assetKinds.ts#convertibleAssetName');
+  const studioProject = find('studio/src/features/project/projectServer.ts');
+  assert.equal(studioProject.kind, 'manual');
+  assert.equal(studioProject.redirects?.['readSource'], 'apps/studio/src/shared/projectFiles.ts#readSource');
 });
 
 test('reports a mapped rename, deletion, addition and overlapping edit on the current fork tree', (context) => {

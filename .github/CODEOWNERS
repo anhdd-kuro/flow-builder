@@ -1,10 +1,14 @@
-# These files define the checks, the CI workflows and the releases (AGENTS.md, "Enforcement").
+# These files define the checks, the CI workflows and the releases (AGENTS.md, "Approval and verification").
 # GitHub asks the owner to review a pull request that changes one. The review is requested,
 # not required. When two patterns match a file, the last one wins.
 
 # Rules and compiler, lint and format configs.
 /AGENTS.md @flowtricks
 /CLAUDE.md @flowtricks
+/.agents/CODING_STANDARDS.md @flowtricks
+/.agents/PROJECT_CONVENTIONS.md @flowtricks
+/.agents/UI_STANDARDS.md @flowtricks
+/.agents/VERIFICATION.md @flowtricks
 /docs/enforcement.md @flowtricks
 /apps/desktop/eslint.config.mjs @flowtricks
 /apps/studio/eslint.config.ts @flowtricks

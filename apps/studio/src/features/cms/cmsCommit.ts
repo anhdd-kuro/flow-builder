@@ -2,7 +2,7 @@ import { CMS_DELETED } from './cmsDeleted';
 import { rm } from 'node:fs/promises';
 import { checksum, type createRooms } from '../collaboration/rooms';
 import { changeFiles } from '../project/changeFiles';
-import { safePath } from '../project/projectServer';
+import { safePath } from '../../shared/projectFiles';
 import { sourcePath } from '../../shared/validation';
 import { savedSource } from '../../shared/dataFileRefusal';
 import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';

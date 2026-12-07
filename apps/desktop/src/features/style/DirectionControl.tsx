@@ -12,8 +12,6 @@ import { ChevronIcon, PlusIcon, tooltipArrowStyle } from './components/MenuParts
 import VariableConnect from './VariableConnect';
 import KeywordConnect, { useOpenVariablePicker } from './KeywordConnect';
 import { parseImportant, withImportant } from './model/styleDisplay';
-// Its bar is drawn with the segmented control's classes (u-segmented).
-import '@flow-builder/ui/segmented-control.css';
 
 // The flex Direction / flow control — shown only when `display` is flex. Two fixed
 // segments (→ single row, ↓ single column) plus a third slot that shows whichever

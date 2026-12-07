@@ -1,4 +1,4 @@
-import { storedUpload } from '../assets/assetStateTypes';
+import { storedUpload } from '../../shared/assetStateContract';
 import { record, string, filePath } from '../../shared/validation';
 export function publishedAssetTree(value: unknown) {
   const tree = record(value);

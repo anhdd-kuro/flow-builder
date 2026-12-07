@@ -23,6 +23,16 @@
             "timeout": 120
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/desktop/scripts/agent/claude.mts\" upstream-mapping",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [

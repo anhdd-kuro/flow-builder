@@ -5,8 +5,9 @@ import { createPanelCache, usePanelData, type PanelData } from '../../lib/usePan
 import { assetCache } from './assetListingCache';
 import { PanelReadStatus } from '../../ui/PanelReadStatus';
 import { SelectableAssetTile } from './AssetSelection';
-import { AssetBatchTools, useAssetBatch, convertible, type AssetBatch } from './AssetBatchTools';
-import { assetDropLimit } from '../../ipc/editorEnvironment';
+import { AssetBatchTools, useAssetBatch, type AssetBatch } from './AssetBatchTools';
+import { convertibleAssetName } from './assetKinds';
+import { assetDropLimit, canConvertAssets } from '../../ipc/editorEnvironment';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getPendingAsset, type AssetRequest } from '../../ui/assetPick';
 import type { AssetPanelEntry } from './assetPanelBridge';
@@ -1023,7 +1024,7 @@ function AssetTile({
             ...(onShowInFolder === undefined
               ? []
               : [{ label: translate('assets.tile.showInFolder'), icon: <FolderOpenIcon size={13} />, onSelect: () => onShowInFolder(file) }]),
-            ...(convertible(file) ? conversionMenu(file, state.batch, translate) : []),
+            ...(canConvertAssets && convertibleAssetName(file.name) ? conversionMenu(file, state.batch, translate) : []),
             { label: translate('assets.tile.replace'), icon: <UploadIcon size={13} />, onSelect: () => actions.replace(file) },
             {
               label: translate('assets.delete.action'),

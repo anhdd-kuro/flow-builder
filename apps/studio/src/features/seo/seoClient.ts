@@ -10,7 +10,7 @@ import {
   type SeoResult,
 } from '../../../vendor/stacki/shared/properties/seo/seoContract';
 import { SeoRefusal, type SeoHost, type SeoUndo } from '../../../vendor/stacki/src/lib/seoHost';
-import { StudioRequestError } from '../project/responseError';
+import { StudioRequestError } from '../../shared/responseError';
 import { requestSettingsSection } from '../../../vendor/stacki/src/lib/settingsSections';
 import { onWindowReturn } from '../../../vendor/stacki/src/lib/windowReturn';
 import { request } from '../project/projectClient';

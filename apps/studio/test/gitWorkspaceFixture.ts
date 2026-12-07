@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { GitWorkspace } from '../src/features/history/gitWorkspace';
 import { writeLocalGitWorkspace } from '../src/features/history/gitWorkspaceStorage';
-import type { GitWorkspaceManifest } from '../src/features/history/gitWorkspaceContract';
+import type { GitWorkspaceManifest } from '../src/shared/gitWorkspaceContract';
 const execute = promisify(execFile);
 export async function createGitWorkspaceFixture(options: { readonly root?: string } = {}) {
   const parent = await mkdtemp(path.join(tmpdir(), 'studio-git-workspace-'));

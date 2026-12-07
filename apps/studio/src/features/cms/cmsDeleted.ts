@@ -1,5 +1,5 @@
 import { readFile, rm } from 'node:fs/promises';
-import { safePath } from '../project/projectServer';
+import { safePath } from '../../shared/projectFiles';
 import { sourcePath } from '../../shared/validation';
 export const CMS_DELETED = 'src/data/studio-cms-deleted.json';
 function deletedFiles(source: string): readonly string[] {

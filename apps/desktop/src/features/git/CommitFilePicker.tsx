@@ -5,7 +5,7 @@ import type { IpcResults } from '../../../shared/ipc/ipcResults';
 import type { FileGitState } from '../../../shared/ipc/fileExplorer';
 import { createCoalescedRun } from '../../lib/coalescedRun';
 import { translateFailure } from '../../lib/i18n/translateErrorText';
-import { FileEntryIcon } from '../../ui/ElementIcons';
+import { FileEntryIcon } from '../../ui/FileIcons';
 import { GitStatusBadge, gitTone, type GitMark } from '../../ui/GitStatus';
 import { SkeletonRows } from '../../ui/Skeleton';
 import { readGitStatus } from './gitChipBridge';

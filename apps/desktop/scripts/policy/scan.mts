@@ -7,7 +7,7 @@
 //
 // File checks run in both modes: shell scripts, test headers,
 // the no-check directive, layout names. Repository checks run only in full
-// mode: the dependency record, one lockfile, the CLAUDE.md import and unique
+// mode: the dependency record, one lockfile, the CLAUDE.md symlink and unique
 // layout names. (An average-assertions floor for shared/ ran here until the
 // owner removed it, decision D1 in docs/engineering-plan.md: it was met by
 // restating checks that had already run.)
@@ -290,9 +290,8 @@ export function repositoryViolations(root: string, files: readonly string[]): re
   const packageText = fs.readFileSync(path.join(root, DESKTOP_PATH, 'package.json'), 'utf8');
   const recordText = readIfPresent(path.join(root, 'docs', 'dependencies.md'));
   found.push(...dependencyViolations(packageText, recordText));
-  const claude = readIfPresent(path.join(root, 'CLAUDE.md'));
-  if (!claude.split('\n').some((line) => line.trim() === '@AGENTS.md')) {
-    const message = 'CLAUDE.md must import the standards with a line reading `@AGENTS.md`.';
+  if (!agentInstructionsLinked(root)) {
+    const message = 'CLAUDE.md must be a relative symlink to AGENTS.md.';
     found.push({ file: 'CLAUDE.md', line: 1, rule: 'agent-instructions', message });
   }
   const desktopFiles = files.filter((file) => file.startsWith(DESKTOP_PATH + '/')).map(desktopRelative);
@@ -303,6 +302,23 @@ export function repositoryViolations(root: string, files: readonly string[]): re
     found.push(...layoutUniquenessViolations(localFiles).map((violation) => ({ ...violation, file: prefix + violation.file })));
   }
   return found;
+}
+
+export function agentInstructionsLinked(root: string): boolean {
+  if (fs.statSync(path.join(root, 'AGENTS.md'), { throwIfNoEntry: false })?.isFile() !== true) {
+    return false;
+  }
+  const file = path.join(root, 'CLAUDE.md');
+  const stats = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (stats?.isSymbolicLink() === true) {
+    return fs.readlinkSync(file) === 'AGENTS.md';
+  }
+  if (stats?.isFile() === true && fs.readFileSync(file, 'utf8') === 'AGENTS.md') {
+    // Git checks out a symlink as its target text when core.symlinks is false.
+    const entry = runChild('git', ['ls-files', '--stage', '--', 'CLAUDE.md'], { cwd: root });
+    return entry.status === 0 && /^120000 [a-f0-9]+ 0\tCLAUDE\.md\n?$/.test(entry.stdout);
+  }
+  return false;
 }
 
 function readIfPresent(file: string): string {

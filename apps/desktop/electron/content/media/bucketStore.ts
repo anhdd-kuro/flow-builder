@@ -10,7 +10,7 @@ import { described, type Described } from '../../../shared/properties/i18n/messa
 import { MEDIA_HOSTING_LIMITS, parseMediaName, type BucketAddressing } from '../../../shared/properties/mediaHosting';
 import { EMPTY_PAYLOAD_HASH, sha256Hex, signRequest, uriEncode, type SigningKeys } from './sigV4';
 import { MEDIA_HTTP_LIMITS, MediaHostError, expectOk, readBounded, readText, send, statusProblem, type MediaRequest } from './mediaHttp';
-import { MEDIA_FOLDER_KEYS_MAX, publicURLOf, type MediaStore, type StoreOptions, type StoredFile, type StoredListing } from './mediaStore';
+import { MEDIA_FOLDER_KEYS_MAX, publicURLOf, type MediaStore, type StoreOptions, type StoredFile, type StoredListing } from './mediaObjects';
 
 export interface BucketTarget {
   readonly host: string;

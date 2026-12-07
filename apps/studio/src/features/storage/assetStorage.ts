@@ -1,10 +1,10 @@
 import { ReferencedError } from '../../shared/referencedError';
 import { gitDraftHeaders } from '../history/gitWorkspaceStorage';
-import { MEDIA_EXT } from '../assets/assetStateTypes';
+import { MEDIA_EXT } from '../../shared/assetStateContract';
 import { keepLocalUpload, localUploadPath } from './cleanupStore';
 import { writeFile, rename, stat, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { preparePath, walk } from '../project/projectServer';
+import { preparePath, walk } from '../../shared/projectFiles';
 import { filePath } from '../../shared/validation';
 
 export async function saveAsset(root: string, file: string, bytes: Uint8Array) {

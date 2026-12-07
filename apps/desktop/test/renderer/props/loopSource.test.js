@@ -14,7 +14,9 @@
 // that the panel is the one field it says it is.
 
 const assert = require('node:assert/strict');
-const { parseMapHead, headRenames } = require('../../helpers/rendererModule')('src/features/props/propNodeEditors.tsx');
+const load = require('../../helpers/rendererModule');
+const { parseMapHead } = load('src/editor/loopBindings.ts');
+const { headRenames } = load('src/features/props/propNodeEditors.tsx');
 const { readSourceGroup } = require('../../helpers/sourceText.js');
 const fs = require('node:fs');
 const { repoPath } = require('../../helpers/sources.js');

@@ -28,7 +28,7 @@ import { dataEditRow } from './dataHome/dataEditRowModel';
 import type { DataHomeRequest } from './dataHome/dataHomeHost';
 import type { LoopScope } from '../../editor/dataHome/dataHomeTypes';
 import { findImportOf } from '../../editor/dataSource';
-import { parseMapHead } from './propNodeEditors';
+import { parseMapHead } from '../../editor/loopBindings';
 import type { RichContext } from './RichContent';
 import type { SourceContext } from './bindingTypes';
 export { default as CodeTextField } from './CodeTextField';

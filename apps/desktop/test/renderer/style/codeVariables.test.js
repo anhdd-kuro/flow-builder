@@ -15,9 +15,8 @@
 // mounted in jsdom; typing is replayed as CodeMirror `input.type`
 // transactions, and keys as keydown on the editor's content. Last, a source
 // scan holds the shape that keeps a new editor from missing them: CodeMirror
-// is mounted for CSS only in CssCodeEditor.tsx, every <CodeEditor> says what
-// its text is, every <textarea> in the panel sits in a VariableConnect, and so
-// does every <input> in the clip-path tool.
+// is mounted for CSS only in CssCodeEditor.tsx. Every <textarea> in the panel
+// and every <input> in the clip-path tool uses the variable connection.
 
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
@@ -70,6 +69,7 @@ before(async () => {
     'code-variables',
     `
     export { CodeEditor } from './src/features/style/components/CssCodeEditor';
+    export { CssDeclarationEditor } from './src/features/style/components/CssDeclarationEditor';
     export { codeTypedVariableAt, codeSlotAt } from './src/features/style/model/codeVariableScope';
     export { EditorView } from '@codemirror/view';
     export { registerPopupLayer } from './src/ui/popupOwnership';
@@ -149,8 +149,13 @@ async function mountEditor(variables, value) {
   document.body.appendChild(host);
   const root = createRoot(host);
   const changes = [];
+  const props = { value, ariaLabel: 'CSS', onChange: (next) => changes.push(next) };
   await act(async () => {
-    root.render(React.createElement(editorModule.CodeEditor, { value, ariaLabel: 'CSS', variables, onChange: (next) => changes.push(next) }));
+    root.render(
+      variables.kind === 'declarations'
+        ? React.createElement(editorModule.CssDeclarationEditor, props)
+        : React.createElement(editorModule.CodeEditor, { ...props, variables }),
+    );
   });
   await settle();
   const view = viewIn(editorModule.EditorView, host);
@@ -441,9 +446,6 @@ test('no CSS value editor in the Style panel is made without its variables', () 
         `${name} mounts CodeMirror itself; use CssCodeEditor's CodeEditor, which carries the variables`,
       );
     }
-    for (const match of source.matchAll(/<CodeEditor\b[^>]*?\/>/gs)) {
-      assert.match(match[0], /\bvariables=\{\{\s*kind:\s*'(value|declarations)'/, `${name}: a <CodeEditor> says what its text is`);
-    }
     if (/<textarea\b/.test(source)) {
       assert.match(source, /VariableConnect|connectField/, `${name} edits a value in a <textarea> outside VariableConnect`);
     }
@@ -460,8 +462,4 @@ test('no CSS value editor in the Style panel is made without its variables', () 
   }
   const clipInputs = fs.readFileSync(repoPath('src/features/style/clipPath/ClipPathView.tsx'), 'utf8').match(/<input\b/g) ?? [];
   assert.ok(clipInputs.length > 0, 'the scan sees the clip-path variable fields');
-  const clipView = fs.readFileSync(repoPath('src/features/style/clipPath/ClipPathView.tsx'), 'utf8');
-  assert.match(clipView, /variables=\{\{ kind: 'value', prop: 'clip-path' \}\}/, 'the clip-path code binds the whole clip-path');
-  const queryForms = fs.readFileSync(repoPath('src/features/style/embed/QueryForms.tsx'), 'utf8');
-  assert.match(queryForms, /variables=\{\{ kind: 'declarations' \}\}/, 'the CSS Code editor offers variables in declaration values');
 });

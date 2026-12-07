@@ -1,0 +1,108 @@
+{
+  "files": {
+    ".claude/settings.json": {
+      "targets": [".claude/settings.json"],
+      "reason": "Preserve workspace hook paths and the advisory upstream-mapping hook while porting Claude policy changes."
+    },
+    ".codex/hooks.json": {
+      "targets": [".codex/hooks.json"],
+      "reason": "Preserve workspace hook paths and the advisory upstream-mapping hook while porting Codex policy changes."
+    },
+    "AGENTS.md": {
+      "targets": ["AGENTS.md", ".agents/CODING_STANDARDS.md", ".agents/VERIFICATION.md", ".agents/UI_STANDARDS.md", ".agents/PROJECT_CONVENTIONS.md"],
+      "reason": "Keep the root instructions brief and apply detailed changes to the relevant standards reference."
+    },
+    "CLAUDE.md": {
+      "targets": ["AGENTS.md", ".agents/VERIFICATION.md"],
+      "reason": "Claude loads the shared instructions through a symlink. Route verification and release changes to the verification reference."
+    },
+    "package-lock.json": {
+      "targets": ["pnpm-lock.yaml"],
+      "reason": "Reconcile dependency changes in the workspace manifests and regenerate the pnpm lockfile. Studio keeps its own npm lockfile for the standalone artifact."
+    },
+    "package.json": {
+      "targets": ["package.json", "apps/desktop/package.json", "pnpm-workspace.yaml"],
+      "reason": "The upstream manifest combines Desktop and workspace responsibilities. Port dependency and script changes to their owners and preserve the fork's identity and release targets."
+    },
+    "packages/create-stacki/package.json": {
+      "targets": ["packages/create-stacki/package.json"],
+      "reason": "Preserve the fork CLI names, legacy aliases and release source when porting package metadata."
+    },
+    "scripts/policy/scan.mts": {
+      "targets": ["apps/desktop/scripts/policy/scan.mts"],
+      "reason": "Keep the CLAUDE.md symlink check and the workspace paths when porting policy changes."
+    },
+    "shared/page/pageNode.ts": {
+      "targets": ["packages/core/src/page/pageNode.ts"],
+      "reason": "The parser owns its node counter. Port shared-root counting and traversal changes through parsePageNodes, and single-root changes through parsePageNode."
+    },
+    "src/features/assets/AssetBatchTools.tsx": {
+      "targets": [
+        "apps/desktop/src/features/assets/AssetBatchTools.tsx",
+        "apps/desktop/src/features/assets/assetKinds.ts",
+        "apps/desktop/src/features/assets/AssetSelection.tsx"
+      ],
+      "reason": "AssetKinds owns the encoder's file-name check. The toolbar and panel check host conversion capability. All files remain selectable for deletion."
+    },
+    "src/features/cms/RemoteAssetInput.tsx": {
+      "targets": ["apps/desktop/src/features/cms/RemoteAssetInput.tsx", "apps/desktop/src/features/cms/RemoteValueEditor.tsx"],
+      "reason": "The asset input owns upload, display and removal. RemoteValueEditor composes any recursive metadata fields for image and file values."
+    },
+    "src/features/props/propFieldModel.ts": {
+      "targets": ["apps/desktop/src/features/props/propFieldModel.ts", "apps/desktop/src/features/props/normalFieldDecision.ts"],
+      "reason": "Keep expression-to-plain decisions together without a dependency on the React field hook."
+    },
+    "src/features/style/components/CssCodeEditor.tsx": {
+      "targets": ["apps/desktop/src/features/style/components/CssCodeEditor.tsx", "apps/desktop/src/features/style/components/CssDeclarationEditor.tsx"],
+      "reason": "The base CSS editor owns CodeMirror and its variable picker. The declaration editor owns chips so the clip-path value editor stays independent of the popovers."
+    },
+    "src/features/welcome/StackiLogo.tsx": {
+      "targets": ["apps/desktop/src/features/welcome/WelcomeScreen.tsx"],
+      "reason": "The Flow Builder welcome screen renders its own heading in place of the upstream logo component."
+    },
+    "src/ui/SegmentedControl.tsx": {
+      "targets": ["packages/ui/src/SegmentedControl.tsx", "packages/ui/src/segmentedControl.css"],
+      "reason": "Keep option identity, the shared delayed-tooltip timer, and the division between StyleX and unlayered CSS when porting the component."
+    },
+    "src/ui/segmentedControl.css": {
+      "targets": ["packages/ui/src/segmentedControl.css", "packages/ui/src/SegmentedControl.tsx"],
+      "reason": "Match each declaration to its owner and preserve the cascade between StyleX layers and editor CSS."
+    },
+    "studio/package.json": {
+      "targets": ["apps/studio/package.json", "apps/studio/package-lock.json"],
+      "reason": "The fork uses pnpm in the workspace and ships an npm-compatible standalone manifest and lockfile."
+    },
+    "studio/scripts/assemble.ts": {
+      "targets": ["apps/studio/scripts/assemble.ts"],
+      "reason": "Keep workspace marker and standalone detection, package source staging, and the single module identity."
+    },
+    "studio/scripts/shared-source.json": {
+      "targets": ["apps/studio/scripts/shared-source.json"],
+      "reason": "Resolve changes against the fork's canonical package paths, adapter replacements, and generated import rewrites."
+    },
+    "studio/src/features/cms/CmsWorkspace.tsx": {
+      "targets": ["apps/studio/src/features/cms/CmsWorkspace.tsx", "apps/studio/src/app/useEditorView.ts"],
+      "reason": "CmsWorkspace owns the workspace UI. closeCmsWorkspace in the editor view owns docked and collapsed close behavior."
+    },
+    "studio/src/features/cms/cmsSaveLimit.ts": {
+      "targets": ["apps/studio/src/features/cms/cmsSaveLimit.ts", "apps/studio/src/shared/dataFileRefusal.ts"],
+      "reason": "CMS owns its save refusal checks. The translated data-file limit message is shared with collaboration."
+    },
+    "studio/src/features/variables/VariablesWorkspace.tsx": {
+      "targets": ["apps/studio/src/features/variables/VariablesWorkspace.tsx", "apps/studio/src/app/useEditorView.ts"],
+      "reason": "VariablesWorkspace owns the workspace UI. closeVariablesWorkspace in the editor view owns docked and collapsed close behavior."
+    }
+  },
+  "directories": {
+    ".github/workflows": {
+      "target": ".github/workflows",
+      "reason": "Preserve fork-specific artifact and publish destinations, and the workspace CI entry points."
+    }
+  },
+  "generatedFiles": {
+    "shared/properties/generated/appUiKitBundle.ts": "Rebuild the App UI Kit bundle from the ported renderer sources."
+  },
+  "generatedDirectories": {
+    "studio/vendor/stacki": "Regenerate Studio vendor files by running the local assemble script after porting canonical sources."
+  }
+}

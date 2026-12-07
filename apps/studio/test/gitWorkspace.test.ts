@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createGitWorkspaceFixture } from './gitWorkspaceFixture';
 import { readGitWorkspace, writeLocalGitWorkspace } from '../src/features/history/gitWorkspaceStorage';
-import { gitWorkspaceBranch } from '../src/features/history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../src/shared/gitWorkspaceContract';
 import { gitWorkspaceRun, initializeGitWorkspace } from '../src/features/history/gitWorkspaceObjects';
 import { checkpointGitWorkspace } from '../src/features/history/gitWorkspaceCheckpoint';
 import { switchGitWorkspace } from '../src/features/history/gitWorkspaceSwitch';

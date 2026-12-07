@@ -4,6 +4,7 @@ import { toDigest, toFilePath, toIntentId } from '../../../vendor/stacki/shared/
 import { toByteString } from '../../../vendor/stacki/shared/core/span';
 import { toIntent, type Operation, type Placement } from '../../../vendor/stacki/shared/engine/intent';
 import { planIntent } from '../../../vendor/stacki/shared/engine/planner';
+import { indentedFragment } from '../../../vendor/stacki/shared/engine/planSupport';
 import { insertedIndent, labelledSpan } from '../../../vendor/stacki/shared/engine/planTree';
 import { parsePageResult } from '#flow-builder/core/page';
 import { toAnchorRef } from '../../../vendor/stacki/shared/page/ref';
@@ -11,7 +12,7 @@ import { createSnapshot } from '../../../vendor/stacki/shared/page/snapshot';
 import { projectPage } from '../../../vendor/stacki/shared/page/sourceProjection';
 import { parsePage } from '../../../vendor/stacki/electron/parse/astroParser';
 import type { ParserNode } from '../../../vendor/stacki/electron/parse/astroParserTypes';
-import type { Edit } from './source';
+import { nodeAt, type Edit } from './source';
 
 // Use Desktop's source-preserving planner so moves, copies and removals share
 // one whitespace policy. Studio applies its splices through the shared document.
@@ -73,4 +74,32 @@ export function sourcePlanner(source: string) {
     }));
   };
   return { anchor, indent, labelledText, plan };
+}
+
+export function insertFragment(
+  source: string,
+  action: { readonly target: string; readonly placement?: 'before' | 'after' | 'inside' },
+  fragment: string,
+  empty: boolean,
+): Edit {
+  const eol = source.includes('\r\n') ? '\r\n' : '\n';
+  const text = `${eol}${fragment}${eol}`;
+  if (!action.target && empty) {
+    return { start: source.length, end: source.length, text };
+  }
+  const target = nodeAt(source, action.target);
+  const planner = sourcePlanner(source);
+  const placement = !action.placement || action.placement === 'inside' ? 'last-child' : action.placement;
+  // A printed fragment starts at column zero and ends its last line. The planner
+  // places its first line and the gaps around it; the rest is indented to match.
+  const printed = fragment.replace(/\r?\n$/, '');
+  const edits = planner.plan(target, {
+    tag: 'insert-node',
+    placement,
+    source: indentedFragment(printed, planner.indent(target, placement), eol),
+  });
+  assert(edits.length === 1, 'A markup insertion has one source splice');
+  const edit = edits[0];
+  assert(edit !== undefined, 'The insertion splice is present');
+  return edit;
 }

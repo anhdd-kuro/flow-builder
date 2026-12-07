@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sourceCandidates } from '../../../ui/AssetThumb';
 import { useThumbnail } from '../../../ui/assetThumbnails';
-import { FileTypeIcon } from '../../../ui/ElementIcons';
+import { FileTypeIcon } from '../../../ui/FileIcons';
 import { AssetManagerIcon, LayoutIcon, PagePanelIcon } from '../../../ui/Icons';
 import type { MentionChip } from '../../../../shared/properties/ai/mentions';
 import { CHIP_STYLE_ICONS, chipFilePath, chipStyleOf, type RowLook } from './mentionChips';

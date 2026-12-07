@@ -7,7 +7,8 @@ import type { Attr } from '../../../shared/page/pageNode';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
 import type { FieldDefinition } from './propRules';
-import { valueFromExpr } from './propFieldModel';
+import { arrayItems, objectFields } from './arrayValue';
+import { objectGroupFieldsOf, objectGroupShape } from './objectGroupValue';
 import { plainTextOf, textValue } from './propLiteral';
 import { optionAttr } from './propKinds';
 
@@ -62,7 +63,25 @@ function literalValue(field: FieldDefinition, source: string): Attr | undefined 
     // A text field written `{42}` holds the text 42 on the plain control.
     return { type: 'string', value: source };
   }
-  return valueFromExpr(field, source);
+  if (field.type === 'boolean') {
+    return BOOLEAN_LITERAL.test(source) ? { type: 'expr', value: source } : undefined;
+  }
+  if (field.type === 'number') {
+    return NUMBER_LITERAL.test(source) ? { type: 'expr', value: source } : undefined;
+  }
+  if (field.type === 'enum') {
+    return (field.options || []).includes(source) ? optionAttr(field, source) : undefined;
+  }
+  if (field.type === 'code' && field.codeKind === 'object') {
+    const fieldsShown = objectFields(source) !== undefined || (objectGroupShape(field) !== undefined && objectGroupFieldsOf(source) !== undefined);
+    return fieldsShown ? { type: 'expr', value: source } : undefined;
+  }
+  // An array of plain items survives the trip: the list can show it, so going
+  // back to the control keeps the value rather than dropping the prop.
+  if (field.type === 'code' && arrayItems(source, 0, 'bindable')) {
+    return { type: 'expr', value: source };
+  }
+  return undefined;
 }
 
 /**

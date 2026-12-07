@@ -23,7 +23,7 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import { useEffect, useState } from 'react';
 import { record, string, textChange } from '../../shared/validation';
 import { isDataFile, messageCharsMax, sourceFits } from '../../shared/dataFileLimit';
-import { dataFileTooLargeText } from '../cms/cmsSaveLimit';
+import { dataFileTooLargeText } from '../../shared/dataFileRefusal';
 import type { Edit, TreeAction } from '../source/source';
 
 export const LOCAL = Symbol('local');
@@ -473,7 +473,7 @@ export class SharedDocument {
     // Every other file keeps the server's own check.
     if (isDataFile(this.file)) {
       if (!sourceFits(this.file, next)) {
-        reportActionToast(dataFileTooLargeText(), 'error', []);
+        reportActionToast(dataFileTooLargeText(studioTranslate), 'error', []);
         return;
       }
     }

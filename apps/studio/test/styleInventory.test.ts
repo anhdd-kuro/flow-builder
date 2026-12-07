@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { styleFiles } from '../src/features/settings/styleRoutes';
-import { readSource } from '../src/features/project/projectServer';
+import { readSource } from '../src/shared/projectFiles';
 
 test('style inventory retains Stacki formats, ordering and component provenance', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'studio-styles-'));

@@ -170,6 +170,23 @@ test('parseEditRequest takes every edit and refuses each malformed shape', () =>
   assert.throws(() => parseEditRequest({ pagePath: '/p.astro', authoredChecksum: 'x', edit: good[0] }));
 });
 
+test('insert and append preserve node order and identify malformed nodes at the same path', () => {
+  const insertEdit = (nodes: readonly unknown[]) => ({ tag: 'insert-node', target: REF, placement: 'after', content: { tag: 'nodes', nodes } });
+  const appendEdit = (nodes: readonly unknown[]) => ({ tag: 'append-body', nodes });
+  const parse = (edit: unknown) => parseEditRequest({ pagePath: '/p.astro', authoredChecksum: DIGEST, edit }).edit;
+  const nodes = [
+    { id: 'n0', kind: 'text', value: 'first' },
+    { id: 'n1', kind: 'element', name: 'div', children: [{ id: 'n1.0', kind: 'text', value: 'nested' }] },
+  ];
+  assert.deepEqual(parse(insertEdit(nodes)), insertEdit(nodes));
+  assert.deepEqual(parse(appendEdit(nodes)), appendEdit(nodes));
+  const malformed = [nodes[0], { id: 'n1', kind: 'element', name: 'div', children: [jsonNull] }];
+  for (const createEdit of [insertEdit, appendEdit]) {
+    assert.throws(() => parse(createEdit([])), { message: 'Edit.content.nodes: expected at least one node' });
+    assert.throws(() => parse(createEdit(malformed)), { message: 'PageNode.Edit.content.nodes[1].children[0]: expected object' });
+  }
+});
+
 test('parseEditRequest validates visual page fallback models', () => {
   const request = (model: unknown) => ({
     pagePath: '/p.astro',

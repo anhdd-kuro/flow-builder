@@ -12,7 +12,7 @@
 
 import { assert } from '../../../shared/core/assert';
 import { MEDIA_HOSTING_LIMITS, MEDIA_ORDER_FILE, mediaKeyOf } from '../../../shared/properties/mediaHosting';
-import type { MediaStore } from './mediaStore';
+import type { MediaStore } from './mediaObjects';
 
 const ORDER_VERSION = 1;
 // Names at their longest, quoted, for a folder's bound: about 1.3 MB.

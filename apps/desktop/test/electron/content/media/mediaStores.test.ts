@@ -227,6 +227,7 @@ test('Bunny: uploads carry their SHA-256; a copy is a download and an upload; a 
     host.sent.slice(1).map((request) => `${request.method} ${new URL(request.url).pathname}`),
     ['GET /site-zone/a.mp3', 'PUT /site-zone/b.mp3'],
   );
+  assert.equal(host.sent[2]?.headers['content-type'], 'audio/mpeg');
   await store.removeFolder('old');
   assert.equal(host.sent.at(-1)?.method, 'DELETE');
   assert.equal(host.sent.at(-1)?.url, 'https://ny.storage.bunnycdn.com/site-zone/old/');

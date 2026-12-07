@@ -1,5 +1,5 @@
 import { readGitWorkspace } from '../history/gitWorkspaceStorage';
-import { gitWorkspaceBranch } from '../history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import { open } from 'node:fs/promises';
 import path from 'node:path';
 import { record } from '../../shared/primitiveValidation';

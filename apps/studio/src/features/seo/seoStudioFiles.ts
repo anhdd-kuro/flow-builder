@@ -8,9 +8,9 @@ import { UnreadableFileError } from '../../../vendor/stacki/electron/project/seo
 import { projectFilePort } from '../../../vendor/stacki/electron/project/seo/seoService';
 import { filePath, supportedSource } from '../../shared/validation';
 import { readAssetState, saveAssetState } from '../assets/assetState';
-import { searchFile } from '../assets/assetStateTypes';
+import { searchFile } from '../../shared/assetStateContract';
 import type { createRooms } from '../collaboration/rooms';
-import { preparePath, safePath } from '../project/projectServer';
+import { preparePath, safePath } from '../../shared/projectFiles';
 import { forgetAsset, storeUpload } from '../storage/assetStorage';
 
 type Rooms = ReturnType<typeof createRooms>;

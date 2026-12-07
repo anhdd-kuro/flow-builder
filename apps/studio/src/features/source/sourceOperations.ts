@@ -3,7 +3,6 @@
 import type { InsertionDefaults } from './instanceDefaults';
 import { sourcePlanner } from './sourcePlanner';
 import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { indentedFragment } from '../../../vendor/stacki/shared/engine/planSupport';
 import { wrappedTextHunk } from '../../../vendor/stacki/shared/engine/planText';
 import { componentInsertionEdits } from './componentInsertion';
 import { contentInsertionEdits } from './insertContent';
@@ -69,32 +68,4 @@ function textWrapEdits(source: string, node: ParserNode, name: 'div' | 'span'): 
     { start: edit.start, end: edit.start, text: `<${name}>` },
     { start: edit.end, end: edit.end, text: `</${name}>` },
   ];
-}
-
-export function insertFragment(
-  source: string,
-  action: { readonly target: string; readonly placement?: 'before' | 'after' | 'inside' },
-  fragment: string,
-  empty: boolean,
-): Edit {
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  const text = `${eol}${fragment}${eol}`;
-  if (!action.target && empty) {
-    return { start: source.length, end: source.length, text };
-  }
-  const target = nodeAt(source, action.target);
-  const planner = sourcePlanner(source);
-  const placement = !action.placement || action.placement === 'inside' ? 'last-child' : action.placement;
-  // A printed fragment starts at column zero and ends its last line. The planner
-  // places its first line and the gaps around it; the rest is indented to match.
-  const printed = fragment.replace(/\r?\n$/, '');
-  const edits = planner.plan(target, {
-    tag: 'insert-node',
-    placement,
-    source: indentedFragment(printed, planner.indent(target, placement), eol),
-  });
-  assert(edits.length === 1, 'A markup insertion has one source splice');
-  const edit = edits[0];
-  assert(edit !== undefined, 'The insertion splice is present');
-  return edit;
 }

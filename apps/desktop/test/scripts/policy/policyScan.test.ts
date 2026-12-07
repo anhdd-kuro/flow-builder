@@ -5,12 +5,61 @@
 // the reported rule ids are compared exactly. The dependency record gets the
 // same treatment with small inputs.
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
-import { dependencyViolations, isExempt, layoutUniquenessViolations, testMirrorViolations, normalizePath, scanFile } from '../../../scripts/policy/scan.mts';
+import {
+  agentInstructionsLinked,
+  dependencyViolations,
+  isExempt,
+  layoutUniquenessViolations,
+  testMirrorViolations,
+  normalizePath,
+  scanFile,
+} from '../../../scripts/policy/scan.mts';
 
 function rules(file: string, text: string): readonly string[] {
   return scanFile(file, text).map((violation) => violation.rule);
 }
+
+test('the Claude entry point resolves to AGENTS.md', { skip: process.platform === 'win32' }, (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-builder-agent-link-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, 'CLAUDE.md');
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Agent instructions\n');
+  assert.equal(agentInstructionsLinked(root), false);
+  fs.symlinkSync('AGENTS.md', file);
+  assert.equal(agentInstructionsLinked(root), true);
+  fs.unlinkSync(file);
+  fs.symlinkSync(path.join(root, 'AGENTS.md'), file);
+  assert.equal(agentInstructionsLinked(root), false);
+  fs.unlinkSync(file);
+  fs.writeFileSync(file, '@AGENTS.md\n');
+  assert.equal(agentInstructionsLinked(root), false);
+});
+
+test('the checked-out symlink text is valid only with a Git symlink entry', (context) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-builder-agent-pointer-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...argumentsList: readonly string[]): string => {
+    const result = spawnSync('git', [...argumentsList], { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  git('init', '--quiet');
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Agent instructions\n');
+  const file = path.join(root, 'CLAUDE.md');
+  fs.writeFileSync(file, 'AGENTS.md');
+  git('add', 'CLAUDE.md');
+  assert.equal(agentInstructionsLinked(root), false);
+  const blob = git('hash-object', '-w', 'CLAUDE.md');
+  git('update-index', '--add', '--cacheinfo', `120000,${blob},CLAUDE.md`);
+  assert.equal(agentInstructionsLinked(root), true);
+  fs.writeFileSync(file, 'other.md');
+  assert.equal(agentInstructionsLinked(root), false);
+});
 
 test('a clean source file passes', () => {
   assert.deepEqual(rules('src/a.ts', '// Header.\nexport const a = 1;\n'), []);

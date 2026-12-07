@@ -102,6 +102,8 @@ Phạm vi khảo sát là các import và re-export tương đối tĩnh ở `sr
 
 StyleX cung cấp kiểu cho khai báo style và ghép variant của component dùng chung. Mỗi app vẫn dùng token CSS của editor khi render control. CSS sinh từ StyleX nằm trong layer để các feature như Props có thể tùy chỉnh layout và màu bằng selector hiện có. Dùng lại các kiểm tra này khi chuyển component tiếp theo.
 
+[Skill Flow Builder StyleX](../.agents/skills/flow-builder-stylex/SKILL.md) lưu quy trình và nghiên cứu cho các build target của repo.
+
 **Tiêu chí hoàn tất.** Component pilot hiển thị và hoạt động nhất quán ở cả hai app. CSS sinh ra được nạp ở dev và production. App UI Kit tiếp tục hoạt động với contract public hiện tại. [Vite Desktop](../apps/desktop/vite.config.mjs) · [Build Studio](../apps/studio/scripts/build.ts) · [Build App UI Kit](../apps/desktop/scripts/build/appUiKit.mts)
 
 ## 5. Thêm StyleX vào luồng chỉnh sửa website
@@ -117,7 +119,7 @@ Pilot dùng marker tĩnh `data-flow-builder-stylex="src/components/Cards.tsx#sty
 
 ## Đồng bộ upstream sau refactor
 
-Skill `sync-upstream` chứa quy trình, dữ liệu mapping và công cụ dry-run. Cập nhật dữ liệu mapping cùng mỗi lần di chuyển hoặc tách code có nguồn gốc upstream. [Skill sync-upstream](../.claude/skills/sync-upstream/SKILL.md)
+Skill `sync-upstream` chứa quy trình, dữ liệu mapping và công cụ dry-run. Cập nhật dữ liệu mapping cùng mỗi lần di chuyển hoặc tách code có nguồn gốc upstream. [Skill sync-upstream](../.agents/skills/sync-upstream/SKILL.md)
 
 - `paths.json` ghi đường dẫn upstream sang đường dẫn Flow Builder. Bắt đầu từ các root như `studio/` sang `apps/studio/` và `electron/` sang `apps/desktop/electron/`. Rule theo file ưu tiên hơn rule theo thư mục. Ví dụ `shared/page/pageNode.ts` sang `packages/core/src/page/pageNode.ts`, và `src/ui/SegmentedControl.tsx` sang `packages/ui/src/SegmentedControl.tsx`. `packageSources` trong inventory Studio cung cấp các ứng viên cần đối chiếu với Git. [Inventory Studio](../apps/studio/scripts/shared-source.json)
 - `redirects.json` ghi export đã tách sang module khác. `rewrites.json` ghi các phần đã thay implementation hoặc chia cho nhiều nơi, như UI StyleX, manifest workspace và các adapter theo host. Port thay đổi vào source gốc của fork rồi chạy assemble để sinh lại `vendor/` của Studio. [Assemble Studio](../apps/studio/scripts/assemble.ts)

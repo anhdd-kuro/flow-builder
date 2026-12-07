@@ -9,11 +9,14 @@
 // exact protocol each harness reads (decision JSON, exit codes).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { commandSegments, commandVerdict, pathVerdict, patchPaths, repositoryPath, tokenize, writeUnits } from '../../../scripts/agent/core.mts';
 import { parseHookPayload } from '../../../scripts/agent/payload.mts';
 import { decideStop, parseStopState, reportDigest } from '../../../scripts/agent/stopState.mts';
+import { upstreamMappingReminder } from '../../../scripts/agent/upstreamMapping.mts';
 import { commitMessageProblems } from '../../../scripts/policy/commitMessage.mts';
 
 // The test runner starts each suite in Desktop. The harness protects paths from the workspace root.
@@ -376,6 +379,115 @@ test('Codex: an ask becomes a refusal that tells the agent to ask its human', ()
   });
   assert.match(result.stdout, /"permissionDecision":"deny"/);
   assert.match(result.stdout, /Ask your human/);
+});
+
+test('the authority documents inherit the gate file edit policy', () => {
+  for (const name of ['CODING_STANDARDS', 'VERIFICATION', 'UI_STANDARDS', 'PROJECT_CONVENTIONS']) {
+    const file = `.agents/${name}.md`;
+    assert.equal(pathVerdict(file).kind, 'ask');
+    assert.equal(verdictOf(`rm ${file}`), 'ask');
+  }
+  assert.equal(pathVerdict('.agents/GLOSSARY.md').kind, 'allow');
+  assert.equal(pathVerdict('.agents/skills/sync-upstream/paths.json').kind, 'allow');
+});
+
+test('both harnesses receive nonblocking upstream mapping context after a structural edit', () => {
+  const patch = '*** Begin Patch\n*** Update File: packages/editor/src/style/index.ts\n*** Move to: packages/editor/src/style.ts\n*** End Patch';
+  const cases = [
+    { entry: 'codex.mts', tool_name: 'apply_patch', tool_input: { command: patch }, tool_response: 'Success. Updated the following files.' },
+    {
+      entry: 'claude.mts',
+      tool_name: 'Edit',
+      tool_input: { file_path: path.join(ROOT, 'packages/editor/src/style.ts'), old_string: 'export function write(): void {}', new_string: '' },
+      tool_response: { filePath: path.join(ROOT, 'packages/editor/src/style.ts') },
+    },
+  ];
+  for (const { entry, ...payload } of cases) {
+    const output = runEntry(entry, 'upstream-mapping', { ...payload, cwd: ROOT, hook_event_name: 'PostToolUse', session_id: 's' });
+    assert.equal(output.status, 0);
+    assert.equal(output.stderr, '');
+    const context: unknown = JSON.parse(output.stdout);
+    assert.deepEqual(context, {
+      hookSpecificOutput: {
+        hookEventName: 'PostToolUse',
+        additionalContext:
+          'A file or declaration changed location or was removed. Check .agents/skills/sync-upstream/SKILL.md and update the upstream path or symbol mapping when its Flow Builder destination changed.',
+      },
+    });
+  }
+});
+
+test('read-only commands and ordinary source edits do not emit a reminder', () => {
+  const changed = '*** Begin Patch\n*** Update File: packages/editor/src/style.ts\n@@\n-export const value = 1;\n+export const value = 2;\n*** End Patch';
+  for (const payload of [
+    { tool_name: 'Bash', tool_input: { command: 'git diff --name-status; echo "git mv first.ts second.ts"' } },
+    { tool_name: 'apply_patch', tool_input: { command: changed } },
+    { tool_name: 'Edit', tool_input: { file_path: 'script.ts', old_string: 'export const value = 1;', new_string: 'export const value = 2;' } },
+  ]) {
+    const output = runEntry('codex.mts', 'upstream-mapping', { ...payload, cwd: ROOT, hook_event_name: 'PostToolUse', session_id: 's' });
+    assert.deepEqual(output, { status: 0, stdout: '', stderr: '' });
+  }
+});
+
+test('a patch that extracts a declaration into another owner emits a reminder', () => {
+  const command = [
+    '*** Begin Patch',
+    '*** Update File: packages/editor/src/style.ts',
+    '@@',
+    '-export function write(): void {}',
+    '+export { write } from "./fileWrite";',
+    '*** Add File: packages/editor/src/fileWrite.ts',
+    '+export function write(): void {}',
+    '*** End Patch',
+  ].join('\n');
+  const output = runEntry('codex.mts', 'upstream-mapping', { hook_event_name: 'PostToolUse', tool_name: 'apply_patch', tool_input: { command }, cwd: ROOT });
+  assert.equal(output.status, 0);
+  assert.match(output.stdout, /sync-upstream/);
+});
+
+function createTrackedSource(context: TestContext) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'flow-builder-mapping-'));
+  context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...argumentsList: readonly string[]): void => {
+    const result = spawnSync('git', [...argumentsList], { cwd: root, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  git('init', '--quiet');
+  fs.writeFileSync(path.join(root, 'original.ts'), 'export const original = 1;\n');
+  git('add', 'original.ts');
+  git('-c', 'user.name=Flow Builder', '-c', 'user.email=flow-builder@example.test', 'commit', '--quiet', '-m', 'Add fixture source');
+  return { root, git };
+}
+
+test('a Bash move of a tracked source earns a reminder, while moving a new file does not', (context) => {
+  const { root, git } = createTrackedSource(context);
+  git('mv', 'original.ts', 'renamed.ts');
+  const parseBash = (command: string) => {
+    const result = parseHookPayload(JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Bash', tool_input: { command }, cwd: root }), 'post-tool');
+    assert.equal(result.ok, true);
+    return result.value;
+  };
+  assert.match(upstreamMappingReminder(root, parseBash('git mv original.ts renamed.ts')) ?? '', /sync-upstream/);
+  fs.mkdirSync(path.join(root, 'nested'));
+  assert.match(upstreamMappingReminder(root, parseBash('cd nested && git mv ../original.ts ../renamed.ts')) ?? '', /sync-upstream/);
+  assert.equal(upstreamMappingReminder(root, parseBash("cat <<'EOF'\ngit mv original.ts renamed.ts\nEOF")), undefined);
+  fs.writeFileSync(path.join(root, 'new.ts'), 'export const recent = 2;\n');
+  fs.renameSync(path.join(root, 'new.ts'), path.join(root, 'another.ts'));
+  assert.equal(upstreamMappingReminder(root, parseBash('mv new.ts another.ts')), undefined);
+});
+
+test('a full-file write compares declarations against the tracked source', (context) => {
+  const { root } = createTrackedSource(context);
+  const file = path.join(root, 'original.ts');
+  const payload = parseHookPayload(
+    JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: file }, cwd: root }),
+    'post-tool',
+  );
+  assert.equal(payload.ok, true);
+  fs.writeFileSync(file, 'export const original = 2;\n');
+  assert.equal(upstreamMappingReminder(root, payload.value), undefined);
+  fs.writeFileSync(file, 'export const replacement = 1;\n');
+  assert.match(upstreamMappingReminder(root, payload.value) ?? '', /sync-upstream/);
 });
 
 test('an unreadable payload fails loudly with the feedback exit code', () => {

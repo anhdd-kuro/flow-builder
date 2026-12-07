@@ -14,7 +14,7 @@ These are separate publication paths. A successful `Check` run publishes nothing
   and the candidate are green on the tag's commit.
 - `.github/workflows/publish-create-stacki.yml` is dispatched from the same tested tag by
   `.github/workflows/release-post.yml` once the desktop release is public.
-  See [create-stacki publication](./create-stacki.md) for authentication and registry verification.
+  See [create-stacki publication](../packages/create-stacki/docs/publication.md) for authentication and registry verification.
 
 **What blocks a release, since 1.4.25** (owner decision after 1.4.24, which took 7 rounds of the
 full suite on GitHub after a green local gate):

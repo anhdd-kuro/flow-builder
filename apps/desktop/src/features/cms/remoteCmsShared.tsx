@@ -3,7 +3,7 @@
 import { ErrorToast } from '../../ui/ErrorToast';
 import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import type { RemoteCache } from './remoteCmsCache';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { CmsIcon, PayloadIcon, SanityIcon } from '../../ui/Icons';
 import type { CmsSource } from '../../../shared/properties/astroContent';
 import type { RemoteResult } from '../../../shared/properties/cmsRemote';

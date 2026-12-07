@@ -1,8 +1,8 @@
 import { execFile } from 'node:child_process';
 import { assert } from '../../shared/core/assert';
 import { DISCOVERY_LIMITS, type ConnectionFailure } from '../../shared/properties/publishDiscovery';
+import { publishEnvironment } from './publishEnvironment';
 import { resolvePublishExecutable } from './publishExecutable';
-import { publishEnvironment } from './publishCommands';
 
 /** A failed read command, reduced to why it failed. The CLI's output stays in this process. */
 export class DiscoveryCommandError extends Error {

@@ -3,7 +3,7 @@
 // skeleton tile stands in meanwhile, never a spinner; a file the host cannot resolve or show wears its file icon.
 import { useEffect, useState } from 'react';
 import AssetThumb from '../../../ui/AssetThumb';
-import { FileTypeIcon } from '../../../ui/ElementIcons';
+import { FileTypeIcon } from '../../../ui/FileIcons';
 import { Skeleton } from '../../../ui/Skeleton';
 import { bareSpec } from '../../../../shared/engine/frontmatterManager/importGroup';
 import type { FrontmatterManagerHost } from './managerHost';

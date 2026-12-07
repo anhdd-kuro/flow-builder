@@ -3,6 +3,7 @@ import { ChipKindBody } from '../../ui/chipKind/ChipKinds';
 import { useCodeIntel } from '../../features/codeIntel/useCodeIntel';
 import { PREVIEW_SHORTCUT, railShortcutLabel } from '../railShortcuts';
 import { FilesTab, useGitChangesHost } from './DesktopFiles';
+import { CanvasCodeEditor } from './CanvasCodeEditor';
 import { revealInFiles } from '../../features/files/fileEditorControl';
 import { FilesKeeper } from '../../features/files/FilesKeeper';
 import { DesktopPageSettings } from './PageSettingsDesktop';
@@ -68,7 +69,6 @@ import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
 import { useDelayedTooltip } from '@flow-builder/ui/delayed-tooltip';
 import FittedTooltip from '../../ui/FittedTooltip';
 import { type LeftTab } from '../appTypes';
-import type { CodeReveal, SourceRange } from '../../features/code/codePanelModel';
 import { openExternalURL, restoreProjectVersion } from '../../ipc/appBridge';
 import { PhonePreviewButton } from '../../features/preview/phone/PhonePreviewMenu';
 import type { ComponentProps, ReactNode } from 'react';
@@ -76,11 +76,9 @@ import { memoPanel } from '../../lib/memoPanel';
 import { useSameValue } from '../../lib/sameValue';
 import { sameShownTree } from '../../editor/shownTree';
 import { assert } from '../../../shared/core/assert';
-import { parseExplorerPath, type ExplorerPath } from '../../../shared/ipc/fileExplorer';
-import { FileChangePanelPortal } from '../../features/files/FileChangePanel';
-import { useFileChanges } from '../../features/files/useFileChanges';
+import { parseExplorerPath } from '../../../shared/ipc/fileExplorer';
 import type { Translator } from '../../lib/i18n/localeContext';
-import { CmsPanel, VariablesPanel, CodePanel, SelectorsPanel, ProjectSettingsPanel, preloadPanels } from '../appPanels';
+import { CmsPanel, VariablesPanel, SelectorsPanel, ProjectSettingsPanel, preloadPanels } from '../appPanels';
 import { canvasPageOf, findEditorNodeById } from '../../editor/pageState';
 import { parsePseudoLayerTarget } from '../../../shared/page/pseudoElements';
 import { projectRelative, type VariablePlace } from '../../editor/variablePlace';
@@ -102,7 +100,7 @@ import { usePreviewSizing } from '../../features/preview/usePreviewSizing';
 import { useProjectBreakpoints } from '../../ipc/useProjectBreakpoints';
 import { prefetchPanels, prefetchTimeline } from './panelPrefetch';
 import { useLiveInsertables } from './useLiveInsertables';
-import { CanvasPane, CanvasCovers, OldVersionCover, RightPanel, CodeWindowHost, ConflictNotice, BusyOverlay, pickPseudo } from './AppPanes';
+import { CanvasPane, CanvasCovers, OldVersionCover, RightPanel, CodeWindowHost, ConflictNotice, BusyOverlay, pickPseudo, selectCanvasPath } from './AppPanes';
 import { selectedPseudo } from '../model/selectionStructure';
 import { templateCodeOwnerOf } from '../../editor/templateCodeRow';
 import type { ShellView } from '../App';
@@ -116,15 +114,13 @@ import { can } from '../../../shared/properties/projectRoles';
 import { ViewAsChip } from '../roles/ViewAsChip';
 import { AppsTab, DesktopAppsHost } from './DesktopApps';
 import { AuditsHost, AuditsTab } from './DesktopAudits';
-import { AiCover, AiHost, AiTab, useAiAvailable, useAiRailButton } from './DesktopAi';
-import { addCodeToChat } from './aiAddToChat';
+import { AiCover, AiHost, AiTab, useAiRailButton } from './DesktopAi';
 import { PinsHost } from './DesktopPins';
 import { selectFromPanel } from './panelSelection';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { SettingsButton } from './WelcomeView';
 import { SettingsBackScope } from '../SettingsBackScope';
 import { PageLoadLine } from '../../features/preview/PageLoadLine';
-import { useCodeChips } from '../../features/style/codeChips/CodeChips';
 import { RenderProbe } from '../../lib/renderTrace';
 import { DesignModeHost } from '../designMode/DesignModeHost'; // Design mode (experimental): docs/design-mode/REMOVE.md
 
@@ -169,6 +165,7 @@ export function AppShell({ app }: { readonly app: ShellView }) {
   const componentCanvas = useDesktopComponentCanvas(app);
   // The window's one git session: the title bar's pull button, ⌥⇧G and the Git panel share it (DesktopGitPull.tsx).
   const git = useDesktopGit(app, componentCanvas);
+  const showElementInEditor = (path: string, occurrence: number): void => selectCanvasPath(app, path, { outside: false, occurrence });
   return (
     // Every purple chip in the window shows its value's kind, read in the selection's data scope.
     <ChipKindBody
@@ -258,7 +255,7 @@ export function AppShell({ app }: { readonly app: ShellView }) {
             <AuditsHost app={app} />
             <AiHost app={app} />
             <PinsHost app={app} />
-            <DesignModeHost app={app} /> {/* Design mode (experimental): docs/design-mode/REMOVE.md */}
+            <DesignModeHost app={app} showElementInEditor={showElementInEditor} /> {/* Design mode (experimental): docs/design-mode/REMOVE.md */}
             {/* The merge review of a pull, here so it opens with the Git panel closed. */}
             <GitSessionDialogs session={git.session} />
           </div>
@@ -708,7 +705,7 @@ function LeftPanelBody({ app, tab }: { readonly app: ShellView; readonly tab: Le
       {tab === 'cms' && <CmsTab app={app} />}
       {tab === 'variables' && <VariablesPanel project={app.project} place={variablePlace(app)} selected={app.varsGroup} onSelect={app.setVarsGroup} />}
       {tab === 'selectors' && <SelectorsPanel project={app.project} showToast={app.showToast} onRecordUndo={app.pushCommand} />}
-      {tab === 'code' && <CodeTab app={app} />}
+      {tab === 'code' && <CanvasCodeEditor app={app} />}
       {tab === 'files' && <FilesTab app={app} />}
       {tab === 'history' && <HistoryTab app={app} />}
       {tab === 'apps' && <AppsTab app={app} />}
@@ -1145,66 +1142,6 @@ export function CmsTab({ app }: { readonly app: ShellView }) {
       }}
     />
   );
-}
-
-/** The Code panel's editor, in its rail tab and in the Files tab for the file the canvas has open (DesktopFiles.tsx). */
-export function CodeTab({ app }: { readonly app: ShellView }) {
-  const page = app.currentPage;
-  const state = app.pageState;
-  // The page's `<style>` blocks draw CSS chips; the markup around them is left as it is.
-  const codeChips = useCodeChips('markup');
-  const intelligence = useCodeIntel(app.project.path, app.openRel);
-  // The lines changed since the last commit, as the Files editor marks them. CodePanel draws its file as `astro` text
-  // in the default indentation, so the committed text is shown the same way before it is compared.
-  const changedFile = projectFileOf(app.openRel);
-  const changes = useFileChanges(app.project.path, changedFile, { language: 'astro', indentation: undefined });
-  const aiAvailable = useAiAvailable();
-  const translate = useTranslate();
-  if (!page || page.kind === 'route' || !state) {
-    return undefined;
-  }
-  return (
-    <>
-      <CodePanel
-        source={state.source}
-        relativePath={app.openRel ?? page.name}
-        model={app.model}
-        selectedId={app.selectedId}
-        revealRange={revealedCode(app.codeReveal, app.selectedId, state.source)}
-        onChange={app.onCodeChange}
-        onSelect={app.setSelectedId}
-        onOpenComponent={(name, id) => {
-          void app.openComponent(name, app.pathFor(id)).catch(app.reportFailure);
-        }}
-        extensions={[codeChips.extension ?? [], intelligence, changes.extension]}
-        overlay={codeChips.overlay}
-        onAddToChat={aiAvailable ? (request) => addCodeToChat(app, request, translate) : undefined}
-        format={changedFile === undefined ? undefined : { projectPath: app.project.path, path: changedFile, notify: app.showToast }}
-      />
-      {changedFile === undefined ? undefined : <FileChangePanelPortal bridge={changes} path={changedFile} />}
-    </>
-  );
-}
-
-// The open file as a path of the project's Files, or undefined for one outside it, whose relative path comes back
-// absolute (lib/projectPath.ts) and which git's markers cannot speak for.
-function projectFileOf(relative: string | undefined): ExplorerPath | undefined {
-  if (relative === undefined || relative === '') {
-    return undefined;
-  }
-  if (relative.startsWith('/') || /^[A-Za-z]:\//.test(relative)) {
-    return undefined;
-  }
-  return parseExplorerPath(relative);
-}
-
-// The code a refusal pointed at, while it still applies: its element is the one
-// selected and the source still holds that code there. Anything else shows the element.
-function revealedCode(reveal: CodeReveal | undefined, selectedId: string | undefined, source: string): SourceRange | undefined {
-  if (reveal === undefined || reveal.nodeId !== selectedId) {
-    return undefined;
-  }
-  return source.slice(reveal.from, reveal.to) === reveal.code ? { from: reveal.from, to: reveal.to } : undefined;
 }
 
 export function HistoryTab({ app }: { readonly app: ShellView }) {

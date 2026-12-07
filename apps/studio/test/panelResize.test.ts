@@ -4,12 +4,16 @@
 // handle from the vendored `usePanelResize`, that the vendored file is in the shared-source
 // inventory, and that no Studio rule pins a competing desktop width. Then drive the shared
 // drag arithmetic with valid deltas and with deltas that push past each bound, for both edges.
+// Exercise the editor view's close actions in a collapsed viewport and check which pane remains open.
 // The full pointer, keyboard and storage gesture is covered against the same file by the
 // Desktop suite `test/renderer/app/resizablePanel.test.js`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createElement, useState } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { PANEL_WIDTH_PX_MAX, PANEL_WIDTH_PX_MIN, dragPanelWidth } from '../vendor/stacki/src/app/shell/ResizablePanel';
+import { useEditorView } from '../src/app/useEditorView';
 
 const read = (file: string) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 const SHARED_IMPORT = /import \{ usePanelResize(, usePanelWidths)? \} from '\.\.\/\.\.\/vendor\/stacki\/src\/app\/shell\/ResizablePanel';/;
@@ -48,6 +52,42 @@ test('Studio collapses by the shared Desktop layout rule, not by a window-width 
   for (const file of ['src/features/cms/CmsWorkspace.tsx', 'src/features/variables/VariablesWorkspace.tsx']) {
     assert.equal((await read(file)).includes("matchMedia('(max-width: 700px)')"), false, `${file} follows the editor layout`);
   }
+});
+
+test('In a collapsed layout, closing CMS or variables returns to its list and preserves the other selection', (context) => {
+  const windowOriginal = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { value: { innerWidth: 320 }, configurable: true });
+  context.after(() => {
+    if (windowOriginal === undefined) {
+      Reflect.deleteProperty(globalThis, 'window');
+    } else {
+      Object.defineProperty(globalThis, 'window', windowOriginal);
+    }
+  });
+  const probe = (panel: 'collections' | 'variables', expected: string) => {
+    function Workspace() {
+      const view = useEditorView();
+      const [stage, setStage] = useState<'open' | 'close' | 'closed'>('open');
+      if (stage === 'open') {
+        view.setPanel(panel);
+        view.setCms({ kind: 'content', name: 'posts' });
+        view.setVariable({ file: 'src/styles/theme.css', index: 0 });
+        setStage('close');
+      } else if (stage === 'close') {
+        assert.equal(view.panel, panel);
+        if (panel === 'collections') {
+          view.closeCmsWorkspace();
+        } else {
+          view.closeVariablesWorkspace();
+        }
+        setStage('closed');
+      }
+      return [view.panel ?? 'closed', view.cms?.kind ?? 'none', view.variable?.file ?? 'none'].join(', ');
+    }
+    assert.equal(renderToStaticMarkup(createElement(Workspace)), expected);
+  };
+  probe('collections', 'collections, none, src/styles/theme.css');
+  probe('variables', 'variables, content, none');
 });
 
 test('Dragging a handle changes the width and stops at each bound', () => {

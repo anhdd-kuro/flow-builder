@@ -5,7 +5,7 @@ import type { ViteDevServer, WebSocketClient } from 'vite';
 import { variantScope, type VariantOverride } from './variantRuntime';
 import { parseVariantRequest, type VariantRequest } from './variantProtocol';
 import { componentSchema } from '../components/componentSchema';
-import { readSource } from '../project/projectServer';
+import { readSource } from '../../shared/projectFiles';
 
 // Tokens exist only for internal requests. No caller can provide an override in
 // a page URL, and AsyncLocalStorage keeps concurrent editors' renders separate.

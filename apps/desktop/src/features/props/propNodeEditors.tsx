@@ -12,7 +12,7 @@ import type { RichContext } from './RichContent';
 import type { FieldPosition, SourceContext } from './propBindings';
 import { assert } from '../../../shared/core/assert';
 import type { MessageKey } from '../../../shared/properties/i18n/messageRef';
-import { splitDestructuredHead } from '../../editor/loopBindings';
+import { parseMapHead } from '../../editor/loopBindings';
 import { LIMITS } from '../../../shared/core/limits';
 import { HTML_TAGS } from '../../editor/elementSchemas';
 import { dataTree, listsOnly } from '../../editor/dataSuggest';
@@ -52,27 +52,6 @@ export interface TagFieldProps {
   readonly onChangeTag: (name: string) => void | boolean | Promise<void | boolean>;
 }
 const noLabelActivation = (event: React.MouseEvent<HTMLLabelElement>) => event.preventDefault();
-// Parses a loop head like `service.tags.map((tag) => (` or
-// `items.filter(i => i.on).map((item, index) => (` into friendly fields.
-// The data part is any expression, so filtered/sorted collections still fit;
-// the single parameter may be bare — `items.map(item => (` — the way a
-// one-argument arrow is often written, or a flat destructuring —
-// `work.map(({ data, id }) => (` — which AI-built pages write for a content
-// collection; it has no one item name (`item` is undefined) and the pattern is
-// kept as written. A nested pattern or a non-arrow callback falls back to code.
-export function parseMapHead(head: string): { readonly data: string; readonly item: string | undefined; readonly index: string } | undefined {
-  assert(head.length <= LIMITS.nodeValueCharsMax, 'MapEditor: head limit exceeded');
-  const match = String(head)
-    .trim()
-    .match(/^([\s\S]+?)\.map\(\s*(?:\(\s*([\w$]+)\s*(?:,\s*([\w$]+)\s*)?\)|([\w$]+))\s*=>\s*\($/);
-  if (match?.[1]) {
-    const item = match[2] || match[4];
-    return item ? { data: match[1].trim(), item, index: match[3] || '' } : undefined;
-  }
-  const destructured = splitDestructuredHead(head);
-  return destructured === undefined ? undefined : { data: destructured.data, item: undefined, index: destructured.index };
-}
-
 /** Why a loop head is edited as code only, as the message that says it. */
 export function customLoopReason(node: Pick<MapNode, 'head' | 'bodyParts'>): MessageKey {
   if (node.bodyParts !== undefined) {

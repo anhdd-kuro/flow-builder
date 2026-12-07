@@ -9,7 +9,8 @@ import type { AuditFinding } from '../../../shared/page/auditFindings';
 import { ignoredEntryCount, ignoredGroups, type IgnoredFindingRow } from '../../../shared/properties/auditIgnoreList';
 import type { AuditIgnores } from '../../../shared/properties/auditIgnores';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-import { FileKindIcon, type Actions } from './AuditsPanel';
+import type { Actions } from './AuditsPanel';
+import { FileKindIcon } from './FileKindIcon';
 
 export function IgnoredList(props: { readonly findings: readonly AuditFinding[]; readonly ignores: AuditIgnores; readonly actions: Actions }) {
   const translate = useTranslate();

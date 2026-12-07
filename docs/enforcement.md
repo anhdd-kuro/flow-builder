@@ -1,7 +1,6 @@
 # Enforcement
 
-AGENTS.md states the rules; this page says which machine holds each one, so a reader can tell a
-rule that cannot be broken from one that relies on review. Everything below runs the same way for
+[Coding standards](../.agents/CODING_STANDARDS.md) states the rules. This page maps each rule to its check or to review. Everything below runs the same way for
 a person, for Claude Code, for Codex, and for Pi, because every gate calls the same code.
 
 Desktop tooling, source and test paths in this document are relative to `apps/desktop/`.
@@ -14,6 +13,7 @@ to upstream remain restricted to upstream.
 |---|---|---|---|
 | Agent pre-tool | Before an agent runs a command or edits a file | `scripts/agent/core.mts` verdicts | No: refusals come from the harness |
 | Agent post-tool | After an agent edits a file | Prettier (writes), policy scan, ESLint on the file; Studio's whole check waits for the finish (decision D9) | No |
+| Upstream mapping reminder | After Codex or Claude detects a structural edit | Prompts the agent to consult the [sync-upstream skill](../.agents/skills/sync-upstream/SKILL.md) for moved or removed files and declarations | Advisory |
 | Agent stop | When an agent tries to finish | Changed-file formatting, scan and lint; Studio's whole check when Studio's sources changed; all Desktop compiler targets and test source paths | After 3 refusals for the same findings the session may end, and the human is told; new findings start a new round |
 | `pre-commit` | `git commit` | Prettier check, scan, ESLint on staged files | `--no-verify`, which agent hooks refuse |
 | `commit-msg` | `git commit` | Typed subject ≤ 72 characters, blank line, body | As above |
@@ -62,7 +62,7 @@ clean dependency installation and all three operating systems; local checks cove
 ### The gate files
 
 The gate files include `AGENTS.md`, `CLAUDE.md`, `apps/desktop/eslint.config.mjs`,
-`apps/studio/eslint.config.ts`, the Prettier config, every `tsconfig*.json`,
+`apps/studio/eslint.config.ts`, the standards references indexed in `AGENTS.md`, the Prettier config, every `tsconfig*.json`,
 `apps/desktop/scripts/{eslintPlugin,policy,agent}/`, the root `.githooks/`,
 the agent configs, `.github/workflows/`, `apps/desktop/shared/core/limits.ts`, and this page. An agent that edits one
 — with an edit tool, or with a shell command that writes it — is stopped for a human decision:

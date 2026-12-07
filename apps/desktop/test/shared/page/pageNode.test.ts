@@ -25,8 +25,8 @@ const element = (id: string, name: string, children: readonly unknown[] | undefi
   children,
 });
 
-test('every kind round-trips through the parser', () => {
-  const good: readonly unknown[] = [
+test('the tree reader preserves every node kind and the order of sibling roots', () => {
+  const good = [
     { kind: 'text', id: 'n1', value: 'hello', start: 4, end: 9 },
     { kind: 'expr', id: 'n2', value: '{count}' },
     { kind: 'raw-line', id: 'n3', value: '<hr>' },
@@ -70,11 +70,13 @@ test('every kind round-trips through the parser', () => {
         },
       ],
     },
-    { kind: 'chunk-group', id: 'n5', name: 'Card', chunkFile: '/chunks/card.astro', children: [] },
+    { kind: 'chunk-group', id: 'n16', name: 'Card', chunkFile: '/chunks/card.astro', children: [] },
+    { kind: 'function', id: 'n17', parts: ['{return ', '}'], children: [text('n18', 'inside a function')] },
   ];
-  for (const node of good) {
-    assert.doesNotThrow(() => parsePageNode(node));
-  }
+  assert.deepEqual(
+    parsePageTree(good).map(({ kind, id }) => ({ kind, id })),
+    good.map(({ kind, id }) => ({ kind, id })),
+  );
   // The layout id is assigned by parsePage, not the parser, and must pass.
   assert.doesNotThrow(() => parsePageNode({ kind: 'component', id: 'layout', name: 'Base', children: [] }));
 });
@@ -124,6 +126,12 @@ test('negative space: every wrong shape fails with a pinned message', () => {
   assert.throws(() => parsePageNode({ kind: 'map', id: 'n1', head: 'x.map((i) => (', children: [], bare: 'yes' }), /bare: expected boolean/);
   assert.throws(() => parsePageNode({ kind: 'text', id: 'n1', value: 'x', start: 4 }), /source range: expected safe integer offsets/);
   assert.throws(() => parsePageNode({ kind: 'text', id: 'n1', value: 'x', start: 4, end: 3 }), /source range: end must not precede start/);
+});
+
+test('the tree reader reports a malformed descendant at its root and child indices', () => {
+  assert.throws(() => parsePageTree([text('n0', 'first'), element('n1', 'div', [jsonNull])]), {
+    message: 'PageNode.tree[1].children[0]: expected object',
+  });
 });
 
 test('bounds: depth fails at LIMITS, not at stack depth; counts are the platform ceiling', () => {

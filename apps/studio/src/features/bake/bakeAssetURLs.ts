@@ -4,7 +4,7 @@
 // its own optional file, and the demo shows asset previews from it. Runs in Node and in
 // the browser: matching and parsing only, no file access.
 import { assert } from '../../../vendor/stacki/shared/core/assert';
-import { MEDIA_EXT } from '../assets/assetStateTypes';
+import { MEDIA_EXT } from '../../shared/assetStateContract';
 import { filePath, record, string } from '../../shared/validation';
 
 export const BAKE_ASSET_URLS_FILE = 'asset-urls.json';

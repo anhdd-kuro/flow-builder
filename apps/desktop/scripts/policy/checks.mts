@@ -207,7 +207,8 @@ function runPrettier(root: string, files: readonly string[], mode: FormatMode): 
   return runChild(process.execPath, argumentsList, { cwd: root });
 }
 
-// Normalized, existing, and not exempt. Bounded by the scan's file limit: a
+// Normalized regular files that are not exempt. Prettier rejects explicit symlinks,
+// and their versioned targets are checked at their canonical paths. The scan bounds the list: a
 // change larger than the repository limit is a mistake to stop at.
 function relevantFiles(root: string, candidates: readonly string[]): readonly string[] {
   assert(candidates.length <= POLICY_LIMITS.scanFilesMax, 'relevantFiles: file limit exceeded');
@@ -215,7 +216,7 @@ function relevantFiles(root: string, candidates: readonly string[]): readonly st
     .map((file) => normalizePath(root, file))
     .filter((file) => !file.startsWith('..'))
     .filter((file) => !isExempt(file))
-    .filter((file) => fs.existsSync(path.join(root, file)));
+    .filter((file) => fs.lstatSync(path.join(root, file), { throwIfNoEntry: false })?.isFile() === true);
   return [...new Set(files)];
 }
 

@@ -13,7 +13,6 @@ import { useTranslate, useTranslateDescribed, useTranslateRich } from '../../lib
 import type { MessageKey } from '../../lib/i18n/localeContext';
 import type { Described } from '../../../shared/properties/i18n/messageRef';
 import { BracesIcon, CloseIcon, LayoutIcon, PlusIcon } from '../../ui/Icons';
-import { ResetLabel } from '../../ui/ResetLabel';
 import { FeatureIcon } from '../featureIcons';
 import { cleanError } from '../../lib/cleanError';
 import { assert } from '../../../shared/core/assert';
@@ -33,6 +32,7 @@ import {
 import { pickProjectPath, readFoldersFile, saveFoldersFile, type FoldersFile } from './foldersBridge';
 import { notifyProjectSourcesChanged } from '../state/projectSources';
 import { CmsSources } from './CmsSourceSettings';
+import { FolderTitle } from './FolderTitle';
 import { SettingsSaveRow, SettingsSection, useSaveIndicator } from './SettingsLayout';
 
 type Load =
@@ -292,28 +292,6 @@ function FolderRow(props: {
         {props.folders.length === 0 && <li className="app-folder-none">{translate('settings.folders.none')}</li>}
       </ul>
     </div>
-  );
-}
-
-/**
- * A row's title. At its defaults it is plain; once changed it is the app's blue
- * set label (ResetLabel, as CMS filters and style properties use), and clicking
- * it offers "Reset to default". The colour alone says the row was changed.
- */
-export function FolderTitle(props: { readonly label: string; readonly customized: boolean; readonly busy: boolean; readonly onReset: () => void }) {
-  return (
-    <span className="app-folder-title">
-      <ResetLabel
-        label={props.label}
-        active={props.customized}
-        onReset={() => {
-          // A reset during a save would write over it from a stale base; the save's own result shows next.
-          if (!props.busy) {
-            props.onReset();
-          }
-        }}
-      />
-    </span>
   );
 }
 

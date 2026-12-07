@@ -35,7 +35,7 @@ import { fileGitMark } from './fileGitMarks';
 import { FilesTipButton } from './FilesTipButton';
 import { useFileDocument, type FileDocument } from './useFileDocument';
 import './files.css';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 export interface FileEditorViewProps {
   readonly projectPath: string;

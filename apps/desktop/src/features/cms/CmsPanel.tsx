@@ -18,7 +18,7 @@ import { RemoteCmsBrowser } from './RemoteCmsBrowser';
 import { prefetchConnection } from './remoteCmsCache';
 import { ConnectionLogo, type RemoteCmsSelection } from './remoteCmsShared';
 import { PanelHeader } from '../../ui/PanelHeader';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 import type { RecordSourceUndo } from './sources/sourceUndo';
 
 interface CmsPanelProps {

@@ -19,7 +19,7 @@ import { RemoteObjectEditor } from './RemoteField';
 import { remoteKey } from './remoteValues';
 import { htmlPortableText, portableTextHTML } from './portableText';
 import { RemoteListEditor } from './RemoteListEditor';
-import { RemoteAssetInput } from './RemoteAssetInput';
+import { assetReference, RemoteAssetInput } from './RemoteAssetInput';
 import { RemoteReferenceInput } from './RemoteReferenceInput';
 
 /** What every control below a document's field can reach. */
@@ -68,7 +68,14 @@ export function RemoteValueEditor(props: RemoteValueProps) {
       return <RemoteObjectEditor fields={type.fields} typeName={type.name} columns={type.columns} value={value} context={props.context} onChange={onChange} />;
     case 'image':
     case 'file':
-      return <RemoteAssetInput {...props} kind={type.kind} fields={type.kind === 'image' ? type.fields : []} />;
+      return (
+        <div className={`remote-cms-asset is-${type.kind}`}>
+          <RemoteAssetInput kind={type.kind} value={value} context={props.context} onChange={onChange} />
+          {type.kind === 'image' && type.fields.length > 0 && assetReference(value) !== undefined && (
+            <RemoteObjectEditor fields={type.fields} typeName={type.kind} value={value} context={props.context} onChange={onChange} />
+          )}
+        </div>
+      );
     case 'reference':
       return <RemoteReferenceInput {...props} to={type.to} />;
     case 'array':

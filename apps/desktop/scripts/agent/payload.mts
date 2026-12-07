@@ -82,7 +82,7 @@ export function field(container: unknown, name: string): string | undefined {
   if (typeof value !== 'string') {
     return undefined;
   }
-  // A shell command can be long; every other field is a name or a path.
-  const limit = name === 'command' ? POLICY_LIMITS.hookPayloadBytesMax : FIELD_CHARS_MAX;
+  const containsSourceText = name === 'command' || name === 'old_string' || name === 'new_string';
+  const limit = containsSourceText ? POLICY_LIMITS.hookPayloadBytesMax : FIELD_CHARS_MAX;
   return value.length <= limit ? value : undefined;
 }

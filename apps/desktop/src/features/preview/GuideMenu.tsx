@@ -30,7 +30,8 @@ import {
   type GuideValue,
   type ResolvedGuide,
 } from './guideModel';
-import { parseGuideColor, type GuideUpdate } from './guideSettings';
+import type { GuideUpdate } from './guideSettings';
+import { parseGuideColor } from './guideSettingsRecord';
 import './guide.css';
 
 // The preview toolbar's column-guide button and the menu it opens. Every row

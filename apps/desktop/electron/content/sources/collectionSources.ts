@@ -1,25 +1,12 @@
-// A content collection's place in the source registry, as main and Studio's server see it: which kind it is
-// (loaderRecognition.ts, with the marker read from the project's loader files), whether the build's rows were
-// checked (buildCheck.ts), and the access its listing gets. The CMS table reads only the answer
-// (shared/properties/cmsSources/collectionSource.ts); every rule lives here or in the shared registry.
-import fs from 'node:fs';
-import path from 'node:path';
-
+// Desktop and Studio use the same listing access rules, including when a build check makes a source read-only.
 import { assert } from '../../../shared/core/assert';
 import { kindAccess, type CollectionSource, COLLECTION_SOURCE_LIMITS } from '../../../shared/properties/cmsSources/collectionSource';
-import { hasSourceMarker, LOADER_RECOGNITION_LIMITS, recognizeLoader, type RecognizedSource } from '../../../shared/properties/cmsSources/loaderRecognition';
-import type { GeneratedSourceKind } from '../../../shared/properties/cmsSources/sourceKinds';
 import { csvFieldKeyOf } from '../../../shared/properties/dataSources/csv/csvFieldKeys';
 import { cmsSourcePath } from '../../lib/contentPaths';
 import type { ContentCollection, ListResult } from '../contentEntries';
 import { checkBuild, type ParserRunner } from './buildCheck';
+import { recognizeCollection } from './collectionRecognition';
 import { webSourceInfoOf } from './webRefresh';
-
-/** The collection's recognised source; `unlisted` for one with no loader. */
-export function recognizeCollection(projectPath: string, collection: ContentCollection): RecognizedSource {
-  assert(path.isAbsolute(projectPath), 'A collection is recognised in a project by its full path');
-  return recognizeLoader(collection.loader, (relative, kind) => markerIn(projectPath, relative, kind));
-}
 
 /** The access the collection's listing gets: its kind's, narrowed by what the listing found. */
 export function collectionSourceOf(projectPath: string, collection: ContentCollection, listed: ListResult): CollectionSource | undefined {
@@ -77,23 +64,4 @@ export async function withBuildChecks(
   }
   assert(checked.length === collections.length, 'Every collection is kept through the build check');
   return checked;
-}
-
-// Whether the loader file Stacki writes for `kind` opens with its marker. Only the file's first bytes are read.
-function markerIn(projectPath: string, relative: string, kind: GeneratedSourceKind): boolean {
-  const absolute = path.join(projectPath, relative);
-  assert(absolute.startsWith(projectPath), 'A loader file sits inside its project');
-  let handle: number | undefined;
-  try {
-    handle = fs.openSync(absolute, 'r');
-    const buffer = Buffer.alloc(LOADER_RECOGNITION_LIMITS.markerCharsMax);
-    const read = fs.readSync(handle, buffer, 0, buffer.length, 0);
-    return hasSourceMarker(buffer.subarray(0, read).toString('utf8'), kind);
-  } catch {
-    return false;
-  } finally {
-    if (handle !== undefined) {
-      fs.closeSync(handle);
-    }
-  }
 }

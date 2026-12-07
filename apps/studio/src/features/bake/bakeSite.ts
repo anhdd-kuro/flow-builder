@@ -13,7 +13,8 @@ import { METADATA_FILES } from '../../../vendor/stacki/shared/properties/project
 import { scanStyleBlocks } from '../../../vendor/stacki/electron/previewServer/styleBlockScan';
 import { assetCatalog } from '../assets/assetCatalog';
 import { scanProjectVariables } from '../variables/variableServer';
-import { scanProject, supportedPath, walk } from '../project/projectServer';
+import { scanProject } from '../project/projectServer';
+import { supportedPath, walk } from '../../shared/projectFiles';
 import { routeFor } from '../project/projectClient';
 import { MAX_SOURCE, sourcePath } from '../../shared/validation';
 import { astroEntry, runBuild, type BakeError, type BuildRequest } from './bakeBuild';

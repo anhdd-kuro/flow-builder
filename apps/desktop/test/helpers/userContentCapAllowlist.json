@@ -1649,7 +1649,7 @@
         "shared/properties/cmsConstants.ts",
         "src/features/assets/assetFlatListing.ts",
         "src/features/pages/routeName.ts",
-        "src/features/preview/guideSettings.ts"
+        "src/features/preview/guidePersistence.ts"
       ],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
@@ -3690,7 +3690,7 @@
     {
       "kind": "pending",
       "bound": "ACTIVE_FILES_MAX",
-      "files": ["packages/editor/src/style/index.ts"],
+      "files": ["packages/editor/src/style.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -3870,7 +3870,7 @@
     {
       "kind": "pending",
       "bound": "GUIDE_LIMITS.colorCharsMax",
-      "files": ["shared/properties/guidePreferences.ts", "src/features/preview/guideSettings.ts"],
+      "files": ["shared/properties/guidePreferences.ts", "src/features/preview/guideSettingsRecord.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {
@@ -3894,7 +3894,7 @@
     {
       "kind": "pending",
       "bound": "GUIDE_STORED_CHARS_MAX",
-      "files": ["src/features/preview/guideSettings.ts"],
+      "files": ["src/features/preview/guidePersistence.ts"],
       "reason": "Found when rule 11 was adopted (release 1.4.25) and not yet converted: derive the bound from the input, or move it to outside-world with its reason."
     },
     {

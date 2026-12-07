@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { aliasMap } from '../../../vendor/stacki/electron/content/cmsRefs';
 import { instanceCounts, instancesIn } from '../../../vendor/stacki/electron/properties/componentUsage';
 import type { ComponentUsageFile } from '../../../vendor/stacki/src/features/palette/paletteModel';
-import { walk, readListedSource, supportedPath } from '../project/projectServer';
+import { walk, readListedSource, supportedPath } from '../../shared/projectFiles';
 import { packageComponentFiles } from '../../../vendor/stacki/electron/lib/componentSources';
 import { componentFile } from '../../../vendor/stacki/shared/properties/componentDefaults';
 import { readProjectFolders } from '../../../vendor/stacki/electron/lib/projectFolders';

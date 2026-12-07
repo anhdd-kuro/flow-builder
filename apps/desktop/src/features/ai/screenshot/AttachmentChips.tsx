@@ -6,7 +6,7 @@ import { CloseIcon } from '../../../ui/Icons';
 import { ImageViewer } from '../../../ui/ImageViewer';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import type { DraftAttachment } from '../aiStore';
-import { FileTypeIcon } from '../../../ui/ElementIcons';
+import { FileTypeIcon } from '../../../ui/FileIcons';
 
 export function AttachmentChips({ attachments, onRemove }: { readonly attachments: readonly DraftAttachment[]; readonly onRemove: (id: string) => void }) {
   const translate = useTranslate();

@@ -71,7 +71,21 @@ export function useEditorView() {
     dimensions,
     cms,
     setCms,
+    closeCmsWorkspace: () => {
+      // A collapsed workspace goes back to the collection list. A docked one puts its sidebar away.
+      if (isMobileEditor()) {
+        setCms(undefined);
+      } else {
+        setPanel(undefined);
+      }
+    },
     variable: can(studioRole, 'panel:variables') ? variable : undefined,
     setVariable,
+    closeVariablesWorkspace: () => {
+      setVariable(undefined);
+      if (!isMobileEditor()) {
+        setPanel(undefined);
+      }
+    },
   };
 }

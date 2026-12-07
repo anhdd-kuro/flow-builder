@@ -1,4 +1,4 @@
-// Goal: pin the one table of what a listed file looks like (ui/ElementIcons.tsx, file-type icons): each kind of file
+// Goal: pin the one table of what a listed file looks like (ui/FileIcons.tsx): each kind of file
 // an Astro project shows wears the mark and the colour agreed for it, a type with no Central mark keeps a plain
 // uncoloured icon, and every colour the table names is a theme token the stylesheet defines.
 // Method: bundle the real module with esbuild, ask `fileLookOf` for a table of names (whole names, extensions, paths,
@@ -16,7 +16,7 @@ async function loadIcons() {
       contents: [
         "import { createElement } from 'react';",
         "import { renderToStaticMarkup } from 'react-dom/server';",
-        "import { FileTypeIcon, fileLookOf } from './src/ui/ElementIcons';",
+        "import { FileTypeIcon, fileLookOf } from './src/ui/FileIcons';",
         'export { fileLookOf };',
         'export const render = (name, size) => renderToStaticMarkup(createElement(FileTypeIcon, { name, size }));',
       ].join('\n'),

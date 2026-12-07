@@ -1,4 +1,4 @@
-import { studioTranslate } from '../../shared/studioTranslate';
+import { studioTranslate } from './studioTranslate';
 export class StudioRequestError extends Error {
   constructor(
     message: string,

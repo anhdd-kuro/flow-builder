@@ -12,7 +12,7 @@ import { mutateAsset } from '../features/assets/assetOperations';
 import { relinkMovedDefaults } from '../features/settings/projectMetadata';
 import { describeReplacementRefusal } from '../../vendor/stacki/shared/properties/mediaHosting';
 import { configureRenderPush } from '../features/preview/renderPushServer';
-import { managedAsset, MEDIA_EXT } from '../features/assets/assetStateTypes';
+import { managedAsset, MEDIA_EXT } from '../shared/assetStateContract';
 import { PASTE_REQUEST_BYTES_MAX, importStudioPasteImages } from '../features/assets/pasteImagesServer';
 import { assetFolderPath } from '../features/assets/assetFolders';
 import { readAssetState, saveAssetState } from '../features/assets/assetState';
@@ -36,7 +36,7 @@ import { CANVAS_ROUTE_FILE, CANVAS_ROUTE_PATTERN } from '../../vendor/stacki/ele
 import { astroConfigFile, configImportFiles } from '../../vendor/stacki/electron/preview/configImports';
 import { createRooms } from '../features/collaboration/rooms';
 import { assert } from '../../vendor/stacki/shared/core/assert';
-import { safePath, preparePath, readSource } from '../features/project/projectServer';
+import { safePath, preparePath, readSource } from '../shared/projectFiles';
 import { filePath, sourcePath, string, record } from '../shared/validation';
 import { bodyBytes, routeBody } from './boundedBody';
 import { SOURCE_REQUEST_BYTES_MAX } from '../shared/dataFileLimit';

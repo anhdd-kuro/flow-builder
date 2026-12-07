@@ -1,8 +1,8 @@
 import path from 'node:path';
 import { batchedRead } from '../../shared/batchedRead';
 import { stat, readdir } from 'node:fs/promises';
-import { safePath, supportedPath, walk } from '../project/projectServer';
-import { MEDIA_EXT } from './assetStateTypes';
+import { safePath, supportedPath, walk } from '../../shared/projectFiles';
+import { MEDIA_EXT } from '../../shared/assetStateContract';
 import { readAssetState } from './assetState';
 import type { WireAssetEntry } from '../../../vendor/stacki/shared/ipc/ipcResults';
 import { projectFoldersFor } from '../../../vendor/stacki/electron/lib/projectFolders';

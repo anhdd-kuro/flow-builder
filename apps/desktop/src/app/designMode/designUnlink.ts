@@ -15,7 +15,6 @@
 // Every refusal is a toast in plain words; nothing is written for one.
 import type { ShellView } from '../App';
 import { escapeRegExp } from '../../../shared/core/regExpText';
-import { selectCanvasPath } from '../shell/AppPanes';
 import { parsePageSource, readText } from '../../ipc/bridge';
 import { resolveProjectImport } from '../../ipc/appBridge';
 import { cleanError } from '../../lib/cleanError';
@@ -246,7 +245,7 @@ async function writeAndCheck(
   const after = saved ? await renderedPage([{ file: edit.pageFile, text: edit.next }]) : undefined;
   const verdict = after === undefined ? { kind: 'different' as const, detail: 'not rendered' } : compareRenders(edit.before, after);
   if (verdict.kind === 'same') {
-    selectCanvasPath(context.app(), edit.path, { outside: false, occurrence: 0 });
+    context.showElementInEditor(edit.path, 0);
     return 'done';
   }
   // Taken back as the person's own ⌘Z would, and not left for ⌘⇧Z to bring back.

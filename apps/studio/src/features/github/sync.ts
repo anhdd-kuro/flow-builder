@@ -3,7 +3,7 @@ import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import type { RepositoryAccess, IncomingFile } from './github';
 import type { createRooms } from '../collaboration/rooms';
-import { readSource, safePath } from '../project/projectServer';
+import { readSource, safePath } from '../../shared/projectFiles';
 import { changeFiles, type FileChange } from '../project/changeFiles';
 import { record, string } from '../../shared/validation';
 import { mergeSource } from './merge';

@@ -1,4 +1,3 @@
-import { isMobileEditor } from '../../app/mobileEditor';
 import './cms.css';
 import { useCallback, useState } from 'react';
 import CmsPanel from '../../../vendor/stacki/src/features/cms/CmsPanel';
@@ -52,7 +51,7 @@ export function CmsNavigation({ props }: { readonly props: EditorProps }) {
   );
 }
 export function CmsWorkspace({ props, document }: { readonly props: EditorProps; readonly document: SharedDocument | undefined }) {
-  const { cms, setCms, panel, setPanel } = props.view;
+  const { cms, setCms, panel, closeCmsWorkspace } = props.view;
   const record = useCallback(
     (command: CmsUndo) => {
       document?.recordCommand({
@@ -63,13 +62,6 @@ export function CmsWorkspace({ props, document }: { readonly props: EditorProps;
     },
     [document],
   );
-  const close = () => {
-    if (isMobileEditor()) {
-      setCms(undefined);
-    } else {
-      setPanel(undefined);
-    }
-  };
   if (!cms) {
     return null;
   }
@@ -85,7 +77,14 @@ export function CmsWorkspace({ props, document }: { readonly props: EditorProps;
   }
   if (cms.kind === 'content') {
     return (
-      <ContentView key={cms.name} project={{ path: 'studio' }} name={cms.name} hidden={panel !== 'collections'} showToast={props.report} onClose={close} />
+      <ContentView
+        key={cms.name}
+        project={{ path: 'studio' }}
+        name={cms.name}
+        hidden={panel !== 'collections'}
+        showToast={props.report}
+        onClose={closeCmsWorkspace}
+      />
     );
   }
   return (
@@ -96,7 +95,7 @@ export function CmsWorkspace({ props, document }: { readonly props: EditorProps;
       hidden={panel !== 'collections'}
       showToast={props.report}
       onRecordUndo={record}
-      onClose={close}
+      onClose={closeCmsWorkspace}
       onCloseSettings={() => setCms({ ...cms, settings: false })}
       onDeleted={() => {
         setCms(undefined);

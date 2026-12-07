@@ -9,8 +9,6 @@ import { parseImportant, withImportant } from './model/styleDisplay';
 import VariableConnect from './VariableConnect';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { keywordIcon } from './keywordIcons';
-// Its bar is drawn with the segmented control's classes (u-segmented).
-import '@flow-builder/ui/segmented-control.css';
 
 // The value editor for `display`. For values we can represent it shows a
 // segmented bar (Block / Flex / Grid + a 4th slot for the inline set, None and

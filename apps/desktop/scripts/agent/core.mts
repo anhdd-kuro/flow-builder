@@ -29,6 +29,7 @@ const TOKENS_MAX = 20_000;
 const POLICY_PATTERNS: readonly RegExp[] = [
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
+  /^\.agents\/(?:CODING_STANDARDS|PROJECT_CONVENTIONS|UI_STANDARDS|VERIFICATION)\.md$/,
   /^(?:apps\/desktop\/)?eslint\.config\.mjs$/,
   /^\.prettierrc\.json$/,
   /^\.prettierignore$/,

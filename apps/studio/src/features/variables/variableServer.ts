@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readVariables } from '../../../vendor/stacki/electron/project/cssVarModel';
 import { checksum, type createRooms } from '../collaboration/rooms';
-import { editableSource, readListedSource, readSource, supportedPath, walk } from '../project/projectServer';
+import { editableSource, readListedSource, readSource, supportedPath, walk } from '../../shared/projectFiles';
 import { MAX_SOURCE, record, string } from '../../shared/validation';
 import { applyVariableOperation } from './variableOperations';
 import { VARIABLE_ROOT, withVariableWorkspace } from './variableWorkspace';

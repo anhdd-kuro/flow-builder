@@ -1,7 +1,8 @@
 // Goal: repeated structural edits do not accumulate blank lines or alter authored content.
 // Method: round-trip real Astro through Desktop's shared planner using Studio's edit API,
 // including CRLF, Unicode, inline markup, comments and whitespace-sensitive descendants.
-import { structuralEdits, insertFragment } from '../src/features/source/sourceOperations';
+import { structuralEdits } from '../src/features/source/sourceOperations';
+import { insertFragment } from '../src/features/source/sourcePlanner';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyEdits, flatten, nodesOf } from '../src/features/source/source';

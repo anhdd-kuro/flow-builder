@@ -7,7 +7,7 @@ import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { globe as centralGlobe, server as centralServer, wand as centralWand } from '../../ui/central/centralGeometry';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 import { PlugIcon, TerminalIcon } from '../../ui/Icons';
 import TipAnchor from '../../ui/TipAnchor';
 import { PackagesHelp } from './helpTopics';

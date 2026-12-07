@@ -10,7 +10,7 @@ import { cmsTransport } from '../../ipc/editorEnvironment';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import './remoteCms.css';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { ChevronRightIcon, CmsIcon, GearIcon, PlusIcon } from '../../ui/Icons';
 import { SanityTypeIcon } from './SanityTypeIcon';
 import { sourceDescriptor, type CmsSourceKind } from '../../../shared/properties/cmsSources/sourceKinds';

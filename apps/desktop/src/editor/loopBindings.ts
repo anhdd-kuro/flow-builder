@@ -61,6 +61,20 @@ export function splitDestructuredHead(head: unknown): DestructuredLoopHead | und
   return { data: data.trim(), pattern, index: match[3] || '' };
 }
 
+/** The properties editor also reads bare arrow parameters and flat object patterns. A pattern has no single item name. */
+export function parseMapHead(head: string): { readonly data: string; readonly item: string | undefined; readonly index: string } | undefined {
+  assert(head.length <= LIMITS.nodeValueCharsMax, 'MapEditor: head limit exceeded');
+  const match = String(head)
+    .trim()
+    .match(/^([\s\S]+?)\.map\(\s*(?:\(\s*([\w$]+)\s*(?:,\s*([\w$]+)\s*)?\)|([\w$]+))\s*=>\s*\($/);
+  if (match?.[1]) {
+    const item = match[2] || match[4];
+    return item ? { data: match[1].trim(), item, index: match[3] || '' } : undefined;
+  }
+  const destructured = splitDestructuredHead(head);
+  return destructured === undefined ? undefined : { data: destructured.data, item: undefined, index: destructured.index };
+}
+
 // Whole identifier only: `service` but never the `service` in `x.service`
 // (a property of something else) or in `services`.
 const escapeIdentifier = (name: string): string => String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

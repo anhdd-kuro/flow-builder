@@ -32,7 +32,7 @@ import { codeExpressionOf, importedCallOf, type ImportedCall } from './codeVaria
 import { openAtDeclaration, requestFileSwitch } from './OtherFilesSection';
 import { rowElement } from './rowElement';
 import { refOf } from './importOperations';
-import { ContentCollectionIcon } from '../../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../../ui/FileIcons';
 import { markedQueryLabel, markedQueryOf } from './markedQuery';
 
 // How long a variable a data picker asked for stays marked, in milliseconds.

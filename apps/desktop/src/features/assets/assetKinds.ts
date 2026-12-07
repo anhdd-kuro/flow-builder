@@ -18,6 +18,10 @@ const VECTOR_EXT = /\.svg$/i;
 const FONT_EXT = /\.(woff2?|ttf|otf|eot)$/i;
 const DOCUMENT_EXT = /\.(pdf|txt|md|csv|json|xml|ya?ml|toml|docx?|xlsx?|pptx?|rtf)$/i;
 
+export function convertibleAssetName(name: string): boolean {
+  return /\.(png|jpe?g|webp|avif|tiff?)$/i.test(name);
+}
+
 /** The kind a file's name says. An SVG is checked before the image extensions, which include it. */
 export function assetFileKind(name: string): AssetFileKind {
   if (VECTOR_EXT.test(name)) {

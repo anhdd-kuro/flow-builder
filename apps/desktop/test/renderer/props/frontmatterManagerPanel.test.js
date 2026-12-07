@@ -34,7 +34,7 @@ buildSync({
       "export { default as FrontmatterManager } from './src/features/props/frontmatter/FrontmatterManager';",
       "export { FileLeading, openAction } from './src/features/props/frontmatter/OtherFilesSection';",
       "export { readInventory } from './shared/engine/frontmatterManager/readInventory';",
-      "export { fileLookOf } from './src/ui/ElementIcons';",
+      "export { fileLookOf } from './src/ui/FileIcons';",
       "export { openFrontmatterVariable, registerFrontmatterVariableOpener } from './src/features/props/frontmatterVariable';",
       "export { codeExpressionOf, importedCallOf } from './src/features/props/frontmatter/codeVariable';",
       "export { foldedImports } from './src/features/props/frontmatter/importFold';",
