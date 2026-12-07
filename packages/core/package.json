@@ -1,0 +1,146 @@
+{
+  "name": "@flow-builder/core",
+  "private": true,
+  "version": "0.0.0",
+  "exports": {
+    "./style-source": {
+      "types": "./src/style/source.ts",
+      "browser": "./src/style/source.ts",
+      "require": "./dist/style/source.js",
+      "default": "./dist/style/source.js"
+    },
+    "./assert": {
+      "types": "./src/core/assert.ts",
+      "browser": "./src/core/assert.ts",
+      "require": "./dist/core/assert.js",
+      "default": "./dist/core/assert.js"
+    },
+    "./brand": {
+      "types": "./src/core/brand.ts",
+      "browser": "./src/core/brand.ts",
+      "require": "./dist/core/brand.js",
+      "default": "./dist/core/brand.js"
+    },
+    "./i18n/catalog": {
+      "types": "./src/core/i18n/catalog.ts",
+      "browser": "./src/core/i18n/catalog.ts",
+      "require": "./dist/core/i18n/catalog.js",
+      "default": "./dist/core/i18n/catalog.js"
+    },
+    "./i18n/locales": {
+      "types": "./src/core/i18n/locales.ts",
+      "browser": "./src/core/i18n/locales.ts",
+      "require": "./dist/core/i18n/locales.js",
+      "default": "./dist/core/i18n/locales.js"
+    },
+    "./i18n/message-reference": {
+      "types": "./src/core/i18n/messageReference.ts",
+      "browser": "./src/core/i18n/messageReference.ts",
+      "require": "./dist/core/i18n/messageReference.js",
+      "default": "./dist/core/i18n/messageReference.js"
+    },
+    "./limits": {
+      "types": "./src/core/limits.ts",
+      "browser": "./src/core/limits.ts",
+      "require": "./dist/core/limits.js",
+      "default": "./dist/core/limits.js"
+    },
+    "./record": {
+      "types": "./src/core/record.ts",
+      "browser": "./src/core/record.ts",
+      "require": "./dist/core/record.js",
+      "default": "./dist/core/record.js"
+    },
+    "./result": {
+      "types": "./src/core/result.ts",
+      "browser": "./src/core/result.ts",
+      "require": "./dist/core/result.js",
+      "default": "./dist/core/result.js"
+    },
+    "./span": {
+      "types": "./src/core/span.ts",
+      "browser": "./src/core/span.ts",
+      "require": "./dist/core/span.js",
+      "default": "./dist/core/span.js"
+    },
+    "./frontmatter": {
+      "types": "./src/page/frontmatter.ts",
+      "browser": "./src/page/frontmatter.ts",
+      "require": "./dist/page/frontmatter.js",
+      "default": "./dist/page/frontmatter.js"
+    },
+    "./loop-tail": {
+      "types": "./src/page/loopTail.ts",
+      "browser": "./src/page/loopTail.ts",
+      "require": "./dist/page/loopTail.js",
+      "default": "./dist/page/loopTail.js"
+    },
+    "./page": {
+      "types": "./src/page/pageNode.ts",
+      "browser": "./src/page/pageNode.ts",
+      "require": "./dist/page/pageNode.js",
+      "default": "./dist/page/pageNode.js"
+    },
+    "./page-types": {
+      "types": "./src/page/pageNodeTypes.ts",
+      "browser": "./src/page/pageNodeTypes.ts",
+      "require": "./dist/page/pageNodeTypes.js",
+      "default": "./dist/page/pageNodeTypes.js"
+    },
+    "./page-invariants": {
+      "types": "./src/page/pageTreeInvariants.ts",
+      "browser": "./src/page/pageTreeInvariants.ts",
+      "require": "./dist/page/pageTreeInvariants.js",
+      "default": "./dist/page/pageTreeInvariants.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "style-source": [
+        "dist/style/source.d.ts"
+      ],
+      "assert": [
+        "dist/core/assert.d.ts"
+      ],
+      "brand": [
+        "dist/core/brand.d.ts"
+      ],
+      "i18n/catalog": [
+        "dist/core/i18n/catalog.d.ts"
+      ],
+      "i18n/locales": [
+        "dist/core/i18n/locales.d.ts"
+      ],
+      "i18n/message-reference": [
+        "dist/core/i18n/messageReference.d.ts"
+      ],
+      "limits": [
+        "dist/core/limits.d.ts"
+      ],
+      "record": [
+        "dist/core/record.d.ts"
+      ],
+      "result": [
+        "dist/core/result.d.ts"
+      ],
+      "span": [
+        "dist/core/span.d.ts"
+      ],
+      "frontmatter": [
+        "dist/page/frontmatter.d.ts"
+      ],
+      "loop-tail": [
+        "dist/page/loopTail.d.ts"
+      ],
+      "page": [
+        "dist/page/pageNode.d.ts"
+      ],
+      "page-types": [
+        "dist/page/pageNodeTypes.d.ts"
+      ],
+      "page-invariants": [
+        "dist/page/pageTreeInvariants.d.ts"
+      ]
+    }
+  }
+}

@@ -22,11 +22,23 @@ and a trap in the utility process is contained (`electron/lib/codeIntel/compiler
 parser; this is the reference implementation. **Cost:** WASM payload; its AST shape is a contract we
 pin with round-trip tests.
 
-### `@lezer/highlight`, `@lezer/javascript`
+### `@lezer/common`, `@lezer/highlight`, `@lezer/javascript`
 
 **Does:** syntax-highlight tags for the editors, and the JavaScript parser behind `src/features/props/jsCheck.ts`.
 **Why not the platform:** no incremental JS parser exists in the browser. **Cost:** small; already
 a transitive dependency of CodeMirror, declared because we import it directly.
+Desktop retains the JavaScript grammar version from its npm lockfile because
+source editors depend on specific AST shapes when interpreting existing code.
+
+### `@flow-builder/core`, `@flow-builder/editor`, `@flow-builder/ui`
+
+These workspace packages own the shared page contract, stylesheet writes, and
+the segmented control. Desktop bundles the renderer code and stages the
+compiled core for Electron and the preview's Node process. Studio assembles
+the same source into its release. The UI package uses `@stylexjs/stylex`
+to type its component styles and compose variants into generated CSS class
+names. The browser provides CSS and the cascade. StyleX compiles the control's
+variant composition and extracts the CSS at build time.
 
 ### `electron-updater`
 
@@ -118,6 +130,14 @@ are ever fetched. Pinned to the version Sanity Studio ships with.
 **Why not the platform:** TextMate grammars need an engine; the JavaScript engine avoids WASM.
 **Cost:** grammar and theme payloads; imported per language.
 
+### `@stylexjs/unplugin`, `unplugin`
+
+**Does** Compile typed StyleX declarations into CSS for Desktop and Studio.
+`unplugin` is the adapter's peer dependency. **Why** Vite and esbuild
+handle TypeScript and CSS imports, while StyleX provides the transform for
+`stylex.create` and extracts its rules. **Cost** The compiler and adapter
+add build dependencies. Production loads the extracted stylesheet.
+
 ### `@uiw/react-codemirror`
 
 **Does:** the React binding for CodeMirror. **Why not the platform:** lifecycle glue between React
@@ -182,7 +202,13 @@ dev-only; candidates to fold into one TypeScript script, as the dev server URL a
 **Does:** the application runtime. **Why not the platform:** it is the platform. **Cost:** large
 download; version pins the Chromium and Node the app ships with.
 
-### `electron-builder`
+### `electron-builder`, `app-builder-lib`, `builder-util`
+
+`app-builder-lib` and `builder-util` are pinned to the same version as
+`electron-builder`. Desktop's afterPack hook imports their context type and
+architecture enum directly, so pnpm's isolated linker needs explicit declarations.
+The Desktop manifest repeats the workspace's pnpm pin because electron-builder
+uses that manifest to find the workspace and select its pnpm dependency collector.
 
 **Does:** packages, signs, and notarizes releases. **Why not the platform:** Electron ships no
 packager. **Cost:** large tree; release-time only.

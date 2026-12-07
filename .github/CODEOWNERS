@@ -6,20 +6,23 @@
 /AGENTS.md @flowtricks
 /CLAUDE.md @flowtricks
 /docs/enforcement.md @flowtricks
-/eslint.config.mjs @flowtricks
-/studio/eslint.config.ts @flowtricks
+/apps/desktop/eslint.config.mjs @flowtricks
+/apps/studio/eslint.config.ts @flowtricks
 /.prettierrc.json @flowtricks
 /.prettierignore @flowtricks
 tsconfig*.json @flowtricks
-/shared/**/limits.ts @flowtricks
+/apps/desktop/shared/**/limits.ts @flowtricks
 /package.json @flowtricks
+/apps/desktop/package.json @flowtricks
+/apps/studio/package.json @flowtricks
+/pnpm-workspace.yaml @flowtricks
 
 # Gate, policy, hook and release scripts.
-/scripts/eslintPlugin/ @flowtricks
-/scripts/policy/ @flowtricks
-/scripts/agent/ @flowtricks
-/scripts/gate/ @flowtricks
-/scripts/release/ @flowtricks
+/apps/desktop/scripts/eslintPlugin/ @flowtricks
+/apps/desktop/scripts/policy/ @flowtricks
+/apps/desktop/scripts/agent/ @flowtricks
+/apps/desktop/scripts/gate/ @flowtricks
+/apps/desktop/scripts/release/ @flowtricks
 /.githooks/ @flowtricks
 /.claude/settings.json @flowtricks
 /.codex/ @flowtricks

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$(git rev-parse --show-cdup)scripts/agent/codex.mts\" pre-tool",
+            "command": "node \"$(git rev-parse --show-cdup)apps/desktop/scripts/agent/codex.mts\" pre-tool",
             "statusMessage": "Checking against repository policy",
             "timeout": 30
           }
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$(git rev-parse --show-cdup)scripts/agent/codex.mts\" post-tool",
+            "command": "node \"$(git rev-parse --show-cdup)apps/desktop/scripts/agent/codex.mts\" post-tool",
             "statusMessage": "Formatting and checking the edited files",
             "timeout": 120
           }
@@ -31,7 +31,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$(git rev-parse --show-cdup)scripts/agent/codex.mts\" stop",
+            "command": "node \"$(git rev-parse --show-cdup)apps/desktop/scripts/agent/codex.mts\" stop",
             "statusMessage": "Checking every changed file",
             "timeout": 300
           }

@@ -6,7 +6,7 @@ name: Release
 # notarized and smoke-tested for that commit. Check is the release gate (static
 # checks and the Windows risk set); the full suite is proven on the releasing
 # machine before the tag, which release:ship refuses to create without the
-# local gate's marker (scripts/release/localGate.mts). Nothing is rebuilt or retested here,
+# local gate's marker (apps/desktop/scripts/release/localGate.mts). Nothing is rebuilt or retested here,
 # so the only things that can fail are a download or an upload, and both are
 # safe to re-run on the same tag: a version is never burned for infrastructure.
 #
@@ -41,13 +41,15 @@ permissions:
 
 jobs:
   publish:
+    # The inherited promotion below targets Stacki's release repository.
+    if: github.repository == 'flowtricks/stacki'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           sparse-checkout: |
-            scripts
+            apps/desktop/scripts
             docs
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
@@ -71,7 +73,7 @@ jobs:
           INPUT_SHA: ${{ inputs.sha }}
       # Refuses unless Check and the candidate are green on this exact commit.
       - id: prove
-        run: node --experimental-strip-types scripts/release/promote.mts --sha="$SHA" --tag="$TAG" --dry-run="$DRY_RUN"
+        run: node --experimental-strip-types apps/desktop/scripts/release/promote.mts --sha="$SHA" --tag="$TAG" --dry-run="$DRY_RUN"
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.target.outputs.sha }}
@@ -92,7 +94,7 @@ jobs:
           run-id: ${{ steps.prove.outputs.candidate_run_id }}
           github-token: ${{ github.token }}
       # The same check the candidate passed, on the files as downloaded.
-      - run: node --experimental-strip-types scripts/release/candidate.mts --stage=assets --version="${TAG#v}" --directory=candidate
+      - run: node --experimental-strip-types apps/desktop/scripts/release/candidate.mts --stage=assets --version="${TAG#v}" --directory=candidate
         env:
           TAG: ${{ steps.target.outputs.tag }}
       # Idempotent: an existing draft is reused and every file is replaced, so a

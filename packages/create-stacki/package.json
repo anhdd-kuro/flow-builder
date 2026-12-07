@@ -1,10 +1,11 @@
 {
-  "name": "create-stacki",
+  "name": "@flow-builder/create-flow-builder",
   "version": "1.4.27",
-  "description": "Add Stacki Studio to an existing Astro project",
+  "description": "Add Flow Builder Studio to an existing Astro project",
   "type": "module",
   "bin": {
-    "create-stacki": "dist/cli.mjs"
+    "create-stacki": "dist/cli.mjs",
+    "create-flow-builder": "dist/cli.mjs"
   },
   "files": [
     "dist/cli.mjs",
@@ -19,7 +20,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flowtricks/stacki.git",
+    "url": "git+https://github.com/anhdd-kuro/flow-builder.git",
     "directory": "packages/create-stacki"
   },
   "publishConfig": {

@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/claude.mts\" pre-tool",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/desktop/scripts/agent/claude.mts\" pre-tool",
             "timeout": 30
           }
         ]
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/claude.mts\" post-tool",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/desktop/scripts/agent/claude.mts\" post-tool",
             "timeout": 120
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/agent/claude.mts\" stop",
+            "command": "node \"$CLAUDE_PROJECT_DIR/apps/desktop/scripts/agent/claude.mts\" stop",
             "timeout": 300
           }
         ]

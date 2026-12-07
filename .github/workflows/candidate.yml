@@ -6,13 +6,13 @@ name: Candidate
 # parallel with check.yml, and keeps the files as this run's artifacts. The
 # smoke tests start the real packaged app on macOS, Windows and Linux and
 # prove its renderer, preload, project IPC and native terminal work
-# (scripts/release/packagedSmoke.ts). No test suite runs here: since 1.4.25 the
+# (apps/desktop/scripts/release/packagedSmoke.ts). No test suite runs here: since 1.4.25 the
 # full suite runs locally before release and nightly on GitHub (suite.yml,
 # nightly.yml), and never blocks a release. The
 # release tag is created only when this run and Check are green on the same
 # SHA, and release.yml then publishes exactly these files: nothing is rebuilt
 # or retested after a tag exists, so a release can no longer fail for a test
-# after its version is spent. scripts/release/candidate.mts holds the rules.
+# after its version is spent. apps/desktop/scripts/release/candidate.mts holds the rules.
 #
 # A push whose version is already released builds nothing (the plan says why).
 # A manual run with `rehearsal` builds any commit for timing and checks; it is
@@ -55,12 +55,12 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
       - id: plan
-        run: node --experimental-strip-types scripts/release/candidate.mts --stage=plan --rehearsal="$REHEARSAL"
+        run: node --experimental-strip-types apps/desktop/scripts/release/candidate.mts --stage=plan --rehearsal="$REHEARSAL"
         env:
           REHEARSAL: ${{ inputs.rehearsal == true }}
 
@@ -75,18 +75,19 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             ~/Library/Caches/electron
             ~/Library/Caches/electron-builder
-          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
-      - run: npm ci
-      - run: npm --prefix studio ci
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
       - name: Validate mac signing secrets
         run: |
           test -n "$MAC_CSC_LINK" || { echo "MAC_CSC_LINK is missing"; exit 1; }
@@ -96,7 +97,7 @@ jobs:
           MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
       # Built, signed and notarized, never uploaded: the files become this
       # run's artifacts, and only release.yml publishes them.
-      - run: npx electron-builder --mac --publish never
+      - run: pnpm --dir apps/desktop exec electron-builder --mac --publish never
         env:
           DEBUG: electron-osx-sign*,electron-builder
           CSC_LINK: 'data:application/x-pkcs12;base64,${{ secrets.MAC_CSC_LINK }}'
@@ -107,18 +108,19 @@ jobs:
       # Electron 44 requires macOS 13 (Darwin 22). The older updater already
       # honors this field, so incompatible Macs keep their working installation.
       - name: Set the macOS update requirement
+        working-directory: apps/desktop
         run: node dist/scripts/release/macUpdateMetadata.js
       # The signed, notarized app for this runner's architecture starts and works (packagedSmoke.ts).
       - name: Start the packaged app
-        run: node dist/scripts/release/packagedSmoke.js "release/mac-arm64/Stacki.app/Contents/MacOS/Stacki"
+        run: node apps/desktop/dist/scripts/release/packagedSmoke.js "apps/desktop/release/mac-arm64/Flow Builder.app/Contents/MacOS/Flow Builder"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: candidate-mac
           path: |
-            release/*.dmg
-            release/*.zip
-            release/*.blockmap
-            release/latest-mac.yml
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/latest-mac.yml
           if-no-files-found: error
           retention-days: 14
 
@@ -132,45 +134,46 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             ~\AppData\Local\electron\Cache
             ~\AppData\Local\electron-builder\Cache
-          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
-      - run: npm ci
-      - run: npm --prefix studio ci
-      - run: npm run build
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
       # Windows signing is optional, matching the existing release channel.
       # Electron-builder signs when credentials exist and otherwise builds unsigned.
-      - run: npx electron-builder --win --publish never
+      - run: pnpm --dir apps/desktop exec electron-builder --win --publish never
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
-      # "Stacki Setup X.Y.Z.exe" becomes "Stacki-Setup-X.Y.Z.exe", the name latest.yml gives it.
-      - run: node --experimental-strip-types scripts/release/candidate.mts --stage=normalize --directory=release
+      # Keep each candidate file's name aligned with its URL in latest.yml.
+      - run: node --experimental-strip-types apps/desktop/scripts/release/candidate.mts --stage=normalize --directory=apps/desktop/release
       # The installer installs silently into a known folder, and the installed app starts and works
       # (packagedSmoke.ts). /D must be the last argument and unquoted (NSIS).
       - name: Install and start the packaged app
         shell: pwsh
         run: |
-          $installer = Get-ChildItem release -Filter 'Stacki-Setup-*.exe' | Select-Object -First 1
+          $installer = Get-ChildItem apps/desktop/release -Filter 'Flow-Builder-Setup-*.exe' | Select-Object -First 1
           if ($null -eq $installer) { throw 'no installer in release/' }
-          $target = Join-Path $env:RUNNER_TEMP 'StackiSmoke'
+          $target = Join-Path $env:RUNNER_TEMP 'FlowBuilderSmoke'
           $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S', "/D=$target" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "the installer exited $($process.ExitCode)" }
-          node dist/scripts/release/packagedSmoke.js (Join-Path $target 'Stacki.exe')
+          node apps/desktop/dist/scripts/release/packagedSmoke.js (Join-Path $target 'flow-builder.exe')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: candidate-windows
           path: |
-            release/*.exe
-            release/*.exe.blockmap
-            release/latest.yml
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.exe.blockmap
+            apps/desktop/release/latest.yml
           if-no-files-found: error
           retention-days: 14
 
@@ -186,31 +189,32 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
       - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: |
             ~/.cache/electron
             ~/.cache/electron-builder
-          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          key: ${{ runner.os }}-electron-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-electron-
-      - run: npm ci
-      - run: npm --prefix studio ci
-      - run: npm run build
-      - run: npx electron-builder --linux --publish never
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm --dir apps/desktop exec electron-builder --linux --publish never
       - name: Install and test Debian package
         # Refresh the package index first: the runner image's index named archive files that
         # were gone, and the install failed to fetch them (1.1.2, 1.1.4). Retries ride out DNS.
         run: |
           sudo apt-get update || { sleep 15; sudo apt-get update; }
-          sudo apt-get install --yes ./release/*.deb || { sleep 15; sudo apt-get update && sudo apt-get install --yes ./release/*.deb; }
-          test "$(stat -c '%u:%g:%a' /opt/Stacki/chrome-sandbox)" = '0:0:4755'
-          test "$(cat /opt/Stacki/resources/package-type)" = deb
-          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Stacki/stacki
+          sudo apt-get install --yes ./apps/desktop/release/*.deb || { sleep 15; sudo apt-get update && sudo apt-get install --yes ./apps/desktop/release/*.deb; }
+          test "$(stat -c '%u:%g:%a' '/opt/Flow Builder/chrome-sandbox')" = '0:0:4755'
+          test "$(cat '/opt/Flow Builder/resources/package-type')" = deb
+          xvfb-run --auto-servernum node apps/desktop/dist/scripts/release/linuxSmoke.js '/opt/Flow Builder/flow-builder'
       - name: Test portable AppImage payload and launcher
         run: |
-          cd release
+          cd apps/desktop/release
           for appimage in ./*.AppImage; do
             "$appimage" --appimage-extract >/dev/null
             export APPIMAGE="$(realpath "$appimage")"
@@ -226,18 +230,18 @@ jobs:
         with:
           name: candidate-linux
           path: |
-            release/*.AppImage
-            release/*.deb
-            release/latest-linux.yml
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+            apps/desktop/release/latest-linux.yml
           if-no-files-found: error
           retention-days: 14
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: linux-install-smoke
           path: |
-            release/*.deb
-            dist/scripts/release/linuxSmoke.js
-            dist/scripts/release/packagedSmoke.js
+            apps/desktop/release/*.deb
+            apps/desktop/dist/scripts/release/linuxSmoke.js
+            apps/desktop/dist/scripts/release/packagedSmoke.js
           retention-days: 3
 
   test-linux-install:
@@ -251,14 +255,15 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: linux-install-smoke
+          path: apps/desktop
       # Exercise the installed sandbox under Ubuntu's newer AppArmor policy.
       # No global sysctl changes or sandbox-disabling launch flags are needed.
       - name: Install and launch on Ubuntu 24.04
         run: |
           sudo apt-get update || { sleep 15; sudo apt-get update; }
-          sudo apt-get install --yes ./release/*.deb
-          test "$(stat -c '%u:%g:%a' /opt/Stacki/chrome-sandbox)" = '0:0:4755'
-          xvfb-run --auto-servernum node dist/scripts/release/linuxSmoke.js /opt/Stacki/stacki
+          sudo apt-get install --yes ./apps/desktop/release/*.deb
+          test "$(stat -c '%u:%g:%a' '/opt/Flow Builder/chrome-sandbox')" = '0:0:4755'
+          xvfb-run --auto-servernum node apps/desktop/dist/scripts/release/linuxSmoke.js '/opt/Flow Builder/flow-builder'
 
   build-studio:
     needs: plan
@@ -270,37 +275,38 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: studio/package-lock.json
-      - run: npm --prefix studio ci
-      - run: npm --prefix studio/test/fixtures/site ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
-        working-directory: studio
-      - run: npm run verify
-        working-directory: studio
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: npm --prefix apps/studio/test/fixtures/site ci --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: apps/studio
+      - run: pnpm run verify
+        working-directory: apps/studio
       - name: Test Studio in the browser
-        working-directory: studio
+        working-directory: apps/studio
         run: |
           node dist/cli.mjs dev test/fixtures/site --background
-          npm run test:browser
-      - run: npm run release:bundle
-        working-directory: studio
+          pnpm run test:browser
+      - run: pnpm run release:bundle
+        working-directory: apps/studio
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: candidate-studio
-          path: studio/release/stacki-studio-*.json
+          path: apps/studio/release/stacki-studio-*.json
           if-no-files-found: error
           retention-days: 14
       # The stacki.build demo is optional: a failure here must never hold back a
       # release, so its files are a separate artifact outside the required list.
       - name: Build the optional Studio demo
         continue-on-error: true
-        run: npm --prefix studio run release:demo
+        run: pnpm --dir apps/studio run release:demo
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         continue-on-error: true
         with:
           name: optional-demo
-          path: studio/.studio/demo-release/upload/*
+          path: apps/studio/.studio/demo-release/upload/*
           if-no-files-found: ignore
           retention-days: 14
 
@@ -313,7 +319,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
@@ -322,6 +328,6 @@ jobs:
           pattern: candidate-*
           path: candidate
           merge-multiple: true
-      - run: node --experimental-strip-types scripts/release/candidate.mts --stage=assets --version="$VERSION" --directory=candidate
+      - run: node --experimental-strip-types apps/desktop/scripts/release/candidate.mts --stage=assets --version="$VERSION" --directory=candidate
         env:
           VERSION: ${{ needs.plan.outputs.version }}

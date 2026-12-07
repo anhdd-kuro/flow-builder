@@ -3,23 +3,24 @@ node_modules/
 dist/
 release/
 coverage/
-test/.stacki-test/
+apps/desktop/test/.stacki-test/
 **/generated/
 
 # Fixtures and corpora are byte-exact inputs to round-trip tests; formatting
 # them would change what the tests measure.
-test/fixtures/
-test/corpus/
+apps/desktop/test/fixtures/
+apps/desktop/test/corpus/
 
-# Lockfiles are owned by npm.
+# Lockfiles are owned by the package managers.
 package-lock.json
+pnpm-lock.yaml
 
 # Markdown is prose and tables; its line breaks are authored, not formatted.
 *.md
 
 # Studio runs its own strict checks through the combined gate.
-studio/
+apps/studio/
 
 # Pinned adapter lockfiles: their SHA-256 is pinned in electron/handlers/ai/agentRegistry.ts,
 # so a reformat would make every install refuse them.
-resources/agents/*.lock.json
+apps/desktop/resources/agents/*.lock.json

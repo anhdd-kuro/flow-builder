@@ -1,5 +1,5 @@
 // Pi coding-agent extension: the repository policy for Pi, the same rules the
-// Claude Code and Codex hooks enforce (scripts/agent/hook.mts), from the same
+// Claude Code and Codex hooks enforce (apps/desktop/scripts/agent/hook.mts), from the same
 // functions. Pi loads project extensions after the project is trusted.
 //
 // tool_call            refuses gate-skipping commands; asks before gate-file edits
@@ -12,10 +12,10 @@
 // dependency: the few API members used are declared structurally below.
 
 import path from 'node:path';
-import { commandVerdict, pathVerdict, repositoryPath, type Verdict } from '../../../scripts/agent/core.mts';
-import { field } from '../../../scripts/agent/payload.mts';
-import { checkChanged, checkFiles, repositoryRoot } from '../../../scripts/policy/checks.mts';
-import { POLICY_LIMITS } from '../../../scripts/policy/limits.mts';
+import { commandVerdict, pathVerdict, repositoryPath, type Verdict } from '../../../apps/desktop/scripts/agent/core.mts';
+import { field } from '../../../apps/desktop/scripts/agent/payload.mts';
+import { checkChanged, checkFiles, repositoryRoot } from '../../../apps/desktop/scripts/policy/checks.mts';
+import { POLICY_LIMITS } from '../../../apps/desktop/scripts/policy/limits.mts';
 
 interface PiContext {
   readonly cwd: string;
@@ -62,7 +62,7 @@ export default function stackiPolicy(pi: PiApi): void {
     if (file === undefined) {
       return undefined;
     }
-    const outcome = checkFiles(root, [file], { format: 'write' });
+    const outcome = checkFiles(root, [file], { format: 'write', studio: 'skip' });
     if (outcome.kind === 'pass') {
       return undefined;
     }
@@ -81,7 +81,7 @@ export default function stackiPolicy(pi: PiApi): void {
     refusals += 1;
     if (refusals > POLICY_LIMITS.stopContinuationsMax) {
       refusals = 0;
-      context.ui.notify('stacki: stopped with failing checks; run `npm run check:changed`.', 'warning');
+      context.ui.notify('stacki: stopped with failing checks; run `pnpm check:changed`.', 'warning');
       return undefined;
     }
     const existing: unknown = Reflect.get(asObject(event), 'entries');

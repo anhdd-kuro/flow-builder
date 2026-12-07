@@ -1,0 +1,313 @@
+{
+  "name": "@flow-builder/desktop",
+  "productName": "Flow Builder",
+  "private": true,
+  "version": "1.4.27",
+  "packageManager": "pnpm@12.14.0",
+  "description": "Flow Builder, a visual Astro builder with live preview and publishing.",
+  "homepage": "https://github.com/anhdd-kuro/flow-builder",
+  "main": "dist/electron/main.js",
+  "bin": {
+    "stacki": "dist/cli/stacki.cjs",
+    "flow-builder": "dist/cli/stacki.cjs"
+  },
+  "imports": {
+    "#dist/*": "./dist/*"
+  },
+  "author": "Timothy Ricks <hello@timothyricks.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "lint": "node scripts/policy/checkLocal.mts --lint",
+    "typecheck": "node scripts/policy/checkLocal.mts --types",
+    "format": "node scripts/policy/formatTree.mts --write",
+    "format:check": "node scripts/policy/formatTree.mts --check",
+    "check:policy": "node scripts/policy/scan.mts",
+    "check:changed": "node scripts/agent/checkChanged.mts",
+    "check:local": "node scripts/policy/checkLocal.mts",
+    "check:linux": "pnpm run build:scripts && node dist/scripts/release/linuxPreflight.js",
+    "hooks:install": "node scripts/policy/installGitHooks.mts",
+    "roundtrip:report": "pnpm run build:runtime && node dist/scripts/reports/roundtripReport.js",
+    "fixtures:large": "pnpm run build:runtime && node dist/scripts/reports/largeFixtures.js --write",
+    "spike:editor-core": "pnpm run build:runtime && node test/simulator/spike.bench.ts",
+    "build:cli": "pnpm run build:scripts && node dist/scripts/build/bundleStackiCli.js",
+    "stacki": "node dist/electron/handlers/stackiCli.js",
+    "release": "pnpm run build:scripts && node dist/scripts/release/release.js",
+    "release:preflight": "node --experimental-strip-types scripts/release/releasePreflight.mts",
+    "release:ship": "node --experimental-strip-types scripts/release/releaseShip.mts",
+    "build:core": "tsc -p ../../packages/core/tsconfig.build.json",
+    "prebuild:contracts": "pnpm run build:core",
+    "build:contracts": "tsc -p shared/tsconfig.json",
+    "build:electron": "tsc -p electron/tsconfig.json && pnpm run build:renderer",
+    "prebuild:scripts": "pnpm run build:core && pnpm --dir ../../packages/ui run build",
+    "build:scripts": "tsc -p scripts/tsconfig.build.json",
+    "postinstall": "pnpm run fix:install && pnpm run build:runtime && pnpm run hooks:install",
+    "dev": "pnpm run check:local && pnpm run build:runtime && pnpm run dev:launch",
+    "build": "pnpm run build:runtime && vite build",
+    "start": "pnpm run build && electron .",
+    "dist": "pnpm run build && electron-builder --publish never",
+    "dist:mac": "pnpm run build && electron-builder --mac --publish never",
+    "dist:win": "pnpm run build && electron-builder --win --publish never",
+    "dist:linux": "pnpm run build && electron-builder --linux --publish never",
+    "dist:mac:unsigned": "pnpm run build && node dist/scripts/release/distMacUnsigned.js",
+    "test": "pnpm run build:scripts && node dist/scripts/gate/runTests.js",
+    "performance:report": "pnpm run build:runtime && node dist/scripts/reports/performanceReport.js",
+    "integration:dev": "node test/integration/devLifecycle.js",
+    "integration:style": "node test/integration/styleLatency.js",
+    "integration:recovery": "pnpm run build:runtime && node test/integration/canvasRecovery.js",
+    "integration:lan": "pnpm run build:runtime && node test/integration/lanPreview.js",
+    "integration:style-delete": "pnpm run build:runtime && node test/integration/styleDelete.js",
+    "bench:insert": "pnpm run build:runtime && node test/integration/insertLatency.bench.js",
+    "bench:render": "pnpm run build:runtime && node test/integration/renderCost.bench.js",
+    "bench:canvas": "pnpm run build:runtime && node test/integration/canvasCost.bench.js",
+    "bench:page-edit": "pnpm run build:runtime && node test/integration/pageEditCost.bench.js",
+    "build:clean": "node scripts/build/cleanBuild.mts",
+    "build:renderer": "pnpm run build:morph && pnpm run build:preload && pnpm run build:assets",
+    "build:morph": "pnpm run typecheck:morph && pnpm run bundle:morph",
+    "typecheck:morph": "tsc -p electron/tsconfig.morph.json --noEmit",
+    "bundle:morph": "node dist/scripts/build/bundleClients.js morph",
+    "build:preload": "pnpm run typecheck:preload && pnpm run bundle:preload",
+    "typecheck:preload": "tsc -p electron/tsconfig.preload.json --noEmit",
+    "bundle:preload": "node dist/scripts/build/bundleClients.js preload",
+    "build:assets": "node dist/scripts/build/stageRuntime.js",
+    "build:runtime": "pnpm run build:clean && pnpm run build:base && pnpm run build:electron",
+    "build:base": "pnpm run build:scripts && pnpm run build:app-ui-kit && pnpm run build:contracts",
+    "build:app-ui-kit": "node scripts/build/appUiKit.mts",
+    "fix:install": "install-electron && pnpm run fix:pty && pnpm run fix:signing",
+    "fix:pty": "pnpm run build:scripts && node dist/scripts/install/fixNodePtyPermissions.js",
+    "fix:signing": "pnpm run build:scripts && node dist/scripts/install/fixBuilderSigning.js",
+    "dev:launch": "concurrently -k \"pnpm:dev:vite\" \"pnpm:dev:electron\"",
+    "dev:vite": "vite",
+    "dev:electron": "wait-on tcp:5173 && pnpm run dev:window",
+    "dev:window": "node dist/scripts/build/devElectron.js",
+    "studio:install": "pnpm --workspace-root install --frozen-lockfile",
+    "studio:build": "pnpm --dir ../studio run build",
+    "studio:dev": "pnpm --dir ../studio run dev",
+    "studio:verify": "pnpm --dir ../studio run verify",
+    "studio:release": "pnpm --dir ../studio run release:bundle",
+    "create-stacki:build": "node dist/scripts/createStacki/build.js",
+    "precreate-stacki:build": "pnpm run build:scripts && pnpm run studio:release"
+  },
+  "dependencies": {
+    "@astrojs/compiler": "^4.0.0",
+    "@img/sharp-wasm32": "0.35.5",
+    "@lezer/common": "^1.5.3",
+    "@lezer/highlight": "^1.2.3",
+    "@lezer/javascript": "1.5.4",
+    "electron-updater": "^6.8.9",
+    "node-pty": "^1.1.0",
+    "postcss": "^8.5.25",
+    "postcss-selector-parser": "^7.1.4",
+    "sharp": "0.35.5",
+    "smol-toml": "^1.8.0",
+    "typescript": "^5.9.3",
+    "yaml": "^2.9.0"
+  },
+  "devDependencies": {
+    "@flow-builder/core": "workspace:*",
+    "@flow-builder/editor": "workspace:*",
+    "@flow-builder/ui": "workspace:*",
+    "app-builder-lib": "26.15.3",
+    "builder-util": "26.15.3",
+    "@astrojs/compiler-rs": "^0.4.0",
+    "@codemirror/autocomplete": "^6.20.3",
+    "@codemirror/commands": "^6.11.0",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/lint": "^6.9.7",
+    "@codemirror/search": "^6.7.1",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.7",
+    "@huggingface/transformers": "4.3.2",
+    "@sanity/icons": "5.2.1",
+    "@shikijs/core": "^4.4.3",
+    "@shikijs/engine-javascript": "^4.4.3",
+    "@shikijs/langs": "^4.4.3",
+    "@shikijs/themes": "^4.4.3",
+    "@stylexjs/unplugin": "0.19.2",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@typescript-eslint/eslint-plugin": "8.70.0",
+    "@typescript-eslint/parser": "8.70.0",
+    "@typescript-eslint/rule-tester": "8.70.0",
+    "@typescript-eslint/utils": "8.70.0",
+    "@uiw/react-codemirror": "^4.25.11",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "codemirror": "^6.0.2",
+    "concurrently": "^9.1.0",
+    "electron": "44.11.6",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.25.12",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^29.1.1",
+    "known-css-properties": "^0.37.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "prettier": "3.9.9",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "unplugin": "2.3.11",
+    "vite": "^6.0.3",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.github.anhddkuro.flowbuilder",
+    "productName": "Flow Builder",
+    "protocols": [
+      {
+        "name": "Flow Builder project link",
+        "schemes": [
+          "stacki"
+        ]
+      }
+    ],
+    "afterPack": "./dist/scripts/release/afterPack.js",
+    "files": [
+      "dist/**/*",
+      "!dist/**/*.d.ts",
+      "!dist/.tsbuildinfo{,/**/*}",
+      "!dist/scripts{,/**/*}",
+      {
+        "from": "dist/node_modules/@flow-builder/core",
+        "to": "dist/node_modules/@flow-builder/core",
+        "filter": [
+          "package.json",
+          "dist/**/*.js"
+        ]
+      },
+      "package.json",
+      "node_modules/node-pty/**/*",
+      "!node_modules/@img/sharp-darwin-*/**",
+      "!node_modules/@img/sharp-libvips-darwin-*/**"
+    ],
+    "asarUnpack": [
+      "dist/electron/lib/componentSources.js",
+      "dist/electron/lib/slicedWork.js",
+      "dist/electron/parse/**",
+      "dist/electron/previewServer/**",
+      "dist/shared/**",
+      "dist/node_modules/@flow-builder/core/**",
+      "node_modules/typescript/**",
+      "**/node_modules/node-pty/**",
+      "**/node_modules/@img/sharp-wasm32/**"
+    ],
+    "npmRebuild": false,
+    "electronFuses": {
+      "runAsNode": true,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "directories": {
+      "buildResources": "resources",
+      "output": "release"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "anhdd-kuro",
+      "repo": "flow-builder",
+      "releaseType": "release"
+    },
+    "mac": {
+      "artifactName": "Flow-Builder-${version}-${arch}.${ext}",
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.inherit.plist",
+      "forceCodeSigning": true,
+      "notarize": true,
+      "minimumSystemVersion": "13.0.0",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Flow Builder uses the microphone only when you press the microphone button to dictate a message to the AI panel.",
+        "CFBundleDocumentTypes": [
+          {
+            "CFBundleTypeName": "Folder",
+            "CFBundleTypeRole": "Editor",
+            "LSHandlerRank": "Alternate",
+            "LSItemContentTypes": [
+              "public.folder"
+            ]
+          }
+        ]
+      }
+    },
+    "win": {
+      "executableName": "flow-builder",
+      "icon": "resources/icon.ico",
+      "forceCodeSigning": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "category": "Development",
+      "icon": "resources/icon.png",
+      "executableName": "flow-builder",
+      "executableArgs": [
+        "--enable-sandbox"
+      ],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "appImage": {
+      "artifactName": "Flow-Builder-${version}.${ext}"
+    },
+    "deb": {
+      "packageName": "flow-builder",
+      "maintainer": "Flow Builder <anhdd-kuro@users.noreply.github.com>",
+      "artifactName": "flow-builder_${version}_${arch}.${ext}",
+      "afterInstall": "dist/resources/linuxAfterInstall.tpl"
+    },
+    "nsis": {
+      "artifactName": "Flow-Builder-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "exports": {
+    ".": "./dist/electron/main.js"
+  }
+}

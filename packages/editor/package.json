@@ -1,0 +1,11 @@
+{
+  "name": "@flow-builder/editor",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./style": "./src/style/index.ts"
+  },
+  "dependencies": {
+    "@flow-builder/core": "workspace:*"
+  }
+}

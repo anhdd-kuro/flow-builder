@@ -4,4 +4,4 @@
 
 # Fixtures are byte-exact on purpose (line endings, BOM): never normalize
 # them on checkout or commit.
-test/fixtures/** -text
+apps/desktop/test/fixtures/** -text

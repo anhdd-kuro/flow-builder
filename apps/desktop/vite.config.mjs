@@ -1,0 +1,66 @@
+import { basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import stylex from '@stylexjs/unplugin';
+import { defaultClientConditions, defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { withContentSecurityPolicy } from './scripts/build/rendererCsp.mts';
+
+const rendererEntry = 'flow-builder-renderer';
+
+// The main window's Content Security Policy, in the built page only (scripts/build/rendererCsp.mts says what it allows
+// and why): `npm run dev` serves Vite's own inline scripts, which it would refuse.
+const rendererContentSecurityPolicy = {
+  name: 'stacki-renderer-csp',
+  apply: 'build',
+  transformIndexHtml: { order: 'post', handler: (html) => withContentSecurityPolicy(html) },
+};
+
+export default defineConfig(({ command }) => ({
+  // Existing feature selectors can override the shared control's layered defaults.
+  plugins: [
+    stylex.vite({
+      dev: command === 'serve',
+      runtimeInjection: false,
+      useCSSLayers: true,
+      // The initial page needs these rules even when a lazy index module also emits CSS.
+      cssInjectionTarget: (filename) => basename(filename).startsWith(rendererEntry + '-'),
+    }),
+    react(),
+    rendererContentSecurityPolicy,
+  ],
+  base: './',
+  resolve: {
+    // Vite transforms the authored component for Fast Refresh. Other consumers use its built JS and CSS.
+    conditions: ['flow-builder-source', ...defaultClientConditions],
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+  // Dictation's Whisper worker (src/features/ai/voice/whisperWorker.ts) imports Transformers.js lazily, which
+  // needs an ES module worker; the capture worklet is bundled the same way (`?worker&url`).
+  worker: {
+    format: 'es',
+  },
+  // Transformers.js and ONNX Runtime locate their WebAssembly next to their own files; pre-bundling them
+  // into .vite/deps would move those files away. They load only when dictation starts, so skipping the
+  // pre-bundle costs the development server nothing at startup.
+  optimizeDeps: {
+    exclude: ['@huggingface/transformers', 'onnxruntime-web'],
+  },
+  build: {
+    outDir: 'dist/renderer',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: { [rendererEntry]: fileURLToPath(new URL('./index.html', import.meta.url)) },
+    },
+    // The renderer only ever runs in this app's own Electron, so nothing needs lowering for older browsers. Vite's
+    // default target is older than ES2021, so esbuild rewrote `||=`, and rewriting it while minifying dropped a
+    // variable declaration inside xterm: the first program to ask which terminal modes exist (Codex 0.171) crashed
+    // the parser and its terminal never drew again. terminalBuiltQueries.test.js builds with this file and asks.
+    target: 'es2022',
+    commonjsOptions: {
+      include: [/node_modules/, /dist[\\/]shared/],
+    },
+  },
+}));

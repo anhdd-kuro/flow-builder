@@ -1,6 +1,10 @@
 {
   // The Pi extension runs under Pi's TypeScript loader and imports the policy
   // tooling directly, so it is checked with the tooling's settings.
-  "extends": "../scripts/tsconfig.json",
+  "extends": "../apps/desktop/scripts/tsconfig.json",
+  "compilerOptions": {
+    "typeRoots": ["../apps/desktop/node_modules/@types"],
+    "types": ["node"]
+  },
   "include": ["**/*.ts"]
 }

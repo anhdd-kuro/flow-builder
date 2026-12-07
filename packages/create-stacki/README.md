@@ -1,19 +1,20 @@
-# create-stacki
+# create-flow-builder
 
-Add Stacki Studio to an existing Astro project without installing the desktop app.
+Add Flow Builder Studio to an existing Astro project without installing the desktop app.
 Requires Node.js 22.19.0 or newer and an Astro project using npm with a lockfile.
 If the project has no npm lockfile yet, run `npm install` in it first.
 
-From your project root:
+Run the generated CLI from your project root. In a checkout of Flow Builder,
+`pnpm run create-stacki:build` builds the installer at `packages/create-stacki/dist/cli.mjs`.
 
 ```sh
-npm create stacki@latest
+create-flow-builder
 ```
 
 Or pass a project directory:
 
 ```sh
-npm create stacki@latest ./my-site
+create-flow-builder ./my-site
 ```
 
 The installer asks for confirmation, installs `/studio`, checks its types, and builds it before
@@ -30,13 +31,13 @@ npm --prefix studio run dev
 Follow `studio/docs/cloudflare.md` for hosted editing. To get a prompt for your coding agent:
 
 ```sh
-npm create stacki@latest -- --agent
+create-flow-builder --agent
 ```
 
 For scripts, explicitly confirm installation with:
 
 ```sh
-npm create stacki@latest -- --yes
+create-flow-builder --yes
 ```
 
 Existing Studio installations are detected and left untouched. Update through Studio's version

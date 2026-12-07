@@ -1,6 +1,6 @@
 name: Nightly
 
-# The nightly tier (scripts/gate/testSuites.ts, `tier: 'nightly'`): endurance suites that prove the
+# The nightly tier (apps/desktop/scripts/gate/testSuites.ts, `tier: 'nightly'`): endurance suites that prove the
 # app survives a long session rather than that one change is right, so they left the full gate,
 # the full suite's shards and the pre-push gate. They run here every night on all three platforms
 # and on demand. Since 1.4.25 they no longer block a release candidate (the owner's decision: the
@@ -41,19 +41,20 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm --prefix studio ci
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile
       # Electron's Linux browser probes require Chromium's setuid sandbox
-      # helper to be owned by root; npm installs it with ordinary file modes.
+      # helper to be owned by root; pnpm installs it with ordinary file modes.
       - if: runner.os == 'Linux'
         run: |
-          sudo chown root:root node_modules/electron/dist/chrome-sandbox
-          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          sudo chown root:root apps/desktop/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 apps/desktop/node_modules/electron/dist/chrome-sandbox
       - if: runner.os == 'Linux'
-        run: xvfb-run --auto-servernum npm test -- --tier=nightly
+        run: xvfb-run --auto-servernum pnpm test --tier=nightly
       - if: runner.os != 'Linux'
-        run: npm test -- --tier=nightly
+        run: pnpm test --tier=nightly
 
   # Only a scheduled or manual run on main reports: one open issue collects every red night.
   report:

@@ -8,7 +8,8 @@ that boundary check succeeds.
 
 ## Page trees
 
-`shared/page/pageNode.ts` is the canonical page model for Astro, Markdown, and MDX.
+`@flow-builder/core/page` supplies the canonical page model for Astro, Markdown,
+and MDX. Desktop's `shared/page/pageNode.ts` forwards to that entry point.
 `parsePageNode`, `parsePageTree`, `parsePageModel`, and `parsePageReadResult`
 enforce these invariants:
 
@@ -641,6 +642,18 @@ Plain text counts its rendered host as a parent. Labels use this metadata for or
 provenance and can select a source only if its path resolves in the current tree;
 browser defaults and unavailable sources remain unmarked. Source metadata shares
 the value cache's selection and history invalidation and never becomes editable CSS.
+
+An opted-in React island can supply a StyleX descendant pick alongside its
+ordinary Astro selection. The pick identifies the source marker and its
+rendered occurrence with the computed padding. Class hashes may be shared by
+any number of instances. Before exposing a write, the Style panel checks that
+the Astro dev island names the marked TSX module and that the TSX contains one
+matching JSX use of a locally declared StyleX variant. The supported padding
+literal must match the rendered value. Desktop reads the TSX snapshot and resolves
+its literal span through `style:readStylexSource` in main. The renderer validates
+the returned span against the snapshot before editing. Save, undo and redo use the source
+transport with an exact expected file snapshot. Studio applies its existing
+code-edit permissions to TSX writes.
 
 - `previewToken.ts` — every marked file also carries one stamp for the exact
   bytes it was marked from. It is written as
@@ -1292,7 +1305,7 @@ caps command time and output. Progress counts completed stages, not elapsed time
 `studio:upgradeCheck` (project path) answers what Settings > Stacki Studio may offer; `studio:upgrade`
 (project path, `requestId`) runs it and reports through the same `studio:progress` event as an install.
 `shared/ipc/studioUpgrade.ts` holds the pure rules and both parsers. The latest version is the newest
-`flowtricks/stacki-releases` release that carries a Studio bundle (`latestRelease`); offline or
+`anhdd-kuro/flow-builder` release that carries a Studio bundle (`latestRelease`); offline or
 unparsable versions answer `unavailable` and the box shows nothing. Only an exact stable version is compared.
 A behind version is `ready` only when nothing an upgrade would lose or break exists. The updater replaces
 the whole `studio/` folder and keeps just `retainedPath` entries (no merge), so a conflict is: an edited
@@ -1303,7 +1316,7 @@ the scan bounds, the answer is `unverified` and no run is offered. `studio:upgra
 main and refuses anything but `ready`, then downloads the latest release and runs the same transactional
 `installRelease` as `astro-studio update` (npm ci, check and build run through `runStudioCommand`: argument
 arrays, 180 s per command, 2 MiB output cap), keeping the previous folder under `.stacki/studio/updates`.
-`npm create stacki@latest` is not used: it leaves an installed Studio untouched.
+The `create-flow-builder` installer leaves an installed Studio untouched.
 
 The managed website preview starts installed Studio and serves an entry page at its
 own `/studio` URL. A private loopback server isolates Studio's module graph from the
@@ -1321,11 +1334,12 @@ for later use. Hosted Studio retains its separate draft and publish workflow.
 ## Desktop preferences
 
 File → Settings opens a modal from both the welcome screen and an open project.
-`settings:get` returns sound and anonymous usage-count preferences; `settings:set`
-accepts one named boolean preference and returns both current values plus `saved`.
-A failed disk write applies only to the current session and is shown in the popup.
-Disabling usage counts still aborts in-flight counting. Studio setup is available
-in the same popup when a project is open.
+`settings:get` returns the current preferences. `settings:set` accepts one named
+boolean preference and returns the current values plus `saved`. A failed disk
+write applies only to the current session and is shown in the popup.
+`usageCountsEnabled` remains a stored preference accepted by the existing IPC
+contract for compatibility. Flow Builder Desktop leaves usage counting inactive.
+Studio setup is available in the same popup when a project is open.
 
 `codeChips` (Settings > Editor > Code, "Show CSS chips in code"; default on, kept per person in
 `settings.json`) draws CSS values in the code editors as chips: variables as the purple chip, easings,

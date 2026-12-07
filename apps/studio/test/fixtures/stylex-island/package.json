@@ -1,0 +1,18 @@
+{
+  "name": "flow-builder-stylex-island-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/react": "4.4.2",
+    "@stylexjs/stylex": "0.19.2",
+    "@stylexjs/unplugin": "0.19.2",
+    "astro": "5.18.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "unplugin": "2.3.11"
+  }
+}

@@ -1,5 +1,9 @@
 # AGENTS.md — TypeScript Standards
 
+Desktop paths such as `src/`, `electron/`, `shared/`, `scripts/` and `test/`
+are relative to `apps/desktop/`. Paths for Studio, workspace configuration and
+repository documentation are relative to the repository root.
+
 ## Design goals
 
 **Safety, performance, and developer experience — in that order.** Every rule in
@@ -100,9 +104,9 @@ the rules that remain for review.
 
 - Agent hooks format and check each file you edit, and check every changed
   file before you finish. Fix what they report; do not work around them.
-- `npm run check:changed` runs the finish check by hand. Run it before you
+- `pnpm run check:changed` runs the finish check by hand. Run it before you
   say you are done.
-- `npm run check:local` runs fast repository-wide checks before `npm run dev`.
+- `pnpm run check:local` runs fast repository-wide checks before `pnpm run dev`.
   All Desktop compiler targets and test source paths also run at agent finish,
   because config changes and deleted files can break unchanged callers.
 - Git hooks check staged files, commit messages, and pushes. Never skip them
@@ -110,8 +114,8 @@ the rules that remain for review.
 - Pushes run the full clean-build and regression gate locally; it is the only
   place the full suite blocks anything. CI runs the static checks and the
   Windows risk set on every push, and the full suite nightly (`suite.yml`).
-  `npm run release:ship` refuses to bump or tag code whose tree has no local
-  gate marker (`npm run release:preflight` makes one).
+  `pnpm run release:ship` refuses to bump or tag code whose tree has no local
+  gate marker (`pnpm run release:preflight` makes one).
 - The files that define the gates (this file, lint and compiler configs,
   `scripts/{eslintPlugin,policy,agent}/`, hook configs, `shared/core/limits.ts`)
   change only with a human's approval.
@@ -526,7 +530,7 @@ A file is read top-down on first read, so put important things near the top.
   makes related items adjacent.
 
 **Features are vertical slices.** A feature folder (`src/features/<feature>/`,
-`studio/src/features/<feature>/`) holds everything the feature needs, and its
+`apps/studio/src/features/<feature>/`) holds everything the feature needs, and its
 tests mirror it (`test/renderer/<feature>/`). Put a new capability in its own
 feature folder rather than growing a neighbour. Code two features need moves
 down a layer (a widget to `src/ui`, a contract to `shared/`); it is not imported
@@ -540,7 +544,7 @@ What holds this today, and what does not yet:
   (only along the listed `featureEdges`), and the Electron and `shared/` areas.
 - Not yet held: `src/app` may import any file inside any feature, a feature's
   internals are not separated from its entry files, Studio
-  (`studio/eslint.config.ts`) has no layer or feature rule, and nothing checks
+  (`apps/studio/eslint.config.ts`) has no layer or feature rule, and nothing checks
   for import cycles. `docs/engineering-plan.md` stages a check for each, with a
   baseline that may only shrink.
 
@@ -605,7 +609,7 @@ installs; their cost is amplified through everything built on them.
 channels, or renderer bridge modules. Values from IPC, disk, browser messages,
 drag data, and `JSON.parse` stay `unknown` until the matching shared or feature
 boundary parser accepts them. Generated or edited code must pass
-`env -u ELECTRON_RUN_AS_NODE npm test`, which includes strict TypeScript,
+`env -u ELECTRON_RUN_AS_NODE pnpm test`, which includes strict TypeScript,
 ESLint, production builds, contract tests, and the complete regression suite.
 
 - Type-level behavior is tested too, in a `.ts` suite that the compiler checks:
@@ -633,11 +637,11 @@ ESLint, production builds, contract tests, and the complete regression suite.
   to hold a rule (no native `<select>`, a stable scrollbar gutter), make it a lint
   rule or one named scanner with an allowlist, not a regex in a feature's suite.
 - **Pick the tests that prove your change.** While working, run the suites for
-  the folders you touched: `env -u ELECTRON_RUN_AS_NODE npm test -- <folder>/`.
+  the folders you touched: `env -u ELECTRON_RUN_AS_NODE pnpm test <folder>/`.
   Endurance suites prove the app survives a long session, not your change:
   they carry `tier: 'nightly'` in `scripts/gate/testSuites.ts`, leave the full
   gate, the shards and the push, and run every night and on every release
-  candidate (`npm test -- --tier=nightly`). A new soak goes in that tier;
+  candidate (`pnpm test --tier=nightly`). A new soak goes in that tier;
   `test/scripts/gate/testTiers.test.ts` proves every suite still runs somewhere.
 - When a GitHub release or publishing workflow fails, reproduce the cause locally and add or
   improve a regression test whenever possible before pushing again. This prevents the same

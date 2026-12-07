@@ -1,7 +1,7 @@
 name: Release post
 
 # The chain after release.yml, started by its completion. Every decision is made
-# by scripts/release/releasePost.mts and rerunPolicy.mts; this file orders the
+# by apps/desktop/scripts/release/releasePost.mts and rerunPolicy.mts; this file orders the
 # stages. On success: publish create-stacki (dispatched, never called as a
 # reusable workflow, because npm trusted publishing checks the top-level
 # workflow file), wait for npm, deploy stacki.build, verify. On failure: one
@@ -39,6 +39,8 @@ env:
 
 jobs:
   resolve:
+    # Downstream jobs dispatch upstream npm and marketing-site workflows.
+    if: github.repository == 'flowtricks/stacki'
     runs-on: ubuntu-latest
     outputs:
       outcome: ${{ steps.resolve.outputs.outcome }}
@@ -50,12 +52,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
       - id: resolve
-        run: node --experimental-strip-types scripts/release/releasePost.mts --stage=resolve --run-id="$RUN_ID"
+        run: node --experimental-strip-types apps/desktop/scripts/release/releasePost.mts --stage=resolve --run-id="$RUN_ID"
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id || inputs.release_run_id }}
@@ -68,11 +70,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: node --experimental-strip-types scripts/release/releasePost.mts --stage=publish-npm --version="$VERSION" --sha="$SHA"
+      - run: node --experimental-strip-types apps/desktop/scripts/release/releasePost.mts --stage=publish-npm --version="$VERSION" --sha="$SHA"
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.resolve.outputs.version }}
@@ -91,8 +93,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       # verifyRelease parses YAML with the `yaml` package; the install scripts build the app, which this needs not.
-      - run: npm ci --ignore-scripts
-      - run: node --experimental-strip-types scripts/release/verifyRelease.mts "$VERSION" --only=npm --wait-minutes=30
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node --experimental-strip-types apps/desktop/scripts/release/verifyRelease.mts "$VERSION" --only=npm --wait-minutes=30
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.resolve.outputs.version }}
@@ -108,12 +113,12 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
       - id: deploy
-        run: node --experimental-strip-types scripts/release/releasePost.mts --stage=deploy-site --version="$VERSION"
+        run: node --experimental-strip-types apps/desktop/scripts/release/releasePost.mts --stage=deploy-site --version="$VERSION"
         env:
           # The site deploy runs here, after wait-npm, so stacki.build bakes the new package. GH_TOKEN
           # is the token release.yml always used for this dispatch; RELEASE_DISPATCH_TOKEN wins if set.
@@ -131,8 +136,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: npm ci --ignore-scripts
-      - run: node --experimental-strip-types scripts/release/verifyRelease.mts "$VERSION" --only="$GROUPS" --wait-minutes=10
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: node --experimental-strip-types apps/desktop/scripts/release/verifyRelease.mts "$VERSION" --only="$GROUPS" --wait-minutes=10
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.resolve.outputs.version }}
@@ -146,11 +154,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: node --experimental-strip-types scripts/release/releasePost.mts --stage=summary --version="$VERSION" --results="$RESULTS"
+      - run: node --experimental-strip-types apps/desktop/scripts/release/releasePost.mts --stage=summary --version="$VERSION" --results="$RESULTS"
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
           RESULTS: publish-npm:${{ needs.publish-npm.result }},wait-npm:${{ needs.wait-npm.result }},deploy-site:${{ needs.deploy-site.result }},verify:${{ needs.verify.result }}
@@ -164,11 +172,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
-          sparse-checkout: scripts
+          sparse-checkout: apps/desktop/scripts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: node --experimental-strip-types scripts/release/releasePost.mts --stage=rerun --run-id="$RUN_ID" --attempt="$ATTEMPT"
+      - run: node --experimental-strip-types apps/desktop/scripts/release/releasePost.mts --stage=rerun --run-id="$RUN_ID" --attempt="$ATTEMPT"
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ needs.resolve.outputs.run_id }}
