@@ -4,8 +4,9 @@
 // exists) passes Astro's own schema and builds; the output shows each one: files land in the new folder as
 // `about.html`, stylesheets under the new asset folder name, the HTML keeps its line breaks, scoped styles use classes, the aliased
 // import resolves, and CSS nesting is flattened for an older CSS target but kept for `esnext`.
-// Method: a small Astro site under the OS temp directory, its node_modules linked to Studio's installs
-// (studio/node_modules, Astro 7.4.13, Vite 8), driven through the service Desktop calls, and `astro build` run on it.
+// Method: a small Astro site under the OS temp directory uses Studio's installed dependencies and its own
+// node_modules directory so parallel builds have separate Astro and Vite caches. The test drives the service
+// Desktop calls and runs `astro build` on the resulting project.
 // Without that Astro installed the suite says so and skips. Nothing reaches the network.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -16,8 +17,9 @@ import { test } from 'node:test';
 import { plainTextPort } from '#dist/electron/project/changeSteps/textFiles.js';
 import { ConfigOptionsService } from '#dist/electron/project/configOptions/configOptionsService.js';
 import { parseConfigChangeRequest } from '#dist/shared/properties/configOptions/configOptionsContract.js';
+import { HAS_STUDIO_ASTRO, linkStudioAstroDependencies, STUDIO_MODULES } from '../../../helpers/astroFixtureDependencies.mts';
 
-const ASTRO_BIN = path.resolve('../studio/node_modules/astro/bin/astro.mjs');
+const ASTRO_BIN = path.join(STUDIO_MODULES, 'astro/bin/astro.mjs');
 // A build of this small site takes seconds; this bound only stops a hung one.
 const BUILD_TIMEOUT_MS = 180_000;
 const ALL = { config: true, code: true };
@@ -49,7 +51,9 @@ function site(context: { readonly after: (fn: () => void) => void }): string {
     fs.mkdirSync(path.dirname(path.join(project, file)), { recursive: true });
     fs.writeFileSync(path.join(project, file), text);
   }
-  fs.symlinkSync(path.resolve('../studio/node_modules'), path.join(project, 'node_modules'), 'dir');
+  const modules = path.join(project, 'node_modules');
+  fs.mkdirSync(modules);
+  linkStudioAstroDependencies(modules);
   return project;
 }
 
@@ -67,7 +71,7 @@ function builtCss(folder: string): string {
 }
 
 test('options written by the Config screen pass Astro’s schema and build as asked', (context) => {
-  if (!fs.existsSync(ASTRO_BIN)) {
+  if (!HAS_STUDIO_ASTRO) {
     context.skip('Astro is not installed in studio/node_modules');
     return;
   }
