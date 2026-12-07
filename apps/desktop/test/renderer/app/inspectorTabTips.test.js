@@ -99,8 +99,8 @@ test('the keys the tips name pick their tabs, and no modified press does', () =>
 
 test('Desktop and Studio draw this tab, read these keys and forward them from the canvas', () => {
   const read = (file) => fs.readFileSync(repoPath(file), 'utf8');
-  assert.match(read('src/app/shell/AppPanes.tsx'), /<InspectorTabButton /);
-  assert.match(read('studio/src/app/Editor.tsx'), /<InspectorTabButton /);
+  assert.match(read('src/app/shell/AppPanes.tsx'), /<InspectorTabButton\s/);
+  assert.match(read('studio/src/app/Editor.tsx'), /<InspectorTabButton\s/);
   assert.match(read('src/app/model/appKeys.ts'), /inspectorTabOfKey\(event\)/);
   assert.match(read('studio/src/app/Editor.tsx'), /inspectorTabOfKey\(event\)/);
   assert.match(read('electron/preload/frameDesign.ts'), /\['s', 'd'\]\.includes/);
