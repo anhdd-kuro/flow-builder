@@ -3810,28 +3810,18 @@ version 2; settings at their defaults are left out of the file.
 - `tokens`: `properties` (names, `padding*` matching a prefix), `colors`, `px`, `remOutsideVariables`
   (booleans), `allowed` (raw values, compared lower-cased).
 - `placeholders`: phrases; one word must be the whole text, several may be part of it.
-- `customAudits` (`shared/properties/customAudits.ts`): the project's own audits, at most 50, each
-  `{ "id", "name", "icon", "category", "severity"?, "scope", "match", "exclude"?, "message"?, "enabled" }`. `id` is
-  `^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$` and unique; `icon` is one of `CUSTOM_AUDIT_ICONS` (icons the panel already
-  draws); `category` a built-in id (`accessibility`, `seo`, `content`, `tokens`, `performance`) or a name of the project's
-  own (at most 40 characters); `severity` `high`/`medium`/`low` (default medium, left out when medium). `scope` is
-  `declaration` (`match: { property, valueMustMatch?, valueMustNotMatch? }`, regular expressions on the property name and
-  the value) or `css`, `markup`, `rendered` (`match: { pattern }`). `exclude` drops a match whose declaration, or for a
-  text scope whose line, also matches. Patterns are at most 300 characters, case-insensitive. The parser checks shape and
-  bounds and ignores an entry's unknown keys; it does not compile patterns, so a hand-edited unsafe pattern never makes the
-  file unreadable: the run reports that audit (`AuditReport.custom.problems`) and skips it. Every writer (the panel's
-  editor, `stacki audits`) refuses a pattern `checkPattern` refuses: invalid, a backreference, a repeat inside a repeated
-  group, more than 3 open-ended repeats, or (for a pattern that finds) one that matches empty text. The matcher
-  (`shared/page/auditCustom.ts`) reads at most 2,000,000 characters per text, 1,000 per value or line, 200 matches per
-  file, 2,000 per run and 1.5 s per audit per run, and says when it stopped early. Written only when non-empty.
-  Findings are check `custom` with `custom: { id, name, icon, category, message }`; their id is `custom:<id>|file|path|detail`.
+- `customAudits`: retired. An older build kept the project's own regular-expression audits here; the project's ESLint,
+  Stylelint and Lighthouse CI audits replace them (docs/lint-audits.md). Any JSON value reads (`AuditFile.retiredCustomAudits`,
+  never parsed for meaning), nothing runs it, and every write puts it back exactly as read, so no build drops what an
+  older one wrote. When it holds anything but an empty list the Audits panel and Settings → Audits say once per project per
+  session, as an info toast, that custom audits no longer run (`src/features/audits/retiredCustomAudits.ts`).
 - Lists hold at most 200 items of at most 120 characters; ignores at most 2,000 entries, ids at
   most 1,024 and reasons at most 500 characters. Unknown fields, a reason that is present but blank
   or not a string, a repeated id and settings under version 1 are refused.
 
 It travels as the `audits` metadata kind through `project:metadata` / `project:writeMetadata`
 (writes need `panel:audits` or `settings:audits`). An id is `findingId`
-(`shared/page/auditFindings.ts`): check (`custom:<id>` for a custom audit), file, structural path and detail.
+(`shared/page/auditFindings.ts`): check, file, structural path and detail.
 A broken link listed at the usage that passes its value keeps the id it would have had on the component that
 draws it in `formerIds`, so an entry saved under that id still hides it.
 
@@ -3851,6 +3841,57 @@ A fix is a plan of attribute patches and appended elements on nodes named by pat
 turns it into `propsGesture` / `insertGesture` gestures, so it reaches disk as ordinary edit
 requests (`src/features/audits/auditFixes.ts`). An agent hand-off is an `AgentTask`
 (`shared/properties/agentTask.ts`), bounded where it is built.
+
+## Lint audits
+
+The audits a project keeps in its own ESLint, Stylelint and Lighthouse CI (feature map: `docs/lint-audits.md`). Desktop
+only; Studio vendors the channel file, the types, the request parsers and their bounds because the shared IPC inventories
+import them.
+
+- **Contracts.** `shared/properties/lintAudits/`: `lintAuditsTypes.ts` (types and closed sets), `lintAuditsRequests.ts`
+  (request parsers), `lintAuditsReplies.ts` (reply parsers for the renderer's bridge), `lintToolOutput.ts` (parsers of
+  each tool's JSON), `lintRuleFacts.ts` (plugin, category, priority, severity spellings), `lintAuditIcon.ts` (the icon from
+  the words of a name), `lintRecommended.ts` (the one catalog), `lintRulePlan.ts` (what an operation writes, pure).
+  Bounds: `lintAuditsLimits.ts`.
+- **Channels** (`shared/ipc/lintAuditsChannels.ts`, `electron/handlers/lintAuditsHandlers.ts`), six, each naming the
+  open project (`projectPath`; `no-project` otherwise) and answering `LintResult<T>` (`{ ok: true, value }` or
+  `{ ok: false, error: { code, detail? } }`, codes `LINT_ERROR_CODES`):
+
+| Channel | Preload method | Request | Value |
+|---|---|---|---|
+| `lintAudits:status` | `lintAuditsStatus` | — | `LintAuditsStatus { revision, tools: [{ tool, setup, audits, recommended }], build: { manager, gates } }` |
+| `lintAudits:run` | `runLintAudits` | `{ tool, scope: { kind: 'project' } \| { kind: 'file', file }, deadlineMs }` | `LintRun { tool, scope, runId, findings, fileCount, tookMs }` |
+| `lintAudits:cancel` | `cancelLintAudits` | `{ tool }` | `{ cancelled }` |
+| `lintAudits:plan` | `planLintAudits` | `{ revision, operation }` | `LintPlan { operation, revision, digest, changes, skipped, wiring?, install?, kept? }` |
+| `lintAudits:apply` | `applyLintAudits` | `{ revision, operation, plan, wiring?: 'approved' }` | `LintApplied { status, undo? }` |
+| `lintAudits:revert` | `revertLintAudits` | `{ token, direction: 'undo' \| 'redo' }` | `LintApplied` |
+
+- **Shapes.** `tool` is `eslint`, `stylelint` or `lighthouse`; severity `error`, `warning` or `off` (each tool's spelling
+  mapped). `setup.state` is `not-installed` (with `install`), `no-config`, `configured`, `needs-wiring` (with `wiring`),
+  `needs-chrome` or `config-error` (with `detail`). A `LintAudit` carries `ruleId`, `plugin?`, `severity`, `enabled`
+  (exactly `severity !== 'off'`), `options` (bounded JSON data, `core/boundary.ts` `data`), `source` (`data` with file and
+  format, `stacki`, or `code`), `category`, `icon` (one of the panel's existing icons, `LINT_AUDIT_ICONS`), `priority`, `title`,
+  `description?`, `docsUrl?` (http or https only), `fixable`, `recommendedId?`. A `LintFinding` carries `ruleId`,
+  `severity` (`error`/`warning`), `message`, `file?` (project-relative; never a path outside the project), 1-based
+  `line?`/`column?`/`endLine?`/`endColumn?`, `fixable`, and for Lighthouse `page?`, `selector?`, `snippet?`, `measured?`.
+  An operation is `add-recommended { ids, severities? }` (`severities`: recommended id → `error` or `warning`, naming only
+  ids in `ids`; an id it leaves out is added at its recommended severity; `off`, a tool's own spelling or an id the add
+  does not name is refused), `set-severity { ruleId, severity }`, `set-options { ruleId, options }`,
+  `add-rule { ruleId, severity, options }`, `remove-rule { ruleId }`, `install { recommendedIds }` or
+  `set-build-gate { gate: 'on' | 'off' }`. `build.manager` is `npm`, `pnpm`, `yarn` or `bun`; `build.gates` names every tool:
+  `on { script?, removable }`, `off`, `partly { reason: 'script-missing' | 'pre-script-skipped', script }`,
+  `manual { reason: 'no-build' | 'complex-build', script: { name, command, exists }, run }` or
+  `unavailable { reason: 'not-installed' | 'no-config' | 'config-error' | 'no-package-json' }`; script names and commands
+  are one line (`parseLintBuildStatus`). A build-gate plan's `kept` lists `{ script, reason: 'changed' | 'used' }`. Rule ids are one line
+  of visible text, not capped; files are project-relative and `/`-separated; a deadline is whole milliseconds from 1 s to
+  30 min; digests are sha-256 hex.
+- **Build step.** `set-build-gate` changes package.json's `scripts` only (and Stacki's record, `.stacki/build-gate.json`,
+  part of the revision), as one step; a manual or unavailable gate is `unsupported`/`not-installed`, an on gate turned on
+  is `nothing-to-do`; Lighthouse CI is never chained into `build` (docs/lint-audits.md, "When the site builds").
+- **Rules.** Findings and rules are not capped (AGENTS.md rule 11); a tool's output is parsed before use and a shape it
+  never prints is `output-invalid`. An apply recomputes the plan and runs only when the revision and the plan digest
+  match. A config written as code is changed only with `wiring: 'approved'`; a rule set in code is `set-in-code`; a
+  recommended rule the project already sets is `skipped` as `already-set`. An install runs only on apply.
 
 ## Stacki Apps
 
@@ -4025,11 +4066,24 @@ through `cms:read`/`cms:write` at the item's pointer (`dataWithPointer`), field 
 page's markup; another binding or code is refused with a toast. `dataWithPointer` with an undefined value deletes the
 object key, so a cleared field (Reset) removes the key and the component's default applies again.
 
+The write path is `src/app/shell/dynamicPropWrite.ts`. Every write is one step of the editor's history (`pushCommand`):
+Undo writes back the value each edit replaced at the same pointer in the file as it is now (undefined removes a key the
+step added), never the whole file as it was, so edits made elsewhere in the file since are kept; Redo writes the edits
+again. A write that gives a value to a key the item does not hold (`createdKeysOf`: a prop the item leaves out, or a
+field of an object prop it leaves out) first asks in Stacki's own confirm dialog ("Add paddingBottom to this item?",
+naming the data file; Cancel and Add field). Cancel writes nothing and records nothing; the field shows the item's data
+again. Add field writes once, after reading the file again, and is a step of its own (label `props.dynamic.undoAdd`), so
+edits typed into the new field next are undone before the key goes. While the question is open, later values for the
+same field wait behind it and the newest is the one written; one question is asked once. Editing or clearing a key the
+item holds never asks, and clearing a key it does not hold writes nothing. Only the item's data is written: no
+`cms:setMeta` declared type and no content-collection schema is created.
+
 Each bound field also says what the item's data holds for it (`src/app/shell/dynamicFieldStates.ts`), drawn through
 the field extras (`propFieldExtras.ts` `unset`, `reset`, `lockedReason`, `chipFacts`): a key the item holds is the
 normal chip; a declared prop it leaves out has no binding (`boundAttrs` gives it no attribute), so it is the empty field
 for its kind with the component's default as its placeholder, its label and field dimmed (`.prop-field-unset`) until
-it takes focus; typing a value adds the key at the item's place and clearing it deletes the key again. A required one
+it takes focus; a value given there adds the key at the item's place once the confirm dialog says yes, and clearing it
+deletes the key again. A required one
 missing is the same empty field, not dimmed, with the required marker's warning. An item with no data file under
 `src/` (a Markdown entry) is locked with the reason. An object the item holds is bound with the fields it holds; a
 field the component declares for it that the item leaves out is an empty field in the object's row. The chips' facts
