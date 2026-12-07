@@ -206,6 +206,7 @@ const metadataSamples: Readonly<Record<string, unknown>> = {
   'ai:billing': { kind: 'read' },
   'ai:review': { ...aiChat, turn: `t${'1'.repeat(16)}`, path: 'src/pages/index.astro', action: { kind: 'keep' } },
   'style:selectorUsage': { projectPath: '/site' },
+  'style:readStylexSource': { filePath: '/site/src/components/Card.tsx', marker: 'src/components/Card.tsx#styles.compact' },
   'style:removeSelectors': {
     projectPath: '/site',
     ids: ['src/styles/site.css|0|0|0'],
