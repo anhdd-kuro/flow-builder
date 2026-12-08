@@ -21,7 +21,7 @@ Flow Builder is an MIT-licensed fork of [Stacki by Timothy Ricks](https://github
 
 ## Running in development
 
-Use Node.js 22.19 or newer and the pnpm version pinned in [package.json](package.json).
+Use Node.js 26 LTS (`nvm use`) and the pnpm version pinned in [package.json](package.json).
 Run these commands from the workspace root.
 
 ```bash
@@ -132,7 +132,7 @@ or XWayland; native Wayland and ARM64 packages are not currently tested.
 
 Building from source on Linux additionally needs Python 3, make, and a C++
 compiler for `node-pty` (`sudo apt install build-essential python3` on Ubuntu).
-Use Node.js 22.19 or newer to build the workspace. Build installers on Linux itself so
+Use Node.js 26 LTS to build the workspace. Build installers on Linux itself so
 the terminal contains a Linux native module, rather than a Mac or Windows binary.
 
 The install script backports the temporary-keychain password fix from
