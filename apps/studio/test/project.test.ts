@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm, symlink, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { preparePath, safePath } from '../src/features/project/projectServer';
+import { preparePath, safePath } from '../src/features/project/projectFiles';
 import { collectionContent } from '../src/features/collections/content';
 import { componentSchema } from '../src/features/components/componentSchema';
 import { resolveImport, relativeImport } from '../src/features/source/imports';

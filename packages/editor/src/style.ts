@@ -9,7 +9,6 @@ export interface StylesheetWrite {
   readonly base: string;
 }
 
-/** Send changed CSS with its original snapshot so the host can refuse a stale edit. */
 export async function writeStylesheet(write: StylesheetWrite, send: (write: StylesheetWrite) => Promise<unknown>): Promise<void> {
   if (write.base !== write.css) {
     await send(write);
@@ -23,15 +22,14 @@ type WaitingWrite<Document, Outcome> = {
 };
 
 type WriteLane<Document, Outcome> = {
-  /** Settles after the last scheduled task, even when the task is refused. */
-  tail: Promise<void>;
+  readonly schedule: <Result>(task: () => Promise<Result>) => Promise<Result>;
   waiting: WaitingWrite<Document, Outcome> | undefined;
 };
 
 const ACTIVE_FILES_MAX = 1_000;
 
-/** Start each file write after its predecessor acknowledges the new base. A pending live write for the same
- * document folds in later edits until it starts. A commit upgrades that pending write to a history step. */
+/** Start each file write after its predecessor acknowledges the new base. Later edits to the same document
+ * share a pending write until it starts. A commit makes the pending write a history step. */
 export function createStylesheetWriteQueue<Document extends object, Outcome>(
   flush: (document: Document, filePath: string, mode: StylesheetWriteMode) => Promise<Outcome>,
 ) {
@@ -43,26 +41,28 @@ export function createStylesheetWriteQueue<Document extends object, Outcome>(
       return existing;
     }
     assert(lanes.size < ACTIVE_FILES_MAX, 'Stylesheet writes have at most one active lane per file');
-    const lane: WriteLane<Document, Outcome> = { tail: Promise.resolve(), waiting: undefined };
+    // The tail settles after the last scheduled task, even when the task is refused.
+    let tail = Promise.resolve();
+    const lane: WriteLane<Document, Outcome> = {
+      waiting: undefined,
+      schedule<Result>(task: () => Promise<Result>): Promise<Result> {
+        const result = tail.then(task);
+        const settled = result.then(
+          () => undefined,
+          () => undefined,
+        );
+        tail = settled;
+        void settled.then(() => {
+          if (tail === settled) {
+            assert(lane.waiting === undefined, 'An idle stylesheet write lane has no pending write');
+            lanes.delete(filePath);
+          }
+        });
+        return result;
+      },
+    };
     lanes.set(filePath, lane);
     return lane;
-  }
-
-  function schedule<Result>(filePath: string, task: () => Promise<Result>): Promise<Result> {
-    const lane = laneFor(filePath);
-    const result = lane.tail.then(task);
-    const tail = result.then(
-      () => undefined,
-      () => undefined,
-    );
-    lane.tail = tail;
-    void tail.then(() => {
-      if (lane.tail === tail) {
-        assert(lane.waiting === undefined, 'An idle stylesheet write lane has no pending write');
-        lanes.delete(filePath);
-      }
-    });
-    return result;
   }
 
   return {
@@ -76,7 +76,7 @@ export function createStylesheetWriteQueue<Document extends object, Outcome>(
         return prior.result;
       }
 
-      const result = schedule(filePath, () => {
+      const result = lane.schedule(() => {
         if (lane.waiting === waiting) {
           lane.waiting = undefined;
         }
@@ -88,7 +88,7 @@ export function createStylesheetWriteQueue<Document extends object, Outcome>(
       return result;
     },
     afterPending<Result>(filePath: string, task: () => Promise<Result>): Promise<Result> {
-      return schedule(filePath, task);
+      return laneFor(filePath).schedule(task);
     },
   };
 }

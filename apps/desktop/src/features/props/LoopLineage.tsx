@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { readSymbol } from '../../ipc/bridge';
 import { TRACE_HOPS_MAX, traceFunction, type TraceStep } from '../../editor/loopTrace';
 import type { LoopValueOrigin } from '../../editor/loopQueryRead';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { BracesIcon, CodeIcon, LayersIcon, SanityIcon } from '../../ui/Icons';
 import { assert } from '../../../shared/core/assert';
 import type { CatalogField, LoopCatalog } from './loopCatalog';

@@ -1,4 +1,4 @@
-import { gitWorkspaceBranch } from '../history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import { gitWorkspaceContext, gitWorkspaceRun } from '../history/gitWorkspaceObjects';
 import { readGitWorkspace } from '../history/gitWorkspaceStorage';
 import { publishGitWorkspace, importWorkspaceHead } from '../history/gitWorkspacePublish';

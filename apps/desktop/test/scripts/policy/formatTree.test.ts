@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { batchFiles, formatTree } from '../../../scripts/policy/formatTree.mts';
+import { checkFiles } from '../../../scripts/policy/checks.mts';
 import { DESKTOP_PATH } from '../../../scripts/policy/workspaceLayout.mts';
 
 // The runner starts every suite at the Desktop package.
@@ -95,6 +96,20 @@ test('every file git counts is still checked: tracked, new, and a formerly exclu
     rmSync(path.join(root, 'src', 'new.ts'));
     put(root, '.git/info/exclude', '');
     assert.equal(quietFormat(root), 1, 'without the exclude the notes folder is checked like any other');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('both format checks handle a symlink and check the canonical file', { skip: process.platform === 'win32' }, () => {
+  const root = fixture();
+  try {
+    symlinkSync('src/ok.ts', path.join(root, 'alias.ts'));
+    assert.equal(quietFormat(root), 0);
+    assert.equal(checkFiles(root, ['alias.ts', 'src/ok.ts'], { format: 'check', studio: 'skip' }).kind, 'pass');
+    put(root, 'src/ok.ts', UNFORMATTED);
+    assert.equal(quietFormat(root), 1);
+    assert.equal(checkFiles(root, ['alias.ts', 'src/ok.ts'], { format: 'check', studio: 'skip' }).kind, 'fail');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

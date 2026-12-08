@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { GitWorkspaceState } from './gitWorkspace';
-import { gitBranchName, gitWorkspaceBranch, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitBranchName, gitWorkspaceBranch, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import { gitWorkspaceRun, snapshotGitWorkspace, gitWorkspaceCommit } from './gitWorkspaceObjects';
 import { ReferencedError } from '../../shared/referencedError';
 

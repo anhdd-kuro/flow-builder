@@ -45,7 +45,7 @@ import { hostedCrumbs, hostedKindMatches, movedOrder } from './hostedMediaModel'
 import { copyLink, openLink } from './assetLinks';
 import './hostedMedia.css';
 import { PanelHeader } from '../../ui/PanelHeader';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 export type HostedToast = (message: string, kind: 'error' | 'success') => void;
 

@@ -175,7 +175,7 @@ export async function publishNpm(version: string, sha: string, dependencies: Pos
     return fail(
       'publish-failed',
       `Publish create-stacki ended ${finished.value.conclusion ?? 'without a conclusion'}: ${finished.value.url}. An E404 on PUT means npm's trusted publisher ` +
-        'for create-stacki no longer names flowtricks/stacki and publish-create-stacki.yml (docs/create-stacki.md).',
+        'for create-stacki no longer names flowtricks/stacki and publish-create-stacki.yml (packages/create-stacki/docs/publication.md).',
     );
   }
   return ok(`Publish create-stacki succeeded: ${finished.value.url}`);

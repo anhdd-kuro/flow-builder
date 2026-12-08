@@ -36,7 +36,13 @@ const check = (what, condition, detail) => {
   const buildDirectory = repoPath('node_modules/.stacki-test');
   fs.mkdirSync(buildDirectory, { recursive: true });
   const entry = path.join(buildDirectory, 'list-field.entry.jsx');
-  fs.writeFileSync(entry, `export { default as ListField } from ${JSON.stringify(repoPath('src/features/props/ListField.tsx'))};\n`);
+  fs.writeFileSync(
+    entry,
+    [
+      `export { default as ListField } from ${JSON.stringify(repoPath('src/features/props/ListField.tsx'))};`,
+      `export { decideNormalField } from ${JSON.stringify(repoPath('src/features/props/normalFieldDecision.ts'))};`,
+    ].join('\n'),
+  );
   const bundle = path.join(buildDirectory, 'list-field.bundle.js');
   await esbuild.build({
     entryPoints: [entry],
@@ -65,7 +71,7 @@ const check = (what, condition, detail) => {
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   const { act } = React;
-  const { ListField } = require(bundle);
+  const { ListField, decideNormalField } = require(bundle);
 
   // Rows are 30px tall and stacked, so "the top half of a row" is a real
   // question a drop can be asked.
@@ -426,13 +432,9 @@ const check = (what, condition, detail) => {
     /if \(field\.type === 'code'\) \{\s*return arrayItems\(source, 0, 'bindable'\) === undefined;\s*\}/.test(panel),
     'an array would always open as an expression',
   );
-  check(
-    'and the way back keeps the value',
-    new RegExp(
-      /if \(field\.type === 'code' && arrayItems\(source, 0, 'bindable'\)\)/.source + / \{\s*return \{ type: 'expr', value: source \};\s*\}/.source,
-    ).test(panel),
-    'coming back from the code editor would drop the prop',
-  );
+  const listSource = '["Designer", "Developer"]';
+  const normal = decideNormalField({ field: { name: 'options', type: 'code' }, source: listSource, required: false });
+  check('switching back from code keeps the list', normal.kind === 'literal' && normal.value.type === 'expr' && normal.value.value === listSource);
   check('the toggle calls it a list', /field\.type === 'code'\) \{\s*return 'list'/.test(panel));
 
   // Alone in the box, the button's own top rule would double the box's edge.

@@ -20,7 +20,7 @@ export type Verdict =
   | { readonly kind: 'ask'; readonly reason: string };
 
 const ALLOW: Verdict = { kind: 'allow' };
-const COMMAND_CHARS_MAX = 200_000;
+export const COMMAND_CHARS_MAX = 200_000;
 const SEGMENTS_MAX = 1_000;
 const TOKENS_MAX = 20_000;
 
@@ -29,6 +29,7 @@ const TOKENS_MAX = 20_000;
 const POLICY_PATTERNS: readonly RegExp[] = [
   /^AGENTS\.md$/,
   /^CLAUDE\.md$/,
+  /^\.agents\/(?:CODING_STANDARDS|PROJECT_CONVENTIONS|UI_STANDARDS|VERIFICATION)\.md$/,
   /^(?:apps\/desktop\/)?eslint\.config\.mjs$/,
   /^\.prettierrc\.json$/,
   /^\.prettierignore$/,

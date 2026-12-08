@@ -7,7 +7,7 @@ import { publishGit, type PublishGit } from '../publishing/publishGit';
 import { published } from '../publishing/publishFailure';
 import { sourceRoots } from '../publishing/publishSource';
 import { publishInventory } from '../publishing/publishInventory';
-import { gitBranchName, gitRevision, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitBranchName, gitRevision, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import type { PublishConnection } from '../../shared/publishConnection';
 import { downloadGitBundle, copyVerifiedGitBundle } from './gitWorkspaceStorage';
 

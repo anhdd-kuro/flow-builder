@@ -1,7 +1,7 @@
 import type { PublishConnection } from '../../shared/publishConnection';
 import { gitWorkspaceTree } from './gitWorkspaceTree';
 import type { PublishStatusSource } from '../publishing/publishStatusSource';
-import { gitWorkspaceBranch, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitWorkspaceBranch, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import { gitWorkspaceContext, gitWorkspaceRun } from './gitWorkspaceObjects';
 
 export async function gitWorkspaceAvailability(root: string, source: PublishStatusSource, connection: PublishConnection, workspace: GitWorkspaceManifest) {

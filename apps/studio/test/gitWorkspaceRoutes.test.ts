@@ -8,7 +8,7 @@ import { createGitWorkspaceFixture } from './gitWorkspaceFixture';
 import { startGitWorkspaceHTTP } from './gitWorkspaceHTTP';
 import { record } from '../src/shared/validation';
 import { gitWorkspaceRun } from '../src/features/history/gitWorkspaceObjects';
-import { gitWorkspaceBranch } from '../src/features/history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../src/shared/gitWorkspaceContract';
 
 async function command(origin: string, name: string, data: unknown, workspace = '') {
   return fetch(origin + '/studio/api/git/' + name, {

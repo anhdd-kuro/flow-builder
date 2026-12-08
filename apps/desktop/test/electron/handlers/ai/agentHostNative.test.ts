@@ -82,8 +82,9 @@ function nativeHost(options: { readonly clis?: readonly string[]; readonly agent
     files: plainFiles,
     snapshots: noSnapshots,
     environment: () => ({
-      PATH: `${bin}${path.delimiter}${process.env['PATH'] ?? ''}`,
-      HOME: os.homedir(),
+      // The fixture owns CLI discovery. An installed agent would mask the missing-CLI case.
+      PATH: bin,
+      HOME: userData,
       ELECTRON_RUN_AS_NODE: '1',
       TOOL_TOKEN: 'secret-value',
       FAKE_GEMINI_TRACE: trace,

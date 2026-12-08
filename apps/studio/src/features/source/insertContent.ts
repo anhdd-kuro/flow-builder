@@ -3,7 +3,7 @@ import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSeria
 import { PLACEHOLDER_PROPS } from '../../../vendor/stacki/src/features/palette/astroAssets';
 import { parseInsertContent } from './insertContentContract';
 export { parseInsertContent } from './insertContentContract';
-import { insertFragment } from './sourceOperations';
+import { insertFragment } from './sourcePlanner';
 import { insertedContentNode } from './insertedContent';
 import { parsePage, type Edit, type TreeAction } from './source';
 

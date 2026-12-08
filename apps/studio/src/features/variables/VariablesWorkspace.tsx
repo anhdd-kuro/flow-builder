@@ -1,4 +1,3 @@
-import { isMobileEditor } from '../../app/mobileEditor';
 import { useCallback } from 'react';
 import VariablesView from '../../../vendor/stacki/src/features/variables/VariablesView';
 import VariablesPanel from '../../../vendor/stacki/src/features/variables/VariablesPanel';
@@ -28,12 +27,7 @@ export function VariablesWorkspace({ props, document }: { readonly props: Editor
       selected={props.view.variable}
       hidden={props.view.panel !== 'variables'}
       onDock={() => props.view.setPanel('variables')}
-      onClose={() => {
-        props.view.setVariable(undefined);
-        if (!isMobileEditor()) {
-          props.view.setPanel(undefined);
-        }
-      }}
+      onClose={props.view.closeVariablesWorkspace}
       showToast={toast}
       onRecordUndo={record}
     />

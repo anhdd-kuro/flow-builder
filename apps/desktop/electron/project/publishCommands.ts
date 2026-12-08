@@ -11,8 +11,6 @@ import { checkDeployScript } from './publishCustom';
 import { deployNetlify, netlifyBuildPlan } from './publishNetlifyDeploy';
 import { DescribedError } from '../../shared/properties/describedError';
 
-export { publishEnvironment };
-
 export async function runPublishScripts(
   root: string,
   scripts: readonly string[],

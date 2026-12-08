@@ -27,8 +27,8 @@ import {
   vercelInstallPrefix,
   wranglerAvailableWithoutPATH,
 } from './publishExecutable';
-import { publishEnvironment, stopPublishProcess } from './publishCommands';
-import { netlifyEnvironment } from './publishEnvironment';
+import { stopPublishProcess } from './publishCommands';
+import { netlifyEnvironment, publishEnvironment } from './publishEnvironment';
 import { netlifySignInCheck, netlifySignInTicket, NETLIFY_SIGN_IN } from './publishNetlifySignIn';
 import {
   appToolsDirectory,

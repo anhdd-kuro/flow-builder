@@ -41,25 +41,37 @@ export const DesignModeIcon = centralIcon(brush);
 /** Where Design mode's header button sits: after comment pins (10), before "+". */
 const MODE_BUTTON_ORDER = 20;
 
-export function DesignModeHost({ app }: { readonly app: ShellView }) {
+interface DesignModeHostProps {
+  readonly app: ShellView;
+  readonly showElementInEditor: DesignOpsContext['showElementInEditor'];
+}
+
+export function DesignModeHost(props: DesignModeHostProps) {
   const words = useDesignWords();
   if (!designModeAvailable(currentDesktopPlatform())) {
     return undefined;
   }
   return (
     <PanelBoundary name="Design mode" label={words('mode.name')}>
-      <DesignModeGate app={app} />
+      <DesignModeGate {...props} />
     </PanelBoundary>
   );
 }
 
-function DesignModeGate({ app }: { readonly app: ShellView }) {
+function DesignModeGate({ app, showElementInEditor }: DesignModeHostProps) {
   const view = useDesignView();
   const words = useDesignWords();
   const { locale } = useLocale();
-  const latest = useRef({ app, words });
-  latest.current = { app, words };
-  const context = useMemo<DesignOpsContext>(() => ({ app: () => latest.current.app, words: () => latest.current.words }), []);
+  const latest = useRef({ app, words, showElementInEditor });
+  latest.current = { app, words, showElementInEditor };
+  const context = useMemo<DesignOpsContext>(
+    () => ({
+      app: () => latest.current.app,
+      words: () => latest.current.words,
+      showElementInEditor: (path, occurrence) => latest.current.showElementInEditor(path, occurrence),
+    }),
+    [],
+  );
   // The header button, registered again when the language changes so its name follows it.
   useEffect(
     () =>

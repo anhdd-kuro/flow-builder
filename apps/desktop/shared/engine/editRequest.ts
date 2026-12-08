@@ -20,7 +20,7 @@ import type { CodeHunk } from './codePatch';
 import type { AttributePlacement, AttributeValue, Placement, SourceEdit, StyleDeclaration } from './intent';
 import { PLACEMENTS, TAG_NAME_RE, parseBeside } from './intent';
 import { LIMITS } from '../core/limits';
-import { parsePageModel, parsePageNode, type PageModel, type PageNode } from '../page/pageNode';
+import { parsePageModel, parsePageNode, parsePageNodes, type PageModel, type PageNode } from '../page/pageNode';
 import { toArray, toRecord } from '../core/record';
 import { NODE_KINDS, STRUCTURAL_PATH_STEPS_MAX, type NodeKind } from '../page/ref';
 import { parseByteSpan, parseUtf16Span, spansAscending, type Utf16Span } from '../core/span';
@@ -210,11 +210,8 @@ export function parseEdit(input: unknown): Edit {
       };
     case 'rename-attribute':
       return parseAttributeRename(record);
-    case 'append-body': {
-      const content = parseContent({ tag: 'nodes', nodes: record['nodes'] });
-      assert(content.tag === 'nodes', 'Parsed as nodes');
-      return { tag, nodes: content.nodes };
-    }
+    case 'append-body':
+      return { tag, nodes: parseNewNodes(record['nodes']) };
     case 'set-frontmatter':
     case 'replace-page':
       return { tag, model: parsePageModel(record['model']) };
@@ -293,8 +290,7 @@ function parseStructureEdit(
     case 'wrap-text':
       return { tag, target, name: tagName(record['name'], 'Edit.name') };
     case 'replace-node':
-      // One counter bounds the node like one page tree.
-      return { tag, target, node: parsePageNode(record['node'], 'Edit.node', 0, { nodes: 0 }) };
+      return { tag, target, node: parsePageNode(record['node'], 'Edit.node') };
     default: {
       const exhaustive: never = tag;
       return exhaustive;
@@ -346,21 +342,20 @@ function parseContent(input: unknown): InsertContent {
     return { tag, source: parseNodeRef(record['source'], 'Edit.content.source') };
   }
   if (tag === 'nodes') {
-    const nodes = toArray(record['nodes']);
-    if (nodes === undefined) {
-      throw new Error('Edit.content.nodes: expected array');
-    }
-    if (nodes.length === 0) {
-      throw new Error('Edit.content.nodes: expected at least one node');
-    }
-    // One shared counter bounds the whole insertion like one page tree.
-    const context = { nodes: 0 };
-    return {
-      tag,
-      nodes: nodes.map((node, index) => parsePageNode(node, `Edit.content.nodes[${index}]`, 0, context)),
-    };
+    return { tag, nodes: parseNewNodes(record['nodes']) };
   }
   throw new Error(`Edit.content.tag: unknown value ${JSON.stringify(tag)}`);
+}
+
+function parseNewNodes(input: unknown): readonly PageNode[] {
+  const nodes = toArray(input);
+  if (nodes === undefined) {
+    throw new Error('Edit.content.nodes: expected array');
+  }
+  if (nodes.length === 0) {
+    throw new Error('Edit.content.nodes: expected at least one node');
+  }
+  return parsePageNodes(nodes, 'Edit.content.nodes');
 }
 
 function parseRename(record: Record<string, unknown>): Edit {

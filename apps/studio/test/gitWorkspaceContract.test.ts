@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { parseGitWorkspaceManifest, gitBranchName } from '../src/features/history/gitWorkspaceContract';
+import { parseGitWorkspaceManifest, gitBranchName } from '../src/shared/gitWorkspaceContract';
 
 const head = 'a'.repeat(40);
 const valid = {

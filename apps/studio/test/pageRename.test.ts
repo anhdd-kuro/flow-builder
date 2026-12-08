@@ -18,7 +18,7 @@ import { studioRenameWriter } from '../src/features/pages/pageRenameWriter';
 import { createGitWorkspaceFixture } from './gitWorkspaceFixture';
 import { readGitWorkspace, gitDraftHeaders } from '../src/features/history/gitWorkspaceStorage';
 import { gitWorkspaceRun, initializeGitWorkspace } from '../src/features/history/gitWorkspaceObjects';
-import { gitWorkspaceBranch } from '../src/features/history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../src/shared/gitWorkspaceContract';
 import { errorMessage } from '../vendor/stacki/shared/core/errorText';
 
 async function fixture() {

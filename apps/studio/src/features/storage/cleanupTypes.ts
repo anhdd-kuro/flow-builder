@@ -1,4 +1,4 @@
-import { uploadedFile } from '../assets/assetStateTypes';
+import { uploadedFile } from '../../shared/assetStateContract';
 import { record, string } from '../../shared/validation';
 export interface StoredEntry {
   readonly key: string;

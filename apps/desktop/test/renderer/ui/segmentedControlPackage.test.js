@@ -1,5 +1,5 @@
 // The segmented control must share one React instance and paint in Desktop Vite and plain esbuild consumers.
-// Render both builds with their emitted CSS and check that the Props stylesheet can still override the shared defaults.
+// Render both builds with their emitted CSS, check the Props overrides, and reorder a hovered button so its tooltip must follow the button.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,15 +19,18 @@ import ${sourceSpecifier('src/features/props/valueChoices.css')};
 const options = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two', tooltip: 'Second option' }];
 function Harness() {
   const [value, setValue] = useState('one');
+  const [segmentOptions, setSegmentOptions] = useState(options);
   return <>
     <div className="style-panel-host" style={{ lineHeight: 3 }}>
       <div>
-        <SegmentedControl ariaLabel="Default" options={options} value={value} onChange={setValue} />
+        <SegmentedControl ariaLabel="Default" options={segmentOptions} value={value} onChange={setValue} />
         <SegmentedControl ariaLabel="Hug" widthMode="hug" options={options} value="one" onChange={() => {}} />
       </div>
     </div>
     <SegmentedControl ariaLabel="Prop values" className="value-choices" widthMode="hug" options={options} value="one" onChange={() => {}} />
     <SegmentedControl ariaLabel="Disabled" disabled options={options} value="one" onChange={() => {}} />
+    <button id="reverse-segments" type="button" onClick={() => setSegmentOptions([...options].reverse())}>Reverse</button>
+    <button id="toggle-segment" type="button" onClick={() => setSegmentOptions(segmentOptions.length === 1 ? options : options.slice(0, 1))}>Toggle</button>
   </>;
 }
 createRoot(document.getElementById('root')).render(<Harness />);
@@ -67,7 +70,7 @@ async function measureControls() {
   const arrow = popup?.querySelector('.u-segmented-popup-arrow');
   const arrowStyle = arrow ? getComputedStyle(arrow) : undefined;
 
-  return {
+  const measurements = {
     trackDisplay: defaultStyle.display,
     trackPosition: defaultStyle.position,
     indicatorPosition: getComputedStyle(indicator).position,
@@ -93,6 +96,30 @@ async function measureControls() {
     keyboardSelected: buttons[1].getAttribute('aria-checked'),
     keyboardFocus: document.activeElement === buttons[1],
   };
+
+  document.getElementById('reverse-segments').click();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const movedButton = track.querySelector('button');
+  const movedPopup = document.querySelector('.u-segmented-popup[role=tooltip]');
+  const movedArrow = movedPopup?.querySelector('.u-segmented-popup-arrow');
+  const center = (element) => {
+    const { left, width } = element.getBoundingClientRect();
+    return left + width / 2;
+  };
+  const reordered = {
+    originalButtonIsFirst: movedButton === buttons[1],
+    tooltipText: movedPopup?.textContent,
+    arrowDistance: movedArrow && Math.abs(center(movedArrow) - center(movedButton)),
+  };
+
+  const toggle = document.getElementById('toggle-segment');
+  toggle.click();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const tooltipRemoved = document.querySelector('.u-segmented-popup[role=tooltip]') === null;
+  toggle.click();
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const tooltipAfterRestore = document.querySelector('.u-segmented-popup[role=tooltip]')?.textContent;
+  return { ...measurements, reordered, tooltipRemoved, tooltipAfterRestore };
 }
 
 function waitForControls() {
@@ -224,6 +251,11 @@ async function checkRenderedControl(compile) {
     assert.equal(styles.tooltipPosition, 'fixed');
     assert.equal(styles.tooltipArrowPosition, 'absolute');
     assert.equal(styles.tooltipArrowWidth, '6px');
+    assert.equal(styles.reordered.originalButtonIsFirst, true, 'the harness moves the original hovered button');
+    assert.equal(styles.reordered.tooltipText, 'Second option', 'the tooltip keeps its option when the buttons are reordered');
+    assert.ok(Number.isFinite(styles.reordered.arrowDistance) && styles.reordered.arrowDistance < 1, 'the tooltip arrow follows the reordered button');
+    assert.equal(styles.tooltipRemoved, true, 'removing the hovered button dismisses its tooltip');
+    assert.equal(styles.tooltipAfterRestore, undefined, 're-adding the option does not restore its old hover');
     assert.equal(styles.disabledOpacity, '0.5', 'generated CSS dims the disabled group');
     assert.deepEqual(styles.disabledButtons, [true, true]);
     assert.equal(styles.keyboardSelected, 'true', 'the right arrow still selects the next button');

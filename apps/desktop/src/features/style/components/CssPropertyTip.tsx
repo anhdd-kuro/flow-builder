@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { TOOLTIP_DELAY_MS } from '@flow-builder/ui/delayed-tooltip';
 import { HoverTooltip } from '@flow-builder/ui/segmented-control';
 
 // The style panel's labels are friendly names ("Align", "Gap", "Y") for CSS
 // properties. Hovering one for a beat shows which property (or properties) it
 // writes — in every state, blue / orange / unset — so the mapping is discoverable
 // without clicking. Shares the segmented control's body-portaled popup.
-
-const TIP_DELAY_MS = 500;
 
 /**
  * Property labels show only CSS names so the mapping stays easy to scan.
@@ -51,7 +50,7 @@ export function useHoverTip<T extends HTMLElement>(content: ReactNode) {
           timer.current = window.setTimeout(() => {
             timer.current = undefined;
             setOpen(true);
-          }, TIP_DELAY_MS);
+          }, TOOLTIP_DELAY_MS);
         },
         onMouseLeave: hide,
       }

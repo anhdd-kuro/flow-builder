@@ -4,7 +4,7 @@ import { published } from '../publishing/publishFailure';
 import { publishGit } from '../publishing/publishGit';
 import { publishCommitMessage } from '../publishing/publishAttribution';
 import { overlayPublishSource } from '../github/nativePublish';
-import { gitWorkspaceBranch, gitRevision, gitWorkspaceLimits, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitWorkspaceBranch, gitRevision, gitWorkspaceLimits, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import assert from 'node:assert/strict';
 import { gitWorkspaceContext, gitWorkspaceRun, gitWorkspaceCommit } from './gitWorkspaceObjects';
 import { checkpointGitWorkspace } from './gitWorkspaceCheckpoint';

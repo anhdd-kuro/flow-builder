@@ -9,7 +9,7 @@ import { described } from '../../../../shared/properties/i18n/messageRef';
 import { entryTitleOf, titleFieldsOf } from '../../../../shared/properties/entryTitle';
 import type { SourceConfig } from '../../../../shared/properties/cmsSources/sourceConfig';
 import type { ContentCollection, ListResult } from '../../contentEntries';
-import { recognizeCollection } from '../collectionSources';
+import { recognizeCollection } from '../collectionRecognition';
 import { cellKinds, csvSourceEntries, readCsvSource } from '../csvTable';
 import { sheetRowsFile } from './sheetState';
 

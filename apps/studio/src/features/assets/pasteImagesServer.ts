@@ -14,10 +14,10 @@ import {
   type PasteImportResult,
 } from '../../../vendor/stacki/shared/properties/pasteImport';
 import { saveAsset } from '../storage/assetStorage';
-import { safePath } from '../project/projectServer';
+import { safePath } from '../project/projectFiles';
 import { assetFolderPath } from './assetFolders';
 import { readAssetState, saveAssetState } from './assetState';
-import { managedAsset } from './assetStateTypes';
+import { managedAsset } from '../../shared/assetStateContract';
 
 /** The largest request: every image's bytes as base64, and their names beside them. */
 export const PASTE_REQUEST_BYTES_MAX = base64CharsFor(PASTE_IMPORT_LIMITS.totalBytesMax) + 200_000;

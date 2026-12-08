@@ -4,7 +4,7 @@ import { ChevronDownIcon, ChevronRightIcon, FolderIcon, FolderOpenIcon } from '.
 import FileStatus from '../../ui/GitStatus';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 // A project of any size lists whole: the entry bound is the platform's. Path width and depth are structural.
 const FILE_LIMITS = { entriesMax: LIMITS.scanEntriesMax, pathCharsMax: 8_192, depthMax: 64 } as const;

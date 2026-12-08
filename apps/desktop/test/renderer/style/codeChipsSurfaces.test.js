@@ -104,7 +104,7 @@ before(async () => {
     stdin: {
       contents: `
         import { createElement, Fragment } from 'react';
-        import { CodeEditor as CssCodeEditor } from './src/features/style/components/CssCodeEditor';
+        import { CssDeclarationEditor } from './src/features/style/components/CssDeclarationEditor';
         import CodeEditor from './src/ui/CodeEditor';
         import CodeWindow from './src/features/code/CodeWindow';
         import { codeChipTextOf, useCodeChips } from './src/features/style/codeChips/CodeChips';
@@ -112,7 +112,7 @@ before(async () => {
         export { ensureSharedVars } from './src/features/style/sharedVars';
         // The CSS Code section's editor: a rule, so its chips are on.
         export function RuleSurface({ value, onChange }) {
-          return createElement(CssCodeEditor, { value, ariaLabel: 'CSS', variables: { kind: 'declarations' }, onChange });
+          return createElement(CssDeclarationEditor, { value, ariaLabel: 'CSS', onChange });
         }
         // The style tag editor: the shared CodeEditor showing markup, as StyleTagSettings mounts it.
         export function StyleTagSurface({ value, onChange }) {

@@ -43,7 +43,7 @@ import { ErrorToast } from '../../ui/ErrorToast';
 import Dropdown from '../../ui/Dropdown';
 import MoreMenu from '../../ui/MoreMenu';
 import { SearchField } from '../../ui/SearchField';
-import { CheckIcon, ChevronRightIcon, DropletIcon, ElementComponentIcon, FileIcon, PagePanelIcon, RefreshIcon, SparkleIcon, TextIcon } from '../../ui/Icons';
+import { CheckIcon, ChevronRightIcon, DropletIcon, RefreshIcon, SparkleIcon, TextIcon } from '../../ui/Icons';
 import { elementIcon } from '../../ui/ElementIcons';
 import { AUDIT_ICONS, AccessibilityIcon, GaugeIcon, ImageIcon, StarIcon } from './AuditIcons';
 import { useRetiredCustomAuditsNotice } from './retiredCustomAudits';
@@ -57,6 +57,7 @@ import { useAuditText, type AuditText } from './useAuditText';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import type { MessageKey, Translator } from '../../../shared/properties/i18n/messageRef';
 import { IgnoredList } from './IgnoredList';
+import { FileKindIcon } from './FileKindIcon';
 import { FindReplace } from './FindReplace';
 import { FixesInfo } from './FixesInfo';
 import { PerformanceBar } from './PerformanceBar';
@@ -914,19 +915,6 @@ function storeFilter(projectPath: string, filter: AuditFilter): void {
   } catch {
     // A choice that cannot be kept lasts this session only.
   }
-}
-
-/** A file's icon by what it is: a page, a component or layout, or any other file (a stylesheet, the config). */
-export function FileKindIcon(props: { readonly file: string; readonly kind: AuditFinding['fileKind'] | undefined }) {
-  const icon =
-    props.kind === 'page' || props.file.startsWith('src/pages/') ? (
-      <PagePanelIcon size={14} />
-    ) : props.file.endsWith('.astro') ? (
-      <ElementComponentIcon size={14} />
-    ) : (
-      <FileIcon size={14} />
-    );
-  return <span className="audits-occurrence-icon">{icon}</span>;
 }
 
 /** The page or component an occurrence is in, by name: `example-components`, `Card`. */

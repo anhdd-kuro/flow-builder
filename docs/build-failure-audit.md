@@ -127,7 +127,7 @@ and installer smoke jobs. Existing signing tests establish argument handling, no
 
 Five separate create-stacki publication failures reached npm authentication after building;
 for example [0.1.65][npm-auth]. They are not Desktop compiler/installer failures and cannot be
-fixed by a local unit test. See [create-stacki.md](create-stacki.md) for the authentication path.
+fixed by a local unit test. See the [npm publication runbook](../packages/create-stacki/docs/publication.md) for the authentication path.
 
 [sandbox-first]: https://github.com/flowtricks/stacki/actions/runs/37197495625
 [sandbox-last]: https://github.com/flowtricks/stacki/actions/runs/38410755516

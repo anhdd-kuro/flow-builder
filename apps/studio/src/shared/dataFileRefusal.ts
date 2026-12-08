@@ -4,10 +4,18 @@
 import { DATA_FILE_SAVE_MEGABYTES, isDataFile, sourceFits } from './dataFileLimit';
 import { ReferencedError } from './referencedError';
 import { MAX_SOURCE, string } from './primitiveValidation';
+import type { Translator } from '../../vendor/stacki/shared/properties/i18n/messageRef';
+
+const DATA_FILE_TOO_LARGE_MESSAGE = ['studio.dataFile.tooLarge', { size: DATA_FILE_SAVE_MEGABYTES }] as const;
 
 /** "This file is too large to save from Studio (8 MB max)", with its reference for the editor's language. */
 export function dataFileTooLarge(): ReferencedError {
-  return new ReferencedError('studio.dataFile.tooLarge', { size: DATA_FILE_SAVE_MEGABYTES });
+  return new ReferencedError(...DATA_FILE_TOO_LARGE_MESSAGE);
+}
+
+/** A client-side refusal uses the same sentence as the server's translated message reference. */
+export function dataFileTooLargeText(translate: Translator): string {
+  return translate(...DATA_FILE_TOO_LARGE_MESSAGE);
 }
 
 /**

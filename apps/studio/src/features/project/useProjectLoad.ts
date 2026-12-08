@@ -2,7 +2,7 @@ import { studioTranslate } from '../../shared/studioTranslate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadProject, type Project } from './projectClient';
 import { onWindowReturn } from '../../../vendor/stacki/src/lib/windowReturn';
-import { StudioRequestError } from './responseError';
+import { StudioRequestError } from '../../shared/responseError';
 
 export function useProjectLoad(report: (error: unknown) => void) {
   const [project, setProject] = useState<Project>();

@@ -15,7 +15,7 @@ const BUILT_FROM = [
   'apps/desktop/shared/core/assert.ts',
   'apps/desktop/electron/main.ts',
   'packages/core/src/core/assert.ts',
-  'packages/editor/src/style/index.ts',
+  'packages/editor/src/style.ts',
   'packages/ui/src/segmentedControl.css',
 ];
 const OUTSIDE = [

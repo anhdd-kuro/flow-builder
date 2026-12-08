@@ -2,10 +2,10 @@ import { ReferencedError } from '../../shared/referencedError';
 import { assetDirectoryContents } from './assetDirectories';
 import { access, mkdir, readFile, rm, rmdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { safePath } from '../project/projectServer';
+import { safePath } from '../project/projectFiles';
 import { saveAsset, forgetAsset } from '../storage/assetStorage';
 import { filePath, record, string } from '../../shared/validation';
-import { managedAsset } from './assetStateTypes';
+import { managedAsset } from '../../shared/assetStateContract';
 import { assetFolderPath } from './assetFolders';
 import { readAssetState, saveAssetState } from './assetState';
 

@@ -1,9 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
 import { segmentIndicatorStyle, useSegmentIndicator } from './segmentIndicator';
-import { tooltipHost } from './delayedTooltip';
+import { tooltipHost, useTipTimer } from './delayedTooltip';
 import './segmentedControl.css';
 
 function tooltipStyle(style: CSSProperties, arrowLeft: number): CSSProperties & { readonly '--tip-arrow-left': string } {
@@ -18,8 +18,6 @@ export type SegmentedOption<T extends string> = {
   /** Rich tooltip shown after a short hover (with a down-arrow to this segment). */
   tooltip?: ReactNode;
 };
-
-const TOOLTIP_DELAY_MS = 500;
 
 // Layer these defaults so feature styles can still size and recolor the control using its existing class hooks.
 const styles = stylex.create({
@@ -115,12 +113,6 @@ type Props<T extends string> = {
   tooltipSide?: 'above' | 'below';
 };
 
-/**
- * Segmented tab control with a sliding indicator (the Clip Path "Scale / Stretch"
- * toggle, extracted for reuse). The indicator is measured from the active button's
- * real geometry, so it lands correctly whether segments are equal-width ('fill')
- * or content-width ('hug'). Fills its container width; constrain via `className`.
- */
 export default function SegmentedControl<T extends string>({
   options,
   value,
@@ -141,9 +133,14 @@ export default function SegmentedControl<T extends string>({
     selectedIndex,
     layoutKey: `${options.length}:${widthMode}`,
   });
-  const { hovered, startHover, endHover } = useSegmentHover(options);
-  const hoveredButton = hovered !== undefined ? buttonsRef.current[hovered] : undefined;
-  const activeTooltip = hovered !== undefined ? options[hovered]?.tooltip : undefined;
+  const [hovered, setHovered] = useState<{ readonly value: T; readonly anchor: HTMLButtonElement }>();
+  const hoverTimer = useTipTimer();
+  const endHover = () => {
+    hoverTimer.cancel();
+    setHovered(undefined);
+  };
+  const hoveredIndex = hovered === undefined ? -1 : options.findIndex((option) => option.value === hovered.value);
+  const activeTooltip = options[hoveredIndex]?.tooltip;
   const indicatorClassName = stylex.props(styles.indicator, animated && styles.animatedIndicator).className;
   const buttonClassName = stylex.props(styles.button, widthMode === 'hug' && styles.hugButton).className;
 
@@ -179,15 +176,21 @@ export default function SegmentedControl<T extends string>({
             endHover();
             onChange(option.value);
           }}
-          onMouseEnter={() => startHover(index)}
+          onMouseEnter={(event) => {
+            if (option.tooltip) {
+              const anchor = event.currentTarget;
+              hoverTimer.wait(anchor, () => setHovered({ value: option.value, anchor }), endHover);
+            }
+          }}
           onMouseLeave={endHover}
         >
           {option.label}
         </button>
       ))}
 
-      {activeTooltip && hoveredButton ? (
-        <HoverTooltip anchor={hoveredButton} side={tooltipSide}>
+      {activeTooltip && hovered ? (
+        // Re-measure when a keyed reorder moves the same button without resizing it.
+        <HoverTooltip key={hoveredIndex} anchor={hovered.anchor} side={tooltipSide}>
           {activeTooltip}
         </HoverTooltip>
       ) : undefined}
@@ -264,42 +267,7 @@ function segmentedClass({
   return ['u-segmented', widthMode === 'hug' && 'is-hug', disabled && 'is-disabled', className, trackClassName].filter(Boolean).join(' ');
 }
 
-// Delayed hover tooltip: after TOOLTIP_DELAY_MS on a segment that has one, show it
-// as a popup (portaled to <body>, positioned above the segment) so it can't be
-// clipped by an ancestor's overflow and always lines up with the hovered button.
-function useSegmentHover<T extends string>(options: ReadonlyArray<SegmentedOption<T>>) {
-  const [hovered, setHovered] = useState<number | undefined>(undefined);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const clearHoverTimer = useCallback(() => {
-    if (hoverTimer.current !== undefined) {
-      window.clearTimeout(hoverTimer.current);
-      hoverTimer.current = undefined;
-    }
-  }, []);
-  useEffect(() => clearHoverTimer, [clearHoverTimer]);
-  const startHover = (index: number) => {
-    if (!options[index]?.tooltip) {
-      return;
-    }
-    clearHoverTimer();
-    hoverTimer.current = window.setTimeout(() => {
-      hoverTimer.current = undefined;
-      setHovered(index);
-    }, TOOLTIP_DELAY_MS);
-  };
-  const endHover = () => {
-    clearHoverTimer();
-    setHovered(undefined);
-  };
-  return { hovered, startHover, endHover };
-}
-
-// The hover tooltip as a body-portaled popup: fixed-positioned, horizontally
-// centered over the anchor element and placed above it (flipping below when there
-// isn't room), with the arrow pointing at the anchor's center. Portaling escapes
-// any `overflow: hidden` ancestor; re-measures on scroll/resize so it tracks the
-// anchor. Measured hidden first, then revealed, so there's no first-paint jump.
-// Exported for reuse by any control that wants the same rich hover tooltip.
+// Portaling escapes overflow clipping. The first measurement is hidden to avoid a visible position change.
 export function HoverTooltip({ anchor, side = 'above', children }: { anchor: HTMLElement; side?: 'above' | 'below'; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<CSSProperties>({

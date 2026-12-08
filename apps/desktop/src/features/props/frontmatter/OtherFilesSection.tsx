@@ -12,7 +12,7 @@ import { importGroupOf } from '../../../../shared/engine/frontmatterManager/impo
 import { declarationLines, importedNameOf } from '../../../../shared/engine/declarationLines';
 import type { CodeReveal } from '../../../lib/codeReveal';
 import { confirmDialog } from '../../../ui/ConfirmDialog';
-import { FileTypeIcon } from '../../../ui/ElementIcons';
+import { FileTypeIcon } from '../../../ui/FileIcons';
 import { FileIcon, AstroIcon, ExternalIcon, PencilIcon, ReplaceIcon, TrashIcon } from '../../../ui/Icons';
 import type { MenuItem } from '../../../ui/MoreMenu';
 import { astroModuleItems, editImportCode } from './astroModuleActions';

@@ -8,19 +8,17 @@
 // they go with it.
 import { useState } from 'react';
 import { assert } from '../../../shared/core/assert';
-import { remoteObject, type RemoteSchemaField, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
+import { remoteObject, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
 import type { RemoteAsset } from '../../../shared/properties/cmsRemote';
 import { uploadRemoteAsset } from '../../ipc/cmsConnectionsBridge';
 import { useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { ErrorToast } from '../../ui/ErrorToast';
 import { TrashIcon, UploadIcon } from '../../ui/Icons';
-import { RemoteObjectEditor } from './RemoteField';
 import type { RemoteEditContext, RemoteValueProps } from './RemoteValueEditor';
 
 export function RemoteAssetInput(
-  props: RemoteValueProps & {
+  props: Pick<RemoteValueProps, 'value' | 'context' | 'onChange'> & {
     readonly kind: 'image' | 'file';
-    readonly fields: readonly RemoteSchemaField[];
   },
 ) {
   const { kind, value, context } = props;
@@ -32,7 +30,7 @@ export function RemoteAssetInput(
   // An SVG is stored as a file, but it is a picture: it previews like an image.
   const svg = kind === 'file' && /\.svg$/i.test(asset?.filename ?? asset?.url ?? '');
   return (
-    <div className={`remote-cms-asset is-${kind}`}>
+    <>
       {kind === 'image' || svg ? (
         <ImageTile
           shape="natural"
@@ -47,10 +45,7 @@ export function RemoteAssetInput(
         <FileRow name={asset?.filename} reference={reference} busy={upload.busy} onChoose={choose} onRemove={() => props.onChange(undefined)} />
       )}
       {upload.error && <ErrorToast message={upload.error} />}
-      {props.fields.length > 0 && reference !== undefined && (
-        <RemoteObjectEditor fields={props.fields} typeName={kind} value={value} context={context} onChange={props.onChange} />
-      )}
-    </div>
+    </>
   );
 }
 

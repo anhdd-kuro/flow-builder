@@ -26,7 +26,9 @@ import {
   sourceFits,
   utf8ByteLength,
 } from '../src/shared/dataFileLimit';
-import { cmsSaveRefusal, dataFileTooLargeText } from '../src/features/cms/cmsSaveLimit';
+import { cmsSaveRefusal } from '../src/features/cms/cmsSaveLimit';
+import { dataFileTooLarge, dataFileTooLargeText } from '../src/shared/dataFileRefusal';
+import { studioTranslate } from '../src/shared/studioTranslate';
 
 const TOAST = 'This file is too large to save from Studio (8 MB max)';
 const TOKEN = 'test-container-token';
@@ -39,7 +41,8 @@ const MEBIBYTE = 1024 * 1024;
 test('the limit is 8 MiB of UTF-8 for data files and stays MAX_SOURCE for every other file', () => {
   assert.equal(DATA_FILE_SAVE_BYTES_MAX, 8 * 1024 * 1024);
   assert.equal(DATA_FILE_SAVE_MEGABYTES, 8);
-  assert.equal(dataFileTooLargeText(), TOAST);
+  assert.equal(dataFileTooLargeText(studioTranslate), TOAST);
+  assert.equal(dataFileTooLarge().message, TOAST);
   for (const file of ['src/data/a.json', 'src/data/a.CSV', 'src/content/a.yaml', 'src/content/a.yml', 'src/data/a.toml']) {
     assert.equal(isDataFile(file), true, file);
   }

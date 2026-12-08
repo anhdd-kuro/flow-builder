@@ -24,6 +24,17 @@
             "timeout": 120
           }
         ]
+      },
+      {
+        "matcher": "^(Bash|apply_patch|Edit|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-cdup)apps/desktop/scripts/agent/codex.mts\" upstream-mapping",
+            "statusMessage": "Checking upstream mapping hints",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [

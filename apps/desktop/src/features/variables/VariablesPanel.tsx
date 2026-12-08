@@ -10,7 +10,7 @@ import { ChevronRightIcon, VariableIcon } from '../../ui/Icons';
 import { VariableScopeBadge } from './VariableScopeBadge';
 import { variableFileListed, type VariablePlace } from '../../editor/variablePlace';
 import { assert } from '../../../shared/core/assert';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 import { PanelHeader } from '../../ui/PanelHeader';
 
 export interface VariablesPanelProps {

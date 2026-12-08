@@ -13,8 +13,6 @@ import VariableConnect from './VariableConnect';
 import KeywordConnect, { VariableMenuItem } from './KeywordConnect';
 import { useFollowingDraft } from './SizeKit';
 import { useTranslate } from '../../lib/i18n/useTranslate';
-// Its bar is drawn with the segmented control's classes (u-segmented).
-import '@flow-builder/ui/segmented-control.css';
 
 // Editable free-value field (unset, var(), …) shown in a segment bar's custom mode.
 export function SegmentCustomInput({

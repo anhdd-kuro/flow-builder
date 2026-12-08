@@ -16,8 +16,8 @@
 const assert = require('node:assert/strict');
 const load = require('../../helpers/rendererModule');
 
-const { parseMapHead, customLoopReason } = load('src/features/props/propNodeEditors.tsx');
-const { splitDestructuredHead, splitMapHead } = load('src/editor/loopBindings.ts');
+const { customLoopReason } = load('src/features/props/propNodeEditors.tsx');
+const { parseMapHead, splitDestructuredHead, splitMapHead } = load('src/editor/loopBindings.ts');
 const { readLoop } = load('src/editor/loopQueryRead.ts');
 const { planLoop } = load('src/editor/loopQueryPlan.ts');
 const loopQuery = load('src/editor/loopQuery.ts');

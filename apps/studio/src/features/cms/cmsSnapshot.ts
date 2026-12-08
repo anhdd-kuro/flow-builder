@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, readFile, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { walk, safePath, editableSource, listedPath, readListedSource } from '../project/projectServer';
+import { walk, safePath, editableSource, listedPath, readListedSource } from '../project/projectFiles';
 import type { createRooms } from '../collaboration/rooms';
 import { batchedRead } from '../../shared/batchedRead';
 import { string } from '../../shared/validation';

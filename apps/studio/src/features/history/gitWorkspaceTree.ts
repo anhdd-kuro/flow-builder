@@ -1,5 +1,5 @@
 import { parsePublishedStatusFiles } from '../publishing/publishStatusRemote';
-import { gitRevision } from './gitWorkspaceContract';
+import { gitRevision } from '../../shared/gitWorkspaceContract';
 import type { GitWorkspaceRun } from './gitWorkspaceObjects';
 
 // Asking ls-tree for blob sizes hydrates missing blobs in a partial clone. Status

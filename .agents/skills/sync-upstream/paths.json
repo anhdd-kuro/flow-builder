@@ -2,6 +2,7 @@
   "base": "0bc0d425df51765c5c4d734b6c34536e46a650f6",
   "directories": {
     ".claude": ".claude",
+    ".claude/skills": ".agents/skills",
     ".codex": ".codex",
     ".githooks": ".githooks",
     ".github": ".github",
@@ -29,6 +30,7 @@
     "CLAUDE.md": "CLAUDE.md",
     "LICENSE": "LICENSE",
     "README.md": "README.md",
+    "docs/create-stacki.md": "packages/create-stacki/docs/publication.md",
     "SECURITY.md": "SECURITY.md",
     "THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
     "eslint.config.mjs": "apps/desktop/eslint.config.mjs",
@@ -51,6 +53,9 @@
     "src/ui/delayedTooltip.ts": "packages/ui/src/delayedTooltip.ts",
     "src/ui/segmentIndicator.ts": "packages/ui/src/segmentIndicator.ts",
     "src/ui/segmentedControl.css": "packages/ui/src/segmentedControl.css",
+    "studio/src/features/assets/assetStateTypes.ts": "apps/studio/src/shared/assetStateContract.ts",
+    "studio/src/features/history/gitWorkspaceContract.ts": "apps/studio/src/shared/gitWorkspaceContract.ts",
+    "studio/src/features/project/responseError.ts": "apps/studio/src/shared/responseError.ts",
     "tsconfig.json": "apps/desktop/tsconfig.json",
     "vite.config.mjs": "apps/desktop/vite.config.mjs"
   }

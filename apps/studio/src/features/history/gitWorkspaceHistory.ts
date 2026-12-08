@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { readGitWorkspace } from './gitWorkspaceStorage';
-import { gitWorkspaceBranch, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitWorkspaceBranch, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import { gitWorkspaceRun } from './gitWorkspaceObjects';
 import type { PublishGit } from '../publishing/publishGit';
 

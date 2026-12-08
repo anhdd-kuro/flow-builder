@@ -2,7 +2,7 @@ import { pruneLocalGitBundles } from './gitWorkspacePrune';
 import { mkdir, open, readFile, rename, writeFile, stat, copyFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { gitWorkspaceBranch, gitWorkspaceLimits, parseGitWorkspaceManifest, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitWorkspaceBranch, gitWorkspaceLimits, parseGitWorkspaceManifest, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import { ReferencedError } from '../../shared/referencedError';
 
 // Local commits have no GitHub copy. A successful action must acknowledge its

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { linkImageDependencies } from './dependencies';
 import { writeStudioConfig } from './workspace';
 import { Room } from '../src/features/collaboration/rooms';
-import { preparePath } from '../src/features/project/projectServer';
+import { preparePath } from '../src/features/project/projectFiles';
 import { sourcePath, filePath } from '../src/shared/validation';
 import { withStudioTelemetryDisabled } from '../vendor/stacki/shared/properties/studioTelemetry';
 import { createStartupReporter } from '../src/features/startup/startupReporter';

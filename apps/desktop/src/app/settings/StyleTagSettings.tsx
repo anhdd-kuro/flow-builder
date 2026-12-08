@@ -44,7 +44,7 @@ import { useCodeChips } from '../../features/style/codeChips/CodeChips';
 import { can } from '../../../shared/properties/projectRoles';
 import { styleTagLock, styleTagParts, styleTagText } from './styleTagEditor';
 import './styleTagSettings.css';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 /** How long typing pauses before the block is saved: one save per thought, not per key. */
 const SAVE_DELAY_MS = 600;

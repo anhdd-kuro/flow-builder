@@ -1,4 +1,4 @@
-import { record, string } from '../../shared/validation';
+import { record, string } from './validation';
 
 export const gitWorkspaceLimits = {
   branches: 64,

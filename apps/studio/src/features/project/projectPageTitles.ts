@@ -4,7 +4,7 @@ import { resolvePageTitles, scanPageTitleSource } from '../../../vendor/stacki/e
 import { hasStaticPaths, pageRenderingOf } from '../../../vendor/stacki/electron/project/rendering/pagePrerender';
 import type { PageRendering, ProjectRendering } from '../../../vendor/stacki/shared/properties/pageRendering';
 import { batchedRead } from '../../shared/batchedRead';
-import { readSource } from './projectServer';
+import { readSource } from './projectFiles';
 
 interface PageSummary {
   readonly title: ReturnType<typeof scanPageTitleSource>;

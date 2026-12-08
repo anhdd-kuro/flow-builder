@@ -17,7 +17,7 @@ import type { DescribedTranslator } from '../../lib/i18n/localeContext';
 import { useFormat, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import type { Described, Translator } from '../../../shared/properties/i18n/messageRef';
-import { ContentCollectionIcon } from '../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../ui/FileIcons';
 import { SanityIcon, CmsIcon, TextIcon } from '../../ui/Icons';
 import type { TreeNode } from '../../editor/dataSample';
 import { treeListFields } from './loopProjectData';

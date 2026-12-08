@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { responseError } from '../src/features/project/responseError';
+import { responseError } from '../src/shared/responseError';
 import { studioError } from '../src/cloudflare/apiResponse';
 
 test('only authentication failures ask for sign-in; server interruption keeps the session', () => {

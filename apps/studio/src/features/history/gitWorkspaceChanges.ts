@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { gitWorkspaceTree } from './gitWorkspaceTree';
 import { publishGit, type PublishGit } from '../publishing/publishGit';
 import { describeFiles, parseNumstat } from '../../../vendor/stacki/electron/git/gitHistory';
-import { gitRevision } from './gitWorkspaceContract';
+import { gitRevision } from '../../shared/gitWorkspaceContract';
 import { GIT_OBJECTS_FETCH, HYDRATE_LIMITS, gitWorkspaceFile, gitWorkspaceRun, type GitWorkspaceRun } from './gitWorkspaceObjects';
 import { ReferencedError } from '../../shared/referencedError';
 

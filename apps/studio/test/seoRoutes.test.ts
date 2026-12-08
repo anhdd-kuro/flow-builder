@@ -15,7 +15,7 @@ import { seoRoutes } from '../src/features/seo/seoRoutes';
 import { createRooms } from '../src/features/collaboration/rooms';
 import { routeRule } from '../src/features/roles/serverAccess';
 import { readAssetState } from '../src/features/assets/assetState';
-import { uploadedFile } from '../src/features/assets/assetStateTypes';
+import { uploadedFile } from '../src/shared/assetStateContract';
 
 const ROLES = JSON.stringify({
   version: 1,

@@ -4,7 +4,7 @@ import { open, rm } from 'node:fs/promises';
 import path from 'node:path';
 import type { PublishGit } from '../publishing/publishGit';
 import { gitWorkspaceRun } from './gitWorkspaceObjects';
-import { gitWorkspaceLimits, parseGitWorkspaceManifest, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitWorkspaceLimits, parseGitWorkspaceManifest, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import { saveGitWorkspace } from './gitWorkspaceStorage';
 import { ReferencedError } from '../../shared/referencedError';
 

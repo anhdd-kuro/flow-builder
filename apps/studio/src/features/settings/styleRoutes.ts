@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises';
 import type { IncomingMessage } from 'node:http';
-import { walk, safePath, readSource, supportedPath } from '../project/projectServer';
+import { walk, safePath, readSource, supportedPath } from '../project/projectFiles';
 import type { createRooms } from '../collaboration/rooms';
 import { projectFoldersFor } from '../../../vendor/stacki/electron/lib/projectFolders';
 import { folderHolding } from '../../../vendor/stacki/shared/properties/projectFolders';

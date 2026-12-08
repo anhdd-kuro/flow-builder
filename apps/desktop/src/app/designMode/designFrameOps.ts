@@ -5,7 +5,6 @@
 // differ in); the real panels get the selection once the editor has read the shown frame's page, so they never edit
 // one frame while another is selected.
 import type { ShellView } from '../App';
-import { selectCanvasPath } from '../shell/AppPanes';
 import {
   DESIGN_SESSION_LIMITS,
   nextDesignFrameId,
@@ -34,6 +33,8 @@ export interface DesignOpsContext {
   /** The editor as it is now: read again after every wait. */
   readonly app: () => ShellView;
   readonly words: () => DesignWords;
+  /** Reveals an element of the currently shown design frame in the editor's panels. */
+  readonly showElementInEditor: (path: string, occurrence: number) => void;
 }
 
 export type OnSession = Extract<DesignSessionState, { kind: 'on' }>;
@@ -146,7 +147,7 @@ function applyElement(context: DesignOpsContext, selection: Extract<DesignSelect
   if (session === undefined || view.selection !== selection || session.active !== selection.frame) {
     return;
   }
-  selectCanvasPath(context.app(), selection.path, { outside: false, occurrence: selection.copy });
+  context.showElementInEditor(selection.path, selection.copy);
 }
 
 export function selectElement(context: DesignOpsContext, frame: DesignFrameId, path: string, copy: number): void {

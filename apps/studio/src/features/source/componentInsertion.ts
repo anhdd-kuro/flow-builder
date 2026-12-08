@@ -3,7 +3,7 @@ import { serializeNodes } from '../../../vendor/stacki/electron/parse/astroSeria
 import { defaultInstance, type InsertionDefaults } from './instanceDefaults';
 import { componentImport, relativeImport, resolveImport, type ComponentImport } from './imports';
 import { assetBindingName } from '../../../vendor/stacki/shared/properties/componentDefaultValues';
-import { insertFragment } from './sourceOperations';
+import { insertFragment } from './sourcePlanner';
 import { parsePage, type Edit, type TreeAction } from './source';
 
 type Insert = Extract<TreeAction, { kind: 'insert' }>;

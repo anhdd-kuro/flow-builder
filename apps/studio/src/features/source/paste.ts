@@ -5,7 +5,7 @@ import { parsePageTree } from '#flow-builder/core/page';
 import { namesUsedIn } from '../../../vendor/stacki/src/editor/frontmatterMove';
 import { frontmatterRange } from './frontmatter';
 import { relativeImport, resolveImport } from './imports';
-import { insertFragment } from './sourceOperations';
+import { insertFragment } from './sourcePlanner';
 import { nodesOf, type TreeAction } from './source';
 import { carriedBindings } from './pasteBindings';
 

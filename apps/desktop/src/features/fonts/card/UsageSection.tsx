@@ -9,7 +9,7 @@ import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { assert } from '../../../../shared/core/assert';
 import type { FontUseKind } from '../../../../shared/properties/fonts/fontsContract';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
-import { FileTypeIcon } from '../../../ui/ElementIcons';
+import { FileTypeIcon } from '../../../ui/FileIcons';
 import { ChevronDownIcon, ChevronRightIcon, ElementComponentIcon, LayoutIcon, PagePanelIcon } from '../../../ui/Icons';
 import TipAnchor from '../../../ui/TipAnchor';
 import type { CardContext, Family } from './cardContext';

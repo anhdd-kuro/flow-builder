@@ -2,7 +2,7 @@ import { pruneGitDrafts } from './gitWorkspacePrune';
 import type { Environment } from './environment';
 import { record } from '../shared/validation';
 import { assert } from '../../vendor/stacki/shared/core/assert';
-import { gitBundleDigest, gitDraftNamespace, gitWorkspaceLimits, parseGitWorkspaceManifest } from '../features/history/gitWorkspaceContract';
+import { gitBundleDigest, gitDraftNamespace, gitWorkspaceLimits, parseGitWorkspaceManifest } from '../shared/gitWorkspaceContract';
 
 const manifestKey = 'metadata/git-workspace';
 export async function readCloudGitWorkspace(environment: Environment) {

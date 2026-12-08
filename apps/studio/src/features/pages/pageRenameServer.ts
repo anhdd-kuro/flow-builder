@@ -10,7 +10,7 @@ import { applyPageRename, undoPageRename } from '../../../vendor/stacki/electron
 import type { createRooms } from '../collaboration/rooms';
 import { githubFromEnvironment } from '../publishing/publish';
 import { GitWorkspace, type GitWorkspaceState } from '../history/gitWorkspace';
-import { gitWorkspaceBranch } from '../history/gitWorkspaceContract';
+import { gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import { checkpointGitWorkspace } from '../history/gitWorkspaceCheckpoint';
 import { snapshotGitWorkspace, gitWorkspaceCommit, gitWorkspaceRun } from '../history/gitWorkspaceObjects';
 import { gitWorkspaceNeedsRecovery, setGitWorkspaceBusy } from '../history/gitWorkspaceLease';

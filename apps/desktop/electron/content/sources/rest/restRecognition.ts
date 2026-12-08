@@ -11,7 +11,7 @@ import { cachePathOf, parseRestSnapshot, type RestCache } from '../../../../shar
 import { REST_SOURCE_LIMITS } from '../../../../shared/properties/cmsSources/rest/restLimits';
 import type { SourceConfig } from '../../../../shared/properties/cmsSources/sourceConfig';
 import type { ContentCollection, Entry, ListResult } from '../../contentEntries';
-import { recognizeCollection } from '../collectionSources';
+import { recognizeCollection } from '../collectionRecognition';
 
 export type RestConfig = Extract<SourceConfig, { readonly kind: 'rest-api' }>;
 

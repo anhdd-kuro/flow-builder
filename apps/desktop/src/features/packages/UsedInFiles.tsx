@@ -13,7 +13,7 @@ import { useTranslate } from '../../lib/i18n/useTranslate';
 import { centralIcon } from '../../ui/central/CentralIcon';
 import { file as centralFile, layout as centralLayout } from '../../ui/central/centralGeometry';
 import { copyText } from '../../ui/copyText';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 import { reportActionToast, reportErrorToast } from '../../ui/errorNotices';
 import { ComponentIcon } from '../../ui/Icons';
 import { SearchField } from '../../ui/SearchField';

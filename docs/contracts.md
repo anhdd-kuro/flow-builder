@@ -4215,7 +4215,7 @@ collision, and for `filesystem` the system's error code; never a path or file co
 - **Change markers.** The file editor marks each line changed since the last commit, as VS Code's quick diff does:
   an orange bar for modified lines, green for added ones, a red wedge where lines were deleted
   (`features/files/fileChangeMarkers.ts`, read through `features/files/useFileChanges.ts`). The Code panel's editor
-  carries the same markers (`app/shell/AppShell.tsx` `CodeTab`), in its rail tab and in the Files tab, which shows it
+  carries the same markers (`app/shell/CanvasCodeEditor.tsx`), in its rail tab and in the Files tab, which shows it
   for the file the canvas has open (single writer). It keeps one editor from page to page, so the committed text held
   for one file is dropped before the next file's is read; a file outside the project gets no markers. `files:committedText` (`shared/ipc/fileExplorer.ts`, read by
   `electron/git/gitCommittedText.ts` with `ls-tree` then `cat-file`) answers the text HEAD holds at the path, or `none`

@@ -15,9 +15,9 @@ import { assertDocumentChangeAllowed, assertEditorContentAllowed } from '../role
 import { CodeRefusal, fileKind, writesCode } from '../roles/codeGuard';
 import { assertRoleWrite } from '../roles/writeRules';
 import { changeFiles } from '../project/changeFiles';
-import { readSource } from '../project/projectServer';
+import { readSource } from '../project/projectFiles';
 import { sourcePath } from '../../shared/validation';
-import { gitRevision, gitWorkspaceBranch } from './gitWorkspaceContract';
+import { gitRevision, gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import type { GitWorkspaceState } from './gitWorkspace';
 
 export type RestoreFileResult = { readonly ok: true } | ({ readonly ok: false; readonly missing: true } & ReturnType<typeof described>);

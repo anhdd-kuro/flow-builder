@@ -9774,7 +9774,7 @@ body:has(#stacki-canvas-text-editor[data-shared='variable']) .node-outline.sel .
   border-radius: 50%;
   background: currentColor;
 }
-/* A file's type icon (ui/ElementIcons.tsx, file-type icons): a square box, in its type's colour. The colour is set on
+/* A file's type icon (ui/FileIcons.tsx): a square box, in its type's colour. The colour is set on
    the icon itself, so it holds on a hovered or selected row; git's colours stay on the name and the badge. */
 .file-type-icon {
   display: inline-flex;

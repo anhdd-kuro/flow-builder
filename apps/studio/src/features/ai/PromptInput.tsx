@@ -19,7 +19,7 @@ import { CHIP_PICKER_ROWS_MAX, ChipPicker, chipPickerOptionId } from '../../../v
 import { createChipEditor } from '../../../vendor/stacki/src/ui/chipEditor/chipEditor';
 import { CHIP_CHARACTER } from '../../../vendor/stacki/src/ui/chipEditor/chipModel';
 import { chipTrigger, pickerKeymap, type ActiveTrigger, type PickerKey } from '../../../vendor/stacki/src/ui/chipEditor/chipTrigger';
-import { FileTypeIcon } from '../../../vendor/stacki/src/ui/ElementIcons';
+import { FileTypeIcon } from '../../../vendor/stacki/src/ui/FileIcons';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import { baseName, chipCountOf, fileChip, matchFiles, sameDraft } from './mentionFiles';
 import '../../../vendor/stacki/src/features/ai/mentions/mentions.css';

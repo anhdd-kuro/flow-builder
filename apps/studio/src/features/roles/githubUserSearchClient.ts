@@ -1,5 +1,4 @@
-// GitHub user suggestions in Studio: the same call as Desktop's bridge
-// (src/ipc/githubUserSearchBridge.ts, which this module replaces in Studio), over HTTP.
+// Studio requests GitHub user suggestions over HTTP.
 // The server (githubUserSearchServer.ts) holds the credential; only the typed query is sent.
 import { assert } from '../../../vendor/stacki/shared/core/assert';
 import { GITHUB_USER_SEARCH_LIMITS, parseGitHubUserSearchResult, type GitHubUserSearchResult } from '../../../vendor/stacki/shared/ipc/githubUserSearch';

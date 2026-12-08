@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const { createStylesheetWriteQueue, writeStylesheet } = require('@flow-builder/editor/style');
 
-test('a queued commit carries the latest CSS and starts from the acknowledged source', async () => {
+test('a queued commit carries the latest CSS and finishes before a scheduled read', async () => {
   const filePath = 'src/styles/site.css';
   const original = '.card { padding: 0; }';
   const first = '.card { padding: 4px; }';
@@ -36,7 +36,8 @@ test('a queued commit carries the latest CSS and starts from the acknowledged so
   const waiting = queue.write(document, filePath, 'live');
   document.css = latest;
   const committed = queue.write(document, filePath, 'commit');
-  assert.equal(committed, waiting);
+  assert.equal(committed, waiting, 'coalesced callers await the same write');
+  const reloaded = queue.afterPending(filePath, async () => source);
   assert.equal(writes.length, 1);
   release.resolve();
   await Promise.all([running, waiting, committed]);
@@ -47,6 +48,7 @@ test('a queued commit carries the latest CSS and starts from the acknowledged so
   ]);
   assert.deepEqual(modes, ['live', 'commit']);
   assert.equal(document.base, latest);
+  assert.equal(await reloaded, latest);
 });
 
 test('a stale write rejects and the same file can take a later write', async () => {

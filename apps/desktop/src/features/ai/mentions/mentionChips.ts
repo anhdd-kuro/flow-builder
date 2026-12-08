@@ -134,7 +134,7 @@ export function chipStyleOf(chip: MentionChip): ChipStyle {
 }
 
 /**
- * The file a chip stands for, so it wears that file's type icon (ui/ElementIcons.tsx) wherever it is drawn; undefined
+ * The file a chip stands for, so it wears that file's type icon (ui/FileIcons.tsx) wherever it is drawn; undefined
  * for a chip that is not a whole file: those take their look's icon above.
  */
 export function chipFilePath(chip: MentionChip): string | undefined {

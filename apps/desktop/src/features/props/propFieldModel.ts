@@ -23,7 +23,6 @@ import { LIMITS } from '../../../shared/core/limits';
 import { findImportOf } from '../../editor/dataSuggest';
 import { isHrefName, isMediaName } from '../../editor/fieldNames';
 import { arrayItems, objectFields } from './arrayValue';
-import { optionAttr } from './propKinds';
 import { decideNormalField, planReset, type ResetPlan } from './normalFieldDecision';
 import { reportBindingRemoved } from './codeCleared';
 import { toastTicket } from '../../ui/toastRelevance';
@@ -32,7 +31,6 @@ import LinkField from './LinkField';
 import type { SpreadFieldReading } from '../../editor/spread/spreadFields';
 import { useSpreadField } from './spread/useSpreadField';
 import type { SpreadView } from './spread/spreadDisplay';
-import { plainTextOf, textValue } from './propLiteral';
 
 export interface AssetContext {
   readonly layoutText?: PageText | undefined;
@@ -158,33 +156,6 @@ export function isBoundValue(field: FieldDefinition, value: Attr | undefined) {
     return arrayItems(source, 0, 'bindable') === undefined;
   }
   return true;
-}
-
-export function valueFromExpr(field: FieldDefinition, raw: string): Attr | undefined {
-  const source = String(raw ?? '').trim();
-  const text = plainTextOf(source);
-  if (text !== undefined) {
-    return textValue(field, text);
-  }
-  if (field.type === 'boolean') {
-    return /^(true|false)$/.test(source) ? { type: 'expr', value: source } : undefined;
-  }
-  if (field.type === 'number') {
-    return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(source) ? { type: 'expr', value: source } : undefined;
-  }
-  if (field.type === 'enum') {
-    return (field.options || []).includes(source) ? optionAttr(field, source) : undefined;
-  }
-  if (field.type === 'code' && field.codeKind === 'object') {
-    const fieldsShown = objectFields(source) !== undefined || (objectGroupShape(field) !== undefined && objectGroupFieldsOf(source) !== undefined);
-    return fieldsShown ? { type: 'expr', value: source } : undefined;
-  }
-  // An array of plain items survives the trip: the list can show it, so going
-  // back to the control keeps the value rather than dropping the prop.
-  if (field.type === 'code' && arrayItems(source, 0, 'bindable')) {
-    return { type: 'expr', value: source };
-  }
-  return undefined;
 }
 
 // A stable id for `controlLabel` (which says it in the language on screen).

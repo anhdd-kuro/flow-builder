@@ -1,7 +1,7 @@
 import { ReferencedError } from '../../shared/referencedError';
 import { readdir } from 'node:fs/promises';
-import { safePath } from '../project/projectServer';
-import { managedAsset } from './assetStateTypes';
+import { safePath } from '../project/projectFiles';
+import { managedAsset } from '../../shared/assetStateContract';
 
 // Validate every directory entry before a move; the generic project scan skips
 // hidden files and links, which must never silently disappear with their folder.

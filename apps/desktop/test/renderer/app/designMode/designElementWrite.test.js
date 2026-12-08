@@ -6,7 +6,7 @@
 // Method: the real writeElementStyle (src/app/designMode/designFrameOps.ts), the design store holding the dragged
 // element as the selection, over a stand-in editor that records writes and toasts. Component files are read
 // through the same bridge the app uses, answered from memory, and the rendered style comes through the real canvas
-// query, answered by a stand-in page. Fixtures only.
+// query, answered by a stand-in page. The stand-in editor also records which occurrence a Design-mode pick reveals.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -44,7 +44,7 @@ const bundle = path.join(directory, 'design-element-write.bundle.js');
 esbuild.buildSync({
   stdin: {
     contents: [
-      "export { writeElementStyle } from './src/app/designMode/designFrameOps';",
+      "export { installState, selectElement, writeElementStyle } from './src/app/designMode/designFrameOps';",
       "export { updateDesignView } from './src/app/designMode/designStore';",
       "export { designWord } from './src/app/designMode/i18n/designWords';",
       "export { setCanvasFrame, receiveCanvasReply } from './src/editor/canvasQuery';",
@@ -98,6 +98,29 @@ async function drag(target, componentFile, shown) {
 }
 
 const instance = (name, style) => ({ id: 'n1', kind: 'component', name, props: style === undefined ? {} : { style: { type: 'string', value: style } } });
+
+test('a design frame pick reveals the chosen occurrence in the editor', () => {
+  const frame = 'f1';
+  const reveals = [];
+  model.installState({
+    kind: 'state',
+    state: {
+      kind: 'on',
+      projectName: 'Project',
+      liveRoot: '/design-copy',
+      page: 'src/pages/index.astro',
+      frames: [{ id: frame, name: 'Frame', at: { x: 0, y: 0 }, changedFiles: 0 }],
+      active: frame,
+      stale: false,
+    },
+  });
+  try {
+    model.selectElement({ showElementInEditor: (path, occurrence) => reveals.push({ path, occurrence }) }, frame, 'n1', 2);
+    assert.deepEqual(reveals, [{ path: 'n1', occurrence: 2 }]);
+  } finally {
+    model.installState({ kind: 'state', state: { kind: 'off' } });
+  }
+});
 
 test('a plain element takes the drag on its own style', async () => {
   const done = await drag({ id: 'n1', kind: 'element', name: 'div', props: {} }, undefined);

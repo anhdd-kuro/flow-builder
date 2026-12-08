@@ -1,5 +1,5 @@
 import ReactCodeMirror from '@uiw/react-codemirror';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { search } from '@codemirror/search';
 import { Decoration, EditorView } from '@codemirror/view';
@@ -9,7 +9,6 @@ import { cssEditorIndentExtensions } from './cssEditorIndent';
 import { lockedEdgeExtensions, type CodeEditorLockedEdges } from '../../../ui/codeEditorLockedEdges';
 import { type CodeVariableScope } from '../model/codeVariableScope';
 import { useCodeVariables } from './CodeVariables';
-import { useCodeChips } from '../codeChips/CodeChips';
 import { snippetTarget, useFieldFormat } from '../../../ui/codeFormat/fieldFormat';
 import './CssCodeEditor.css';
 
@@ -21,7 +20,7 @@ export type CodeEditorTokenHighlight = {
   className: string;
 };
 
-type CodeEditorProps = {
+export type CodeEditorProps = {
   id?: string;
   value: string;
   language?: CodeEditorLanguage;
@@ -49,6 +48,7 @@ type CodeEditorProps = {
   onSelectionChange?: (position: number) => void;
   /** More editor behaviour, made once by the caller (an inline branch's atomic `${…}` tokens). */
   extensions?: readonly Extension[];
+  readonly decoration?: { readonly extension: Extension; readonly overlay: ReactNode };
 };
 
 const NO_EXTENSIONS: readonly Extension[] = [];
@@ -188,14 +188,11 @@ export function CodeEditor({
   onChange,
   onSelectionChange,
   extensions: extraExtensions = NO_EXTENSIONS,
+  decoration,
 }: CodeEditorProps) {
   const codeVariables = useCodeVariables(variables, { readOnly });
   const variableExtension = codeVariables.extension;
-  // A rule or a declaration list is the CSS Code section's; it draws chips. A single value (the
-  // clip-path editor's own code) is already inside the editor a chip would open, and draws none.
-  // The typed chooser is this editor's own (useCodeVariables above), so the chips leave it out.
-  const codeChips = useCodeChips(variables.kind === 'declarations' ? 'stylesheet' : undefined, { typing: 'elsewhere' });
-  const chipExtension = codeChips.extension;
+  const decorationExtension = decoration?.extension ?? NO_EXTENSIONS;
   const prefixLength = lockedEdges?.prefixLength ?? 0;
   const suffixLength = lockedEdges?.suffixLength ?? 0;
   // Format (Shift+Alt+F) with the project's formatter: rules as a stylesheet, a declaration list inside a rule. A field
@@ -213,26 +210,15 @@ export function CodeEditor({
     const selectionExtensions = onSelectionChange ? selectionListeners(onSelectionChange) : [];
     const locked = lockedEdgeExtensions({ prefixLength, suffixLength });
     const wrapping = lineOverflow === 'wrap' ? [EditorView.lineWrapping] : [];
-    if (!highlights.length) {
-      return [
-        ...codeEditorExtensions[language],
-        ...wrapping,
-        variableExtension,
-        chipExtension,
-        formatExtension,
-        ...locked,
-        ...selectionExtensions,
-        ...extraExtensions,
-      ];
-    }
+    const highlightExtensions = highlights.length > 0 ? [highlightDecorations(highlights)] : [];
     return [
       ...codeEditorExtensions[language],
       ...wrapping,
       variableExtension,
-      chipExtension,
+      decorationExtension,
       formatExtension,
       ...locked,
-      highlightDecorations(highlights),
+      ...highlightExtensions,
       ...selectionExtensions,
       ...extraExtensions,
     ];
@@ -245,7 +231,7 @@ export function CodeEditor({
     tokenHighlights,
     value.length,
     variableExtension,
-    chipExtension,
+    decorationExtension,
     formatExtension,
     extraExtensions,
   ]);
@@ -270,7 +256,7 @@ export function CodeEditor({
         aria-label={ariaLabel}
       />
       {codeVariables.overlay}
-      {codeChips.overlay}
+      {decoration?.overlay}
     </div>
   );
 }

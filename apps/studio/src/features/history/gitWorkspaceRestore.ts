@@ -1,7 +1,7 @@
 import { parsePublishConnection } from '../../shared/publishConnection';
 import { record } from '../../shared/validation';
 import { published } from '../publishing/publishFailure';
-import { gitRevision, gitWorkspaceBranch, parseGitWorkspaceManifest, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitRevision, gitWorkspaceBranch, parseGitWorkspaceManifest, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import type { PublishGit } from '../publishing/publishGit';
 import { gitWorkspaceContext, initializeGitWorkspace } from './gitWorkspaceObjects';
 import { writeLocalGitWorkspace } from './gitWorkspaceStorage';

@@ -18,7 +18,8 @@ const { readContentConfig, runCollectionParser, stopAllServices } = require('#di
 const { parseContentConfig } = require('#dist/electron/app/mainValidation.js');
 const { astroRemoteService } = require('#dist/electron/content/astroRemoteService.js');
 const { listEntries } = require('#dist/electron/content/contentEntries.js');
-const { collectionSourceOf, recognizeCollection, withBuildChecks } = require('#dist/electron/content/sources/collectionSources.js');
+const { recognizeCollection } = require('#dist/electron/content/sources/collectionRecognition.js');
+const { collectionSourceOf, withBuildChecks } = require('#dist/electron/content/sources/collectionSources.js');
 const { repoPath } = require('../../../helpers/sources.js');
 
 const { HAS_STUDIO_ASTRO, linkStudioAstroDependencies } = require('../../../helpers/astroFixtureDependencies.mts');
@@ -205,6 +206,7 @@ test('every loader shape is recognised, with the access its listing gets', realO
   // G2 + G6: Stacki's web loader and somebody's own loader are listed, read-only.
   assert.equal(scan.products.source.kind, 'rest-api');
   assert.deepEqual(scan.products.source.access, { kind: 'read', reason: 'web-source' });
+  assert.deepEqual(scan.products.source.web, { url: 'https://api.example.com/products', fetchedAtMs: undefined, stale: false });
   assert.equal(scan.events.source.kind, 'code-loader');
   assert.deepEqual(scan.events.source.access, { kind: 'read', reason: 'built-by-code' });
   // A Stacki descriptor without the marked loader file (src/loaders/stacki-feed.ts is absent) is the project's own code.

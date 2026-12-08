@@ -6,7 +6,7 @@ import { conflictDraftsForSend } from './conflictDraft';
 import { useMergeConflict } from './useMergeConflict';
 import type { MergeConflictModel } from './useMergeConflict';
 import { MergeConflictDetail } from './MergeConflictDetail';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 export interface MergeConflictProps {
   readonly conflict: Conflict;

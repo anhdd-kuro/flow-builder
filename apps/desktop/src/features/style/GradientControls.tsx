@@ -9,8 +9,6 @@ import { assert } from '../../../shared/core/assert';
 import { tooltipArrowStyle } from './components/MenuParts';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey } from '../../lib/i18n/localeContext';
-// Its bar is drawn with the segmented control's classes (u-segmented).
-import '@flow-builder/ui/segmented-control.css';
 
 export const RADIAL_SIZES = [
   { value: 'closest-side', labelKey: 'style.gradientControls.closestSide', tipKey: 'style.gradientControls.tipClosestSide' },

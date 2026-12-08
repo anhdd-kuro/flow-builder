@@ -2,10 +2,16 @@ import { validateGuidePreferences } from '../../../shared/properties/guidePrefer
 // One pending settings value coalesces slider changes; saves are serialized per mounted project.
 import { useEffect, useRef, useState } from 'react';
 import { onWindowReturn } from '../../lib/windowReturn';
-import { record } from '../../../shared/core/boundary';
+import { assert } from '../../../shared/core/assert';
+import { BOUNDARY_LIMITS, record } from '../../../shared/core/boundary';
 import { readMetadata, writeMetadata } from '../../ipc/projectMetadataBridge';
 import { GUIDE_DEFAULTS, type GuideSettings } from './guideModel';
-import { loadLegacyGuideSettings, parseGuideSettings, type GuideUpdate } from './guideSettings';
+import type { GuideUpdate } from './guideSettings';
+import { parseGuideSettings } from './guideSettingsRecord';
+
+const GUIDE_STORAGE_PREFIX = 'stacki.columnGuide:';
+// A stored record is a handful of short fields; anything longer is not one.
+const GUIDE_STORED_CHARS_MAX = 2_048;
 
 export interface GuidePersistence {
   /** Why the guide could not be loaded or saved; empty while all is well. Progress is never one. */
@@ -234,4 +240,41 @@ function guideFromSource(source: string): GuideSettings {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Could not save the project guide.'; // i18n-ignore: stored fallback for a non-Error throw; every real failure carries the system's own message.
+}
+
+function storageKey(projectKey: string): string {
+  assert(projectKey.length > 0, 'Guide settings: project key is non-empty');
+  assert(projectKey.length <= BOUNDARY_LIMITS.pathLengthMax, 'Guide settings: key within limit');
+  return GUIDE_STORAGE_PREFIX + projectKey;
+}
+
+// Missing or unreadable records cannot justify creating a project settings file on open.
+function loadLegacyGuideSettings(projectKey: string | undefined): GuideSettings | undefined {
+  if (projectKey === undefined) {
+    return undefined;
+  }
+  const key = storageKey(projectKey);
+  try {
+    const raw = localStorage.getItem(key) ?? undefined;
+    if (raw === undefined) {
+      return undefined;
+    }
+    if (raw.length > GUIDE_STORED_CHARS_MAX) {
+      return undefined;
+    }
+    const stored: unknown = JSON.parse(raw);
+    if (typeof stored !== 'object') {
+      return undefined;
+    }
+    if (stored === null) {
+      return undefined;
+    }
+    if (Array.isArray(stored)) {
+      return undefined;
+    }
+    return parseGuideSettings(stored);
+  } catch {
+    // The controller uses in-memory defaults without migrating inaccessible storage.
+    return undefined;
+  }
 }

@@ -22,7 +22,7 @@ import Menu, { type MenuEntry } from '../../ui/Menu';
 import { registerMenuEditTarget } from '../../ui/menuEditTarget';
 import { currentDesktopPlatform, shortcutLabel } from '../../lib/shortcutLabel';
 import { tooltipAnchor, tooltipHost } from '@flow-builder/ui/delayed-tooltip';
-import { FileEntryIcon } from '../../ui/ElementIcons';
+import { FileEntryIcon } from '../../ui/FileIcons';
 import { GitStatusBadge, gitTone, gitWords } from '../../ui/GitStatus';
 import { fileGitMark } from './fileGitMarks';
 import { importInto, trashPaths, transferInto, type FilesActionContext } from './filesActions';

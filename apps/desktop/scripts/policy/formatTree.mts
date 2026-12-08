@@ -45,7 +45,8 @@ export function batchFiles(files: readonly string[]): readonly (readonly string[
 /** Prettier over every file git considers part of the repository; the worst status wins. */
 export function formatTree(root: string, prettierArguments: readonly string[]): number {
   const prettier = path.join(root, DESKTOP_PATH, 'node_modules', 'prettier', 'bin', 'prettier.cjs');
-  const files = repositoryFiles(root).filter((file) => fs.statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile() === true);
+  // Prettier works on the tracked target of a symlink, which has its own Git path.
+  const files = repositoryFiles(root).filter((file) => fs.lstatSync(path.join(root, file), { throwIfNoEntry: false })?.isFile() === true);
   let status = 0;
   for (const batch of batchFiles(files)) {
     const result = runChild(process.execPath, [prettier, ...prettierArguments, '--ignore-unknown', ...batch], { cwd: root });

@@ -236,6 +236,34 @@ test('the Notice group: an optional group left empty keeps its fields quiet; one
   await requiredGroup.close();
 });
 
+test('image metadata appears after asset selection and writes back as part of the whole image', async () => {
+  const description = required('description', { kind: 'object', name: 'description', fields: [required('alt', plain('string'))] });
+  const field = required('hero', { kind: 'image', fields: [description] });
+  const image = {
+    _type: 'image',
+    asset: { _type: 'reference', _ref: 'image-example-1200x800-jpg' },
+    crop: { left: 0.1, right: 0 },
+    description: { _type: 'description', alt: 'Before' },
+  };
+  const writes = [];
+  const render = (value) => React.createElement(RemoteField, { field, value, context: CONTEXT, onChange: (next) => writes.push(next) });
+  const view = await mount(render({ _type: 'image', description: image.description }));
+  try {
+    assert.equal(view.container.querySelector('.remote-cms-asset input') ?? undefined, undefined);
+    await view.rerender(render(image));
+    const input = view.container.querySelector('.remote-cms-asset .remote-cms-group input');
+    assert.ok(input);
+    assert.equal(input.value, 'Before');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, 'After');
+      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+    });
+    assert.deepEqual(writes, [{ ...image, description: { ...image.description, alt: 'After' } }]);
+  } finally {
+    await view.close();
+  }
+});
+
 test('a rule other than required uses the same mark, with its own words', async () => {
   const field = { ...required('title', plain('string')), rules: [{ level: 'error', kind: 'min', limit: 5 }] };
   const view = await mountField(field, 'Hi');

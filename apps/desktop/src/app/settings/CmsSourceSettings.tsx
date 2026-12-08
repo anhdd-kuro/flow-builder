@@ -32,9 +32,9 @@ import { Switch } from '../../ui/Switch';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { Described } from '../../../shared/properties/i18n/messageRef';
 import InfoHint from '../../ui/InfoHint';
-import { FolderTitle } from './FolderSettings';
+import { FolderTitle } from './FolderTitle';
 import { dataFileExports, type DataFileExport } from '../../features/props/projectDataSources';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 /** What the CMS reads now: the content config's collections and the data files the panel found. */
 type Sources =

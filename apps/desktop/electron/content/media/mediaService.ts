@@ -9,7 +9,7 @@ import { described } from '../../../shared/properties/i18n/messageRef';
 import { MEDIA_HOSTING_LIMITS, mediaKeyOf, mediaKindOf, replacementRefusal, type MediaListing } from '../../../shared/properties/mediaHosting';
 import { MEDIA_HTTP_LIMITS, MediaHostError } from './mediaHttp';
 import { applyOrder, orderAfter, readOrder, writeOrder } from './mediaOrder';
-import { MEDIA_FOLDER_KEYS_MAX, contentTypeOf, type MediaStore, type StoredListing } from './mediaStore';
+import { MEDIA_FOLDER_KEYS_MAX, contentTypeOf, type MediaStore, type StoredListing } from './mediaObjects';
 
 export interface UploadFile {
   readonly name: string;

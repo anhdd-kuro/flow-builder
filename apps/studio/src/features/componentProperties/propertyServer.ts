@@ -6,7 +6,7 @@ import { parsePropertyChange, propertyName } from '../../../vendor/stacki/shared
 import { planPropertyRemoval } from '../../../vendor/stacki/electron/properties/propertyRemoval';
 import { err, ok } from '../../../vendor/stacki/shared/core/result';
 import type { createRooms } from '../collaboration/rooms';
-import { safePath } from '../project/projectServer';
+import { safePath } from '../project/projectFiles';
 import type { FileChange } from '../../../vendor/stacki/electron/properties/propertyPlan';
 import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { requestRole } from '../roles/serverAccess';

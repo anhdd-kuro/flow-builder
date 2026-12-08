@@ -5,7 +5,8 @@ import { IMAGE_BATCH_MAX } from '../../../shared/ipc/assetConversion';
 import { canConvertAssets } from '../../ipc/editorEnvironment';
 import AssetThumb from '../../ui/AssetThumb';
 import { CompressIcon, TrashIcon } from '../../ui/Icons';
-import { convertible, selectableAsset, type AssetBatch } from './AssetBatchTools';
+import type { AssetBatch } from './AssetBatchTools';
+import { convertibleAssetName } from './assetKinds';
 import type { AssetFile } from './assetPaths';
 import type { AssetView } from './assetOrder';
 import { VIEW_METRICS } from './assetLayout';
@@ -15,9 +16,9 @@ import { AssetDetail, AssetName, AssetPath, videoSizeRecorder, thumbnailKey } fr
 
 export function AssetSelectionToolbar({ batch, files }: { readonly batch: AssetBatch; readonly files: readonly AssetFile[] }) {
   const translate = useTranslate();
-  const eligible = files.filter(selectableAsset);
-  const selected = eligible.filter((file) => batch.selected.has(file.rel));
-  const compressible = selected.filter(convertible);
+  // Delete accepts any selected file. Compression needs an encoder-supported image.
+  const selected = files.filter((file) => batch.selected.has(file.rel));
+  const compressible = canConvertAssets ? selected.filter((file) => convertibleAssetName(file.name)) : [];
   const skipped = selected.length - compressible.length;
   const busy = batch.progress !== undefined;
   if (!batch.selecting) {
@@ -25,7 +26,7 @@ export function AssetSelectionToolbar({ batch, files }: { readonly batch: AssetB
   }
   return (
     <div className="asset-batch-tools selecting">
-      <SelectAllAssets batch={batch} files={eligible} count={selected.length} />
+      <SelectAllAssets batch={batch} files={files} count={selected.length} />
       <strong>{translate('assets.selection.all')}</strong>
       <span className="asset-selection-count">{translate('assets.selection.count', { selected: selected.length, total: files.length })}</span>
       <div className="asset-batch-actions">

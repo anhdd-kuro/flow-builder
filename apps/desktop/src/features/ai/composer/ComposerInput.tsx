@@ -61,7 +61,7 @@ import {
 import { MENTION_TABS, mentionRows, readMentionIndex, refreshMentionIndex, relatedItems, type MentionTab } from '../mentions/projectMentions';
 import { RelatedCssPopover } from '../mentions/RelatedCssPopover';
 import { ChipIcon, MentionRowIcon } from '../mentions/MentionRowIcon';
-import { fileLookOf } from '../../../ui/ElementIcons';
+import { fileLookOf } from '../../../ui/FileIcons';
 import { useChipCard, type ChipCard } from '../mentions/useChipCard';
 import type { ChipSubject } from '../mentions/ChipValue';
 import { chipReadableText } from '../../../../shared/properties/ai/sentMessage';

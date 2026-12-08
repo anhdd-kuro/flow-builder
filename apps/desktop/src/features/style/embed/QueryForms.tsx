@@ -16,7 +16,7 @@ const ChevronDownGlyph = centralIcon(centralChevronDown, 12);
 import type { ClassPlacement } from '../../../editor/classAttr';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react';
-import { CodeEditor } from '../components/CssCodeEditor';
+import { CssDeclarationEditor } from '../components/CssDeclarationEditor';
 import { ruleChainText, ruleTextFromChain } from '../model/cssRuleText';
 import SegmentedControl, { type SegmentedOption } from '@flow-builder/ui/segmented-control';
 import { useProjectBreakpoints } from '../../../ipc/useProjectBreakpoints';
@@ -637,13 +637,10 @@ export function EditableCssRule({
   }, [busy, draft, onSave, rule, sourceCss]);
 
   return (
-    <CodeEditor
+    <CssDeclarationEditor
       value={draft}
       language="css"
       ariaLabel={translate('styleModel.embed.query.editableCss', { rule: rule.nestedDisplay ?? rule.selectorText })}
-      // A whole rule: `--` offers variables in each declaration's value. There is
-      // no one property to bind the whole text to, so it has no bind dot.
-      variables={{ kind: 'declarations' }}
       minHeight="100px"
       lineOverflow="scroll"
       lockedEdges={{ prefixLength: chain.prefix.length, suffixLength: chain.suffix.length }}

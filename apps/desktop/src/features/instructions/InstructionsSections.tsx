@@ -56,7 +56,7 @@ import {
 import { useReportMatches } from '../../lib/useReportMatches';
 import { selectInstruction, useInstructionSelection } from './instructionSelection';
 import './instructions.css';
-import { FileTypeIcon } from '../../ui/ElementIcons';
+import { FileTypeIcon } from '../../ui/FileIcons';
 
 interface Props {
   readonly projectPath: string;

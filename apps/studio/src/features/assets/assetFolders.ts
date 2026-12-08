@@ -1,4 +1,4 @@
-// The asset folders a Studio write may touch. Kept apart from assetStateTypes.ts,
+// The asset folders a Studio write may touch. Kept apart from assetStateContract.ts,
 // which the Cloudflare worker also loads: this one reads the project's
 // `.stacki/folders.json` from disk, which only the Node server can.
 import { ReferencedError } from '../../shared/referencedError';

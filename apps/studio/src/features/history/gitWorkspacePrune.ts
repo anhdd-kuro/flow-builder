@@ -1,6 +1,6 @@
 import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import type { GitWorkspaceManifest } from './gitWorkspaceContract';
+import type { GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 
 export async function pruneLocalGitBundles(root: string, current: GitWorkspaceManifest, previous: GitWorkspaceManifest | undefined): Promise<void> {
   const directory = path.join(root, '.stacki/studio/state');

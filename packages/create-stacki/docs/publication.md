@@ -19,14 +19,14 @@ pnpm create-stacki:build
 npm pack ./packages/create-stacki --pack-destination /tmp
 ```
 
-The tarball contains only the CLI, the allowlisted Studio source bundle, license, readme, and package
-manifest. The release collector excludes local `.env`, `.dev.vars`, `.studio`, `.wrangler`, project
+The tarball contains the CLI, the allowlisted Studio source bundle, demo assets, license, README, and
+package manifest. The release collector excludes local `.env`, `.dev.vars`, `.studio`, `.wrangler`, project
 files, and configured `cloudflare/` files. It includes unconfigured templates instead.
 
-Test the tarball against a disposable Astro project:
+Use the filename reported by `npm pack` to test the tarball against a disposable Astro project.
 
 ```sh
-npm exec --yes --package=/tmp/flow-builder-create-flow-builder-1.4.27.tgz -- create-flow-builder /path/to/test-site --yes
+npm exec --yes --package=/tmp/flow-builder-create-flow-builder-VERSION.tgz -- create-flow-builder /path/to/test-site --yes
 ```
 
 ## Upstream Stacki publication history
@@ -53,7 +53,7 @@ In the npm package settings, add a GitHub Actions trusted publisher:
 - Workflow filename: `publish-create-stacki.yml`
 - Allowed actions: enable direct publishing with `npm publish`.
 
-The Release button (docs/release-runbook.md) bumps the matching versions, tags them, and
+The Release button ([release runbook](../../../docs/release-runbook.md)) bumps the matching versions, tags them, and
 `release-post.yml` dispatches this workflow from the tag once the desktop release is public, then
 waits for the registry (30-second retries, at most 30 minutes). It skips its test run only when
 `Check` already passed that exact commit on every platform (`scripts/release/releasePlan.mts`). The workflow checks npm's trusted publisher first, then one job installs, tests and packs

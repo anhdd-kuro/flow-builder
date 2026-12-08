@@ -9,7 +9,7 @@ import { SerialQueue } from '../../shared/serialQueue';
 import { checkpointGitWorkspace } from './gitWorkspaceCheckpoint';
 import { gitSelectedTree, gitWorkspaceChangedLines, gitWorkspaceChanges } from './gitWorkspaceChanges';
 import { readGitWorkspace, writeLocalGitWorkspace } from './gitWorkspaceStorage';
-import { gitBranchName, gitRevision, gitWorkspaceBranch, type GitWorkspaceManifest } from './gitWorkspaceContract';
+import { gitBranchName, gitRevision, gitWorkspaceBranch, type GitWorkspaceManifest } from '../../shared/gitWorkspaceContract';
 import {
   fetchGitWorkspaceHeads,
   gitWorkspaceContext,

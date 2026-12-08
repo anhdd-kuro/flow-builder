@@ -3,7 +3,7 @@
 // a plain reason, which the client shows as it shows any server refusal.
 import type { BakeSnapshot } from '../src/features/bake/bakeSnapshot';
 import { METADATA_FILES, metadataKind, parseMetadataWrite, validateMetadata } from '../vendor/stacki/shared/properties/projectMetadata';
-import { managedAsset } from '../src/features/assets/assetStateTypes';
+import { managedAsset } from '../src/shared/assetStateContract';
 import { parsePasteImportRequest, pasteImageNames, pasteImageStem, type PasteImportResult } from '../vendor/stacki/shared/properties/pasteImport';
 import { record, sourcePath, string } from '../src/shared/validation';
 import { UPLOAD_LIMITS, type DemoFiles } from './projectFiles';

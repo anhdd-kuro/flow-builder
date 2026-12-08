@@ -8,7 +8,7 @@ import type { Git } from '../../../vendor/stacki/electron/git/git';
 import { published } from '../publishing/publishFailure';
 import { publishTreeFiles } from '../publishing/publishSource';
 import { publishGit, publishGitEnvironment, type PublishGit } from '../publishing/publishGit';
-import { gitRevision, gitWorkspaceBranch } from './gitWorkspaceContract';
+import { gitRevision, gitWorkspaceBranch } from '../../shared/gitWorkspaceContract';
 import type { GitWorkspaceState } from './gitWorkspace';
 import { gitWorkspaceRun, snapshotGitWorkspace, gitWorkspaceCommit, hydrateGitTrees, HYDRATE_LIMITS } from './gitWorkspaceObjects';
 import { gitWorkspaceChanges } from './gitWorkspaceChanges';

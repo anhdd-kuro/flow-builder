@@ -5,7 +5,7 @@
 // Both are buttons, so Tab reaches them and Enter or Space presses them.
 
 import type { ReactNode } from 'react';
-import { ContentCollectionIcon } from '../../../ui/ElementIcons';
+import { ContentCollectionIcon } from '../../../ui/FileIcons';
 import { CodeIcon, FileIcon, PayloadIcon, SanityIcon } from '../../../ui/Icons';
 import TipAnchor from '../../../ui/TipAnchor';
 import type { DataEditIcon, DataEditOffer } from './dataHomeOffer';
