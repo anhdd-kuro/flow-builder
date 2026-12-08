@@ -389,6 +389,7 @@ interface InvokeChannels {
   readonly aiRecord: 'ai:record';
   readonly aiCancel: 'ai:cancel';
   readonly aiElicitation: 'ai:elicitation';
+  readonly aiChatCatchUp: 'ai:chatCatchUp';
   readonly aiPermission: 'ai:permission';
   readonly aiSetOption: 'ai:setOption';
   readonly aiRemember: 'ai:remember';
