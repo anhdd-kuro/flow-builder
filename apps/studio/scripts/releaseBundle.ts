@@ -51,7 +51,7 @@ export async function buildRelease(root: string): Promise<StudioRelease> {
           throw new Error(`Release file limit exceeded: clients up to ${LEGACY_CLIENTS.lastVersion} refuse more than ${LEGACY_CLIENTS.releaseFilesMax} files`);
         }
         const content = await readFile(path.join(root, file), 'utf8');
-        files.push({ path: file, content: RELEASE_COMMENT_FILE.test(file) ? stripReleaseComments(file, content) : content });
+        files.push({ path: file, content: releaseFileContent(file, version, content) });
       }
     }
   }
@@ -59,7 +59,7 @@ export async function buildRelease(root: string): Promise<StudioRelease> {
     await collect(directory);
   }
   for (const file of RELEASE_FILES) {
-    files.push({ path: file, content: releaseRootFile(file, version, await readFile(path.join(root, file), 'utf8')) });
+    files.push({ path: file, content: releaseFileContent(file, version, await readFile(path.join(root, file), 'utf8')) });
   }
   return parseRelease({
     format: 1,
@@ -81,7 +81,11 @@ export function serializeRelease(release: StudioRelease): string {
   return text;
 }
 
-function releaseRootFile(file: string, version: string, text: string): string {
+function releaseFileContent(file: string, version: string, text: string): string {
+  if (file === 'scripts/assemble.ts') {
+    // Keep the install's prebuild and precheck entry point while it uses the shipped vendor tree.
+    return "import { access } from 'node:fs/promises';\n\nawait access(new URL('../vendor/stacki/LICENSE', import.meta.url));\n";
+  }
   if (file === 'package.json' || file === 'package-lock.json') {
     const value = record(JSON.parse(text));
     value['version'] = version;
@@ -96,7 +100,7 @@ function releaseRootFile(file: string, version: string, text: string): string {
   if (file === '.gitignore') {
     return text.replace('vendor/stacki/\n', '');
   }
-  return text;
+  return RELEASE_COMMENT_FILE.test(file) ? stripReleaseComments(file, text) : text;
 }
 
 function assertBundle(condition: boolean, message: string): asserts condition {

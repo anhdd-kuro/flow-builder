@@ -9,14 +9,19 @@
 // vendored comments keeps directives, keeps the code identical, and refuses what it must not touch.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import { buildRelease, RELEASE_FILES_TARGET, RELEASE_SERIALIZED_BYTES_TARGET, serializeRelease } from '../scripts/releaseBundle';
 import { stripReleaseComments } from '../scripts/releaseComments';
 import { LEGACY_CLIENTS, parseRelease, RELEASE_BYTES_MAX, RELEASE_FILES_MAX } from '../src/features/updates/release';
 
 const studio = fileURLToPath(new URL('../', import.meta.url));
 
-test('the release file stays under its target, below what installed clients accept', async () => {
+test('the release file stays under its target, below what installed clients accept', async (context) => {
   const release = await buildRelease(studio);
   const text = serializeRelease(release);
   const bytes = Buffer.byteLength(text, 'utf8');
@@ -36,13 +41,30 @@ test('the release file stays under its target, below what installed clients acce
   assert.equal(parsed.files.length, release.files.length);
   assert.equal(parsed.version, release.version);
   // Studio's own sources keep their comments; only the generated vendor tree loses them.
-  const own = release.files.find((file) => file.path === 'scripts/assemble.ts');
-  assert.ok(own?.content.includes('// The workspace marker ships only in the repository.'));
+  const own = release.files.find((file) => file.path === 'scripts/build.ts');
+  assert.ok(own?.content.includes("// esbuild's `alias` refuses a key that looks like an absolute path."));
   // Repository-only files stay out: the release tooling itself is one of them.
   assert.equal(
     release.files.some((file) => file.path === 'scripts/releaseComments.ts'),
     false,
   );
+
+  // Run the installed assembler with just the packaged files it needs.
+  const assemble = release.files.find((file) => file.path === 'scripts/assemble.ts');
+  const license = release.files.find((file) => file.path === 'vendor/stacki/LICENSE');
+  assert.ok(assemble);
+  assert.ok(license);
+  const root = await mkdtemp(path.join(tmpdir(), 'flow-builder-release-assemble-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const target = path.join(root, 'scripts/assemble.mjs');
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, assemble.content);
+  const run = promisify(execFile);
+  await assert.rejects(run(process.execPath, [target]), /ENOENT.*LICENSE/);
+  const vendored = path.join(root, license.path);
+  await mkdir(path.dirname(vendored), { recursive: true });
+  await writeFile(vendored, license.content);
+  await run(process.execPath, [target]);
 });
 
 test("the serialized size, not the content size, is held to the old clients' limit", () => {

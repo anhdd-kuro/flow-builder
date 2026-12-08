@@ -8,7 +8,10 @@ export const RELEASE_DIRECTORIES = ['src', 'scripts', 'vendor', 'docs', 'templat
 //   - buildDemoAssets.ts and demoAssets.ts build the demo, which imports from `demo/`; an install
 //     has no `demo/`, so shipping the builder would fail its type check (1.0.16 caught this).
 //   - createStacki/ is the create-stacki package; the root build bundles it for npm.
+//     Its auth config editor is bundled there too. Installed Studio reads config but does not use that editor.
 //   - auditStyleParity.ts compares against an upstream Stacki checkout an install does not have.
+//   - The release verifies the assembled vendor tree instead of regenerating it, so it does not need
+//     the workspace source inventory, catalog bundler or vendor synchronization code.
 //   - The release tooling (release*.ts and the tracking scan it runs) builds this file; an
 //     install updates from a release and never builds one (projectScripts.ts has no such step).
 //   - The vendored lint rules and their allowlist are read only by eslint.config.ts, which the
@@ -16,6 +19,7 @@ export const RELEASE_DIRECTORIES = ['src', 'scripts', 'vendor', 'docs', 'templat
 export const RELEASE_EXCLUDED_FILES = [
   'scripts/auditStyleParity.ts',
   'scripts/buildDemoAssets.ts',
+  'scripts/catalogBundle.ts',
   'scripts/createStacki/cli.ts',
   'scripts/createStacki/options.ts',
   'scripts/createStacki/project.ts',
@@ -28,9 +32,12 @@ export const RELEASE_EXCLUDED_FILES = [
   'scripts/releaseBundle.ts',
   'scripts/releaseComments.ts',
   'scripts/releaseFiles.ts',
+  'scripts/shared-source.json',
+  'scripts/vendorSync.ts',
   'vendor/stacki/scripts/eslintPlugin/noFixedUserContentCap.mts',
   'vendor/stacki/scripts/eslintPlugin/noNativeSelect.mts',
   'vendor/stacki/scripts/eslintPlugin/noNativeTitle.mts',
+  'vendor/stacki/shared/ipc/studioAuthConfigFile.ts',
   'vendor/stacki/test/helpers/userContentCapAllowlist.json',
 ] as const satisfies readonly string[];
 

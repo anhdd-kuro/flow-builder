@@ -73,8 +73,16 @@
       "reason": "The fork uses pnpm in the workspace and ships an npm-compatible standalone manifest and lockfile."
     },
     "studio/scripts/assemble.ts": {
-      "targets": ["apps/studio/scripts/assemble.ts"],
-      "reason": "Keep workspace marker and standalone detection, package source staging, and the single module identity."
+      "targets": ["apps/studio/scripts/assemble.ts", "apps/studio/scripts/releaseBundle.ts"],
+      "reason": "Keep workspace source staging and the single module identity. The shipped assemble entry verifies the preassembled vendor tree without the workspace inventory."
+    },
+    "studio/scripts/releaseBundle.ts": {
+      "targets": ["apps/studio/scripts/releaseBundle.ts"],
+      "reason": "Preserve the standalone assemble entry that checks the shipped vendor tree before the install's build and check scripts run."
+    },
+    "studio/scripts/releaseFiles.ts": {
+      "targets": ["apps/studio/scripts/releaseFiles.ts"],
+      "reason": "Keep workspace-only assembly inputs and the create-stacki auth editor out of the standalone artifact."
     },
     "studio/scripts/shared-source.json": {
       "targets": ["apps/studio/scripts/shared-source.json"],
