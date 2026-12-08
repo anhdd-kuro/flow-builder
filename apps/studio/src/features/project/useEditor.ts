@@ -15,7 +15,7 @@ import type { DropLocation } from '../../../vendor/stacki/src/features/structure
 import { useEffect, useMemo, useRef } from 'react';
 import type { CanvasMove } from '../../../vendor/stacki/shared/page/canvasMove';
 import { planCanvasClone, planCanvasInsert } from '../../../vendor/stacki/shared/page/canvasInsert';
-import { pathFor } from './previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import type { Project } from './projectClient';
 import { useDocument } from '../collaboration/useDocument';
 import type { Session } from '../auth/useSession';

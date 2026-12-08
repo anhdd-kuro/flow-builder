@@ -64,7 +64,7 @@ const check = (what, condition, detail) => {
      // the two are never on screen together in the app.
      window.mountDialog = () => createRoot(document.getElementById('dialog')).render(
        React.createElement(PropertySettingsDialog, { propertyKey: 'features', saver, onClose() {} }))
-     const host = { componentName: 'Card.astro', propKeys: [], restLocal: undefined, create: () => ({ ok: true, value: 'x' }) }
+     const host = { Form: NewPropForm, componentName: 'Card.astro', propKeys: [], restLocal: undefined, create: () => ({ ok: true, value: 'x' }) }
      const seed = { fit: 'list', label: 'features', value: items }
      createRoot(document.getElementById('panel')).render(
        React.createElement(PropertyEditor, {

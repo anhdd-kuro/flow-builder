@@ -26,8 +26,6 @@ type WriteLane<Document, Outcome> = {
   waiting: WaitingWrite<Document, Outcome> | undefined;
 };
 
-const ACTIVE_FILES_MAX = 1_000;
-
 /** Start each file write after its predecessor acknowledges the new base. Later edits to the same document
  * share a pending write until it starts. A commit makes the pending write a history step. */
 export function createStylesheetWriteQueue<Document extends object, Outcome>(
@@ -40,7 +38,6 @@ export function createStylesheetWriteQueue<Document extends object, Outcome>(
     if (existing !== undefined) {
       return existing;
     }
-    assert(lanes.size < ACTIVE_FILES_MAX, 'Stylesheet writes have at most one active lane per file');
     // The tail settles after the last scheduled task, even when the task is refused.
     let tail = Promise.resolve();
     const lane: WriteLane<Document, Outcome> = {
@@ -88,7 +85,10 @@ export function createStylesheetWriteQueue<Document extends object, Outcome>(
       return result;
     },
     afterPending<Result>(filePath: string, task: () => Promise<Result>): Promise<Result> {
-      return laneFor(filePath).schedule(task);
+      const lane = laneFor(filePath);
+      // A later edit must start after this task even if it targets the same document.
+      lane.waiting = undefined;
+      return lane.schedule(task);
     },
   };
 }

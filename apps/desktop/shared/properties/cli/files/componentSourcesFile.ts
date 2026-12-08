@@ -2,7 +2,7 @@
 // `.stacki/component-sources.json`: installed packages whose .astro components appear in the palette. The parser is
 // shared/properties/componentSources.ts. The app only reads this file; people (or the CLI) write it.
 import { COMPONENT_SOURCE_LIMITS } from '../../componentSources';
-import { arrayOf, field, literal, objectOf, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, type FileSchema } from './fileSchema';
 
 // The bounds below mirror parsePackageComponentSource, which keeps them inline: package names (npm's 214), directories (300), prefixes (500).
 const PACKAGE_NAME_CHARS_MAX = 214;

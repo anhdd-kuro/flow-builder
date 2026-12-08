@@ -19,7 +19,7 @@ import {
   withFieldEditing,
 } from '#dist/shared/properties/componentDefaults.js';
 import { COMPONENTS_FILE } from '#dist/shared/properties/cli/files/componentsFile.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 
 const paragraph = 'src/components/Paragraph.astro';
 const rich = 'src/components/RichText.astro';

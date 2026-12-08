@@ -14,9 +14,11 @@
 // left or a save was tried on one being made.
 // A field the Studio locks (`readOnly`) shows its value without a control.
 // An entry held on screen while the next one loads says nothing at all (FieldChecksContext).
+import { assert } from '../../../shared/core/assert';
 import { useContext, useState, type FocusEvent, type ReactNode } from 'react';
 import {
   isLocked,
+  REMOTE_SCHEMA_LIMITS,
   remoteObject,
   type RemoteOption,
   type RemoteSchemaField,
@@ -28,7 +30,7 @@ import type { Translator } from '../../lib/i18n/localeContext';
 import { fieldTypeOf } from './remoteFieldTypes';
 import { problemsOf, type RemoteProblem } from './remoteValidation';
 import { fieldTitle, isEmptyValue } from './remoteValues';
-import { RemoteValueEditor, type RemoteEditContext } from './RemoteValueEditor';
+import { RemoteLeafEditor, type RemoteEditContext, type RemoteValueProps } from './RemoteValueEditor';
 import { useLocale, useTranslate, useTranslateDescribed } from '../../lib/i18n/useTranslate';
 import AssetField from '../../ui/AssetField';
 import HtmlField from '../../ui/HtmlField';
@@ -49,6 +51,8 @@ import { typeIcons } from './SanityTypeIcon';
 import { FieldChecksContext } from './remoteCmsShared';
 import { NoticeToast } from '../../ui/NoticeToast';
 import { FieldMarksContext, RequiredRevealContext, type FieldMarks, type RequiredReveal } from '../../ui/fieldIssue';
+import { RemoteListEditor } from './RemoteListEditor';
+import { RemoteAssetInput, assetReference } from './RemoteAssetInput';
 
 export function RemoteField(props: {
   readonly field: RemoteSchemaField;
@@ -71,6 +75,7 @@ export function RemoteField(props: {
   const name = field.titleRef === undefined ? fieldTitle(field) : translateDescribed({ message: field.title, messageRef: field.titleRef });
   const help = field.descriptionRef === undefined ? field.description : translateDescribed({ message: field.description, messageRef: field.descriptionRef });
   const scalar = scalarOf(field.type);
+  const choices = titledOptions(field.type);
   // While its code is open a text field stays rich text, even once the code holds no tag.
   const [htmlCode, setHtmlCode] = useState(false);
   const html = scalar === undefined ? undefined : htmlTextOf(scalar, value, { codeOpen: htmlCode });
@@ -108,9 +113,9 @@ export function RemoteField(props: {
             context={props.context}
             onChange={props.onChange}
           />
-        ) : titledOptions(field.type) ? (
+        ) : choices ? (
           <CmsFieldFrame name={name} help={help} icon={<Icon size={12} />} set={!isEmptyValue(value)}>
-            <TitledChoice label={name} options={titledOptions(field.type) ?? []} value={value} onChange={props.onChange} />
+            <TitledChoice label={name} options={choices} value={value} onChange={props.onChange} />
           </CmsFieldFrame>
         ) : scalar && html !== undefined ? (
           <RichFieldFrame
@@ -174,7 +179,7 @@ export function RemoteField(props: {
  * (once the form reveals it) or while a value breaks a rule that blocks publishing. An empty required field says
  * the same words wherever it is, with no toast of its own.
  */
-export function fieldMarksOf(
+function fieldMarksOf(
   input: {
     readonly required: boolean;
     readonly empty: boolean;
@@ -209,7 +214,7 @@ function revealedNow(reveal: RequiredReveal, field: { readonly left: boolean }):
 }
 
 /** Rich text, a Markdown body or a CMS's own blocks, with `{}` to its code. */
-export function RemoteRichField(props: {
+function RemoteRichField(props: {
   readonly name: string;
   readonly help: string;
   readonly icon: ReactNode;
@@ -368,8 +373,39 @@ function ImagePathField(props: {
   );
 }
 
+function RemoteValueEditor(props: RemoteValueProps) {
+  const { type, value, onChange } = props;
+  assert(props.context.depth <= REMOTE_SCHEMA_LIMITS.valueDepthMax, 'Editors nest boundedly');
+  if (type.kind === 'object') {
+    return <RemoteObjectEditor fields={type.fields} typeName={type.name} columns={type.columns} value={value} context={props.context} onChange={onChange} />;
+  }
+  if (type.kind === 'image' || type.kind === 'file') {
+    return (
+      <div className={`remote-cms-asset is-${type.kind}`}>
+        <RemoteAssetInput kind={type.kind} value={value} context={props.context} onChange={onChange} />
+        {type.kind === 'image' && type.fields.length > 0 && assetReference(value) !== undefined && (
+          <RemoteObjectEditor fields={type.fields} typeName={type.kind} value={value} context={props.context} onChange={onChange} />
+        )}
+      </div>
+    );
+  }
+  if (type.kind === 'array') {
+    return <RemoteListEditor {...props} of={type.of} ItemEditor={ListItemValue} />;
+  }
+  return <RemoteLeafEditor {...props} type={type} />;
+}
+
+// Lists have no field label to host the rich-text code toggle.
+function ListItemValue(props: RemoteValueProps) {
+  if (props.type.kind === 'richText') {
+    const { icon: Icon } = fieldTypeOf(props.type);
+    return <RemoteRichField {...props} name={props.label} help="" icon={<Icon size={12} />} />;
+  }
+  return <RemoteValueEditor {...props} />;
+}
+
 /** A group's fields, each one a RemoteField, written back into the group whole. */
-export function RemoteObjectEditor(props: {
+function RemoteObjectEditor(props: {
   readonly fields: readonly RemoteSchemaField[];
   readonly typeName: string | undefined;
   /** Side by side, as the schema's `options.columns` lays them out. */

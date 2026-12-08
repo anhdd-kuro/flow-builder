@@ -17,7 +17,6 @@ import { useCallback, useRef, useState } from 'react';
 import { escapeRegExp } from '../../../shared/core/regExpText';
 import type { ReactNode, RefCallback } from 'react';
 import DataPicker, { type DataPickerProps, type PickerNode } from './DataPicker';
-import NewPropForm from './NewPropForm';
 import type { NewPropHost, NewPropSeed } from './newPropModel';
 import { ChevronDownIcon, TextIcon, CloseIcon, PlusIcon } from '../../ui/Icons';
 import { assert } from '../../../shared/core/assert';
@@ -141,7 +140,7 @@ export function SourcePicker(props: {
       <OverrideNote point="cms.bind" />
       {open && creating && newList !== undefined && (
         <RowPopup anchor={anchor} heightPxMax={PICKER_HEIGHT_PX_MAX} label={translate('props.loop.source.newList')} onClose={() => setOpen(false)}>
-          <NewPropForm host={newList.host} seed={newList.seed} onCancel={() => setCreating(false)} onCreated={() => setOpen(false)} />
+          <newList.host.Form host={newList.host} seed={newList.seed} onCancel={() => setCreating(false)} onCreated={() => setOpen(false)} />
         </RowPopup>
       )}
       {open && !creating && (

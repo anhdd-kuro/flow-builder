@@ -11,7 +11,7 @@ import type { SiteIntegration } from '../../../../shared/properties/siteSettings
 import type { Digest } from '../../../../shared/core/brand';
 import { homeOf } from '../../../../shared/properties/settingHomes';
 import type { CodeReveal } from '../../../lib/codeReveal';
-import type { ConfigOtherView } from '../../../lib/configOptionsHost';
+import { viewOfHome, type ConfigOtherView } from '../../../lib/configOptionsHost';
 import { useTranslate } from '../../../lib/i18n/useTranslate';
 import type { SiteIntegrationsHost } from '../../../lib/siteIntegrationsHost';
 import { BrandLogo } from '../../../ui/brandLogos/BrandLogo';
@@ -26,7 +26,6 @@ import { integrationMark } from './integrationLook';
 import { IntegrationReviewDialog } from './IntegrationReview';
 import { OptionControl } from './OptionControl';
 import { useIntegrations } from './useIntegrations';
-import { viewOfHome } from '../configModel';
 import './integrations.css';
 import { CodeBraceButton } from '../../../ui/CodeBraceButton';
 

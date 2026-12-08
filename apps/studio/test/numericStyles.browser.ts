@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { record, string } from '../src/shared/validation';
 import { flatten, nodesOf } from '../src/features/source/source';
-import { setAttributes } from '../src/features/settings/settingsEdits';
+import { writeAttributes } from '../src/features/settings/attributeEdit';
 const browser = await chromium.launch({
   executablePath: process.env['CHROME_PATH'] ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
@@ -48,7 +48,7 @@ try {
   assert.ok(id);
   expected.add(original);
   for (const value of [20, 21, 22]) {
-    expected.add(setAttributes(original, id, { maxWidth: { type: 'expr', value: String(value) } }));
+    expected.add(writeAttributes(original, id, { maxWidth: { type: 'expr', value: String(value) } }));
   }
   const heading = page.frameLocator('iframe[title="Site preview"]').getByRole('heading', { name: headingText, exact: true });
   await heading.click();
@@ -93,6 +93,7 @@ try {
       data: { file: 'src/pages/index.astro', source: original, base },
     });
     assert.ok(response.ok());
+    assert.equal(await readSource(), original);
   }
   await browser.close();
 }

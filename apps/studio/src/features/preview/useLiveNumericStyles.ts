@@ -1,8 +1,7 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import { useLayoutEffect, useRef } from 'react';
 import { flatten, type ParserNode } from '../source/source';
 import { componentAt } from '../project/componentEntry';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import type { Project } from '../project/projectClient';
 import type { usePreview } from './usePreview';
 import type { parsePage } from '../source/source';
@@ -43,7 +42,7 @@ export function useLiveNumericStyles(file: string, parsed: Parsed, project: Proj
           }
           return [
             {
-              path: (isCanvasPage(file) ? '' : file + '|') + pathFor(node.id ?? ''),
+              path: canvasPath(file, node.id ?? ''),
               marker: `${component?.file}|${binding.marker}`,
               variable: binding.variable,
               value: number ? `${number}${binding.unit}` : '',

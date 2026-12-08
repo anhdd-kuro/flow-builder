@@ -5,7 +5,7 @@
 import type { Attr, ValueNode } from '../../../shared/page/pageNode';
 import type { FieldDefinition, PropValues } from './propRules';
 import type { SetProp } from './propAttributes';
-import type { FieldPickerAt } from './propBindings';
+import type { FieldPickerAt } from './bindingTypes';
 import type { RichInsertAPI } from './RichContent';
 import type { AssetDimensions } from '../../ui/AssetThumb';
 import type { AltPick, AssetReference, PickedAsset } from '../../ui/AssetField';

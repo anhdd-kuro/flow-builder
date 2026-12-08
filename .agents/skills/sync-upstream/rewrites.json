@@ -45,8 +45,24 @@
       "reason": "AssetKinds owns the encoder's file-name check. The toolbar and panel check host conversion capability. All files remain selectable for deletion."
     },
     "src/features/cms/RemoteAssetInput.tsx": {
-      "targets": ["apps/desktop/src/features/cms/RemoteAssetInput.tsx", "apps/desktop/src/features/cms/RemoteValueEditor.tsx"],
-      "reason": "The asset input owns upload, display and removal. RemoteValueEditor composes any recursive metadata fields for image and file values."
+      "targets": ["apps/desktop/src/features/cms/RemoteAssetInput.tsx", "apps/desktop/src/features/cms/RemoteField.tsx"],
+      "reason": "The asset input owns upload, display and removal. RemoteField composes any recursive metadata fields for image and file values."
+    },
+    "src/features/props/BindingEditors.tsx": {
+      "targets": [
+        "apps/desktop/src/features/props/BindingEditors.tsx",
+        "apps/desktop/src/features/props/newPropModel.ts",
+        "apps/desktop/src/features/props/PropsPanel.tsx"
+      ],
+      "reason": "The picker obtains the new prop form from its host so recursive default-value controls can reuse the picker."
+    },
+    "src/features/props/propBindings.tsx": {
+      "targets": ["apps/desktop/src/features/props/propBindings.tsx", "apps/desktop/src/features/props/BindField.tsx"],
+      "reason": "Keep the feature-facing exports in propBindings and port the binding input and its private helpers into BindField."
+    },
+    "src/features/props/ListField.tsx": {
+      "targets": ["apps/desktop/src/features/props/ListField.tsx", "apps/desktop/src/features/props/ListFieldEditor.tsx"],
+      "reason": "The entry supplies the recursive field component. ListFieldEditor owns list state, rows and item controls."
     },
     "src/features/props/propFieldModel.ts": {
       "targets": ["apps/desktop/src/features/props/propFieldModel.ts", "apps/desktop/src/features/props/normalFieldDecision.ts"],

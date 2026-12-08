@@ -11,7 +11,7 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { toArray, toRecord } from '../../../shared/core/record';
 import type { CliError } from '../../../shared/properties/cli/stackiOutput';
 import { fileSchemaByPath } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 import { readFileState, removeFile, writeFileText } from './cliFiles';
 import { acquireProjectLock } from './cliLock';
 import type { StagedFile } from './cliPlan';

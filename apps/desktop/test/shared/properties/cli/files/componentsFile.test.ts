@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COMPONENTS_FILE } from '#dist/shared/properties/cli/files/componentsFile.js';
 import { refusalOfSource } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 
 const registryRefusal = (document: unknown): string | undefined => checkValue({ kind: 'object', fields: COMPONENTS_FILE.fields }, document, 'components');
 

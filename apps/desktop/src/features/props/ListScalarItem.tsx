@@ -13,12 +13,14 @@ import type { SourceContext } from './bindingTypes';
 import { itemFieldOf, itemFieldValue } from './listItemShape';
 import { itemRowDeclaration, itemRowField, type DeclaredItemType } from './listItemType';
 import type { PropItemKind } from '../../../shared/properties/propSchema';
-import PropField from './PropField';
+import type { ComponentType } from 'react';
+import type { PropFieldProps } from './propFieldModel';
 import { PropPreviewContext } from './propPreviewContext';
 import type { RichContext } from './RichContent';
 import './listScalar.css';
 
 export interface ListScalarItemProps {
+  readonly Field: ComponentType<PropFieldProps>;
   readonly item: Item;
   /** What the item is: the list's kind, or the item's own when the list has no one kind. */
   readonly kind: PropItemKind;
@@ -65,7 +67,7 @@ export default function ListScalarItem(props: ListScalarItemProps) {
     <div className={`list-scalar-item${invalid ? ' is-invalid' : ''}`}>
       {/* No live canvas preview: this field is not a prop of the element, whatever its name. */}
       <PropPreviewContext.Provider value={undefined}>
-        <PropField
+        <props.Field
           nodeKey="item:value"
           field={
             props.rich === true && kind === 'text' ? { ...itemRowField(kind, name, declared), doc: '@format richtext' } : itemRowField(kind, name, declared)

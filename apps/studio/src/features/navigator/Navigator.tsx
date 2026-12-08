@@ -5,7 +5,7 @@ import { parsePageModel } from '#flow-builder/core/page';
 import type { DropLocation } from '../../../vendor/stacki/src/features/structure/structureModel';
 import { dropTarget } from './dropTarget';
 import { movedTree, planCanvasMove, type CanvasMove } from '../../../vendor/stacki/shared/page/canvasMove';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import { flatten, parsePage, type TreeAction } from '../source/source';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { useTouchTree } from './useTouchTree';

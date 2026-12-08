@@ -5,7 +5,7 @@
 // app), and the parser refuses any key it does not know.
 import { DESTINATION_ID_PATTERN, DESTINATION_LIMITS, parsePublishDestinations, type PublishDestinations } from '../../publishDestinations';
 import { PUBLISH_LIMITS } from '../../publishConfig';
-import { arrayOf, field, literal, objectOf, text, variantOf, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, variantOf, type FileSchema } from './fileSchema';
 
 const SCRIPT = '^[a-zA-Z0-9][a-zA-Z0-9_:.-]*$';
 const ENVIRONMENT = '^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$';

@@ -2,7 +2,7 @@
 // `.stacki/component-canvas.json`: the component canvas's layout and preview values, keyed by the component's file. The parser
 // is shared/properties/componentCanvas.ts; preview values are what the canvas renders with and never reach the component.
 import { CANVAS_LIMITS } from '../../componentCanvas';
-import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FileSchema, type ValueSchema } from './fileSchema';
 
 const COMPONENT_PATH = '^(?:src/|node_modules/)[^\\u0000]*\\.astro$';
 const PROP_NAME = '^[A-Za-z_$][\\w$-]{0,99}$';

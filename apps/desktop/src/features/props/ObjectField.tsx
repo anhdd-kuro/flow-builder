@@ -4,7 +4,8 @@ import { arrayItems, arrayText, objectFields, objectText } from './arrayValue';
 import type { ObjectRow } from './arrayValue';
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
-import ListField from './ListField';
+import ListField from './ListFieldEditor';
+import type { PropFieldProps } from './propFieldModel';
 import SegSwitch from '../../ui/SegSwitch';
 import { commitInPlace } from '../../ui/commitInPlace';
 
@@ -24,10 +25,11 @@ import { commitInPlace } from '../../ui/commitInPlace';
 // a name standing for something elsewhere. Those keep the code editor, which is
 // one press of `{}` away in either direction (see arrayValue.js).
 interface ObjectFieldProps {
+  readonly Field: React.ComponentType<PropFieldProps>;
   readonly value?: string | undefined;
   readonly onChange: (value: string, immediate: boolean) => void;
 }
-export default function ObjectField({ value, onChange }: ObjectFieldProps) {
+export default function ObjectField({ Field, value, onChange }: ObjectFieldProps) {
   assert((value?.length ?? 0) <= LIMITS.attrCharsMax, 'ObjectField: value limit exceeded');
   const fields = objectFields(value) || [];
   const change = (index: number, next: ObjectRow, options: { readonly immediate: boolean }): void => {
@@ -40,12 +42,13 @@ export default function ObjectField({ value, onChange }: ObjectFieldProps) {
   return (
     <div className="object-field">
       {fields.map((field, index) => (
-        <ObjectRowField key={field.key} field={field} onChange={(next, options) => change(index, next, options)} />
+        <ObjectRowField Field={Field} key={field.key} field={field} onChange={(next, options) => change(index, next, options)} />
       ))}
     </div>
   );
 }
 interface RowProps {
+  readonly Field: React.ComponentType<PropFieldProps>;
   readonly field: ObjectRow;
   readonly onChange: (field: ObjectRow, options: { readonly immediate: boolean }) => void;
 }
@@ -59,12 +62,13 @@ function ObjectRowField(props: RowProps) {
     </div>
   );
 }
-function ObjectRowControl({ field, onChange }: RowProps) {
+function ObjectRowControl({ Field, field, onChange }: RowProps) {
   const translate = useTranslate();
   if (field.kind === 'list') {
     assert(field.items !== undefined, 'ObjectField: list field has items');
     return (
       <ListField
+        Field={Field}
         value={arrayText(field.items)}
         onChange={(text, immediate) => {
           const items = arrayItems(text, 0, 'bindable');

@@ -3,7 +3,7 @@
 // Why two checks: the app's parsers refuse a file the app cannot use, but most ignore keys they do not know, so a misspelt key is silently
 // dead. The registry check reports those as warnings, which is what `stacki doctor` adds over the app's own load.
 import { parseDocumentText, refusalOfSource } from '../../../shared/properties/cli/stackiFiles';
-import { checkValue, type FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import { checkValue, type FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 
 export interface Finding {
   readonly file: string;

@@ -5,14 +5,11 @@
 // and shows the English sentence when it does not know the key (a newer main process, an older renderer).
 //
 // The wire format is backward compatible by construction: a new optional field next to the old string, never a replacement.
-import { assert } from '../assert';
 import { err, ok, type Result } from '../result';
-import { CATALOG_LIMITS, isMessageKey, type MessageParams } from './catalog';
+import { CATALOG_LIMITS, isMessageKey } from './catalog';
+import type { MessageRef } from './messageTypes';
 
-export interface MessageRef<K extends string = string> {
-  readonly key: K;
-  readonly params?: MessageParams;
-}
+export type { MessageRef } from './messageTypes';
 
 /** Checks a reference that crossed a boundary (IPC, disk): a well-formed key and a bounded parameter bag of strings and finite numbers. */
 export function parseMessageRef(input: unknown): Result<MessageRef> {
@@ -34,18 +31,17 @@ export function parseMessageRef(input: unknown): Result<MessageRef> {
   if (entries.length > CATALOG_LIMITS.paramsMax) {
     return err({ code: 'bad-ref', message: 'Message reference has too many params' });
   }
-  const params: Record<string, string | number> = {};
+  const params: [string, string | number][] = [];
   for (const [name, value] of entries) {
     if (typeof value === 'string' && value.length <= CATALOG_LIMITS.messageCharsMax) {
-      params[name] = value;
+      params.push([name, value]);
     } else if (typeof value === 'number' && Number.isFinite(value)) {
-      params[name] = value;
+      params.push([name, value]);
     } else {
       return err({ code: 'bad-ref', message: `Message reference param "${name}" is not a bounded string or finite number` });
     }
   }
-  assert(Object.keys(params).length === entries.length, 'parseMessageRef: every param was kept');
-  return ok({ key, params });
+  return ok({ key, params: Object.fromEntries(params) });
 }
 
 /**

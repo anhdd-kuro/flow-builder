@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { APPS_FILE } from '#dist/shared/properties/cli/files/appsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 
 const SHA = 'a'.repeat(64);
 const entry = (id: string, source: Record<string, unknown>): Record<string, unknown> => ({

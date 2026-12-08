@@ -22,7 +22,7 @@ import DateField from '../../ui/DateField';
 import Dropdown, { type DropdownOption } from '../../ui/Dropdown';
 import { ElementImageIcon } from '../../ui/Icons';
 import { entryOfExpression, validEntryId } from '../../editor/entryQuery';
-import { ExprValueField } from './propBindings';
+import { ExprValueField } from './BindingEditors';
 import { dataPickerPosition } from './dataPickerPosition';
 import { FIELD_UNFOCUSED } from './fieldFocus';
 import { entryChoicesOf, entryPromptKey, entryPromptName, type EntryChoice, type EntryChoices } from './entryChoices';

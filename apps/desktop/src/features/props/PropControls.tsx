@@ -10,12 +10,13 @@ import { CodeInline } from '../../ui/CodeBlock';
 import { assert } from '../../../shared/core/assert';
 import { definedFields } from '../../../shared/core/boundary';
 import { resolveAssetImport } from '../../ipc/assetBridge';
-import { BindField, ExprValueField } from './propBindings';
+import { BindField } from './BindField';
+import { ExprValueField } from './BindingEditors';
 import { ObjectAttrsField, parseObjectLiteral, serializeObjectLiteral } from './propAttributes';
 import { looksLikeAssetPath, mediaKindFor } from '../../ui/AssetThumb';
 import AssetField, { type AssetFieldProps } from '../../ui/AssetField';
 import LinkField from './LinkField';
-import ListField from './ListField';
+import ListField from './ListFieldEditor';
 import ObjectGroupField, { objectGroupOriginal } from './ObjectGroupField';
 import { objectGroupShape } from './objectGroupValue';
 import ObjectField from './ObjectField';
@@ -565,7 +566,7 @@ export function ObjectControl({ state }: { readonly state: PropControlState }) {
   return (
     <div className="props-field">
       {label}
-      <ObjectField value={seed} onChange={(text, immediate) => onChange({ type: 'expr', value: text }, immediate)} />
+      <ObjectField Field={state.Field} value={seed} onChange={(text, immediate) => onChange({ type: 'expr', value: text }, immediate)} />
     </div>
   );
 }
@@ -591,6 +592,7 @@ export function ListControl({ state }: { readonly state: PropControlState }) {
     <div className="props-field">
       {label}
       <ListField
+        Field={state.Field}
         value={valueText}
         placeholder={placeholderFor(field)}
         itemShape={itemShape}

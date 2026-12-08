@@ -6,7 +6,7 @@ import { err, ok, type Result } from '../../../shared/core/result';
 import { applyConfigOperation, type ConfigOperation } from '../../../shared/properties/cli/stackiConfigEdit';
 import { diffJson, type CliError, type PlannedFile } from '../../../shared/properties/cli/stackiOutput';
 import { parseDocumentText, refusalOfSource, serializeDocument } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 import { digestOfText, documentOf, readFileState, type FileState } from './cliFiles';
 
 export const PLAN_LIMITS = {

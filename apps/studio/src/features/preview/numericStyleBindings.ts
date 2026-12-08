@@ -3,7 +3,7 @@ import ts from 'typescript';
 import { withoutRawTextElements } from '../../../vendor/stacki/shared/core/markupStrip';
 import { frontmatterRange } from '../source/frontmatter';
 import { flatten, parsePage } from '../source/source';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 
 // The prop's declaration alone, or combined with the instance's own style, which comes last. The preview sets the
 // one variable on the element, so the instance's other declarations stay.

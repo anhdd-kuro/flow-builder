@@ -351,6 +351,7 @@
     "shared/core/i18n/format.ts",
     "shared/core/i18n/locales.ts",
     "shared/core/i18n/messageReference.ts",
+    "shared/core/i18n/messageTypes.ts",
     "shared/core/i18n/parseLocale.ts",
     "shared/core/i18n/referencedMessage.ts",
     "shared/core/i18n/richText.ts",
@@ -2385,6 +2386,7 @@
     "src/features/projectSettings/settingsSubHeader.css",
     "src/features/props/AttributesPropBinding.tsx",
     "src/features/props/BindInput.tsx",
+    "src/features/props/BindField.tsx",
     "src/features/props/BindingEditors.tsx",
     "src/features/props/BoundValueChoices.tsx",
     "src/features/props/ClassInput.tsx",
@@ -2410,6 +2412,7 @@
     "src/features/props/ListField.tsx",
     "src/features/props/ListPropField.tsx",
     "src/features/props/ListRowLook.tsx",
+    "src/features/props/ListFieldEditor.tsx",
     "src/features/props/ListScalarItem.tsx",
     "src/features/props/LoopBinding.tsx",
     "src/features/props/LoopFieldPicker.tsx",
@@ -3001,13 +3004,6 @@
     "src/ipc/projectBreakpoints.ts",
     "src/ipc/projectFolderSettings.ts",
     "src/ipc/projectMetadataBridge.ts",
-    "src/ipc/publishAccountBridge.ts",
-    "src/ipc/publishCustomBridge.ts",
-    "src/ipc/publishDiscoveryBridge.ts",
-    "src/ipc/publishNetlifyBridge.ts",
-    "src/ipc/publishRepositoryBridge.ts",
-    "src/ipc/publishSiteHost.ts",
-    "src/ipc/publishWorkerBridge.ts",
     "src/ipc/remoteSource.ts",
     "src/ipc/sheetSource.ts",
     "src/ipc/useHiddenVariables.ts",
@@ -3354,24 +3350,22 @@
   ],
   "imports": {
     "electron/content/contentEntries.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost",
-      "./mainHost": "src/features/cms/cmsHost"
+      "../documents/documentWrites": "src/features/cms/cmsStagingWrites"
     },
     "electron/handlers/cmsHandlers.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost",
+      "../documents/documentWrites": "src/features/cms/cmsStagingWrites",
       "./mainHost": "src/features/cms/cmsHost"
     },
     "electron/content/astroRemoteService.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost"
+      "../documents/documentWrites": "src/features/cms/cmsStagingWrites"
     },
     "electron/content/astroCollectionSettings.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost"
+      "../documents/documentWrites": "src/features/cms/cmsStagingWrites"
     },
     "electron/content/astroCollectionConfig.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost"
+      "../documents/documentWrites": "src/features/cms/cmsStagingWrites"
     },
     "electron/handlers/contentHandlers.ts": {
-      "../documents/documentWrites": "src/features/cms/cmsHost",
       "./mainHost": "src/features/cms/cmsHost"
     },
     "electron/git/gitBranches.ts": {
@@ -3387,10 +3381,46 @@
       "./documentDisk": "src/features/source/documentHost"
     },
     "electron/content/sources/sheet/sheetState.ts": {
-      "../../../documents/documentWrites": "src/features/cms/cmsHost"
+      "../../../documents/documentWrites": "src/features/cms/cmsStagingWrites"
     },
     "electron/content/sources/sourceSteps.ts": {
-      "../../documents/documentWrites": "src/features/cms/cmsHost"
+      "../../documents/documentWrites": "src/features/cms/cmsStagingWrites"
+    },
+    "src/features/apps/ConnectGitHub.tsx": {
+      "../../ipc/publishDiscoveryBridge": "src/features/publishing/discoveryClient.ts"
+    },
+    "src/features/publishing/PublishAccount.tsx": {
+      "../../ipc/publishAccountBridge": "src/features/publishing/accountClient.ts"
+    },
+    "src/features/publishing/PublishNetlifySite.tsx": {
+      "../../ipc/publishNetlifyBridge": "src/features/publishing/netlifySiteClient.ts"
+    },
+    "src/features/publishing/PublishRepositories.tsx": {
+      "../../ipc/publishRepositoryBridge": "src/features/publishing/repositoryClient.ts"
+    },
+    "src/features/publishing/PublishSettings.tsx": {
+      "../../ipc/publishRepositoryBridge": "src/features/publishing/repositoryClient.ts"
+    },
+    "src/features/publishing/publishBridge.ts": {
+      "../../ipc/publishSiteHost": "src/features/publishing/siteClient.ts"
+    },
+    "src/features/publishing/publishDiscoveryCache.ts": {
+      "../../ipc/publishDiscoveryBridge": "src/features/publishing/discoveryClient.ts"
+    },
+    "src/features/publishing/saveDeployLinks.ts": {
+      "../../ipc/publishCustomBridge": "src/features/publishing/customClient.ts"
+    },
+    "src/features/publishing/setUpWorker.ts": {
+      "../../ipc/publishWorkerBridge": "src/features/publishing/workerClient.ts"
+    },
+    "src/features/publishing/useCustomHostInfo.ts": {
+      "../../ipc/publishCustomBridge": "src/features/publishing/customClient.ts"
+    },
+    "src/features/publishing/useDestinationConfiguration.ts": {
+      "../../ipc/publishCustomBridge": "src/features/publishing/customClient.ts"
+    },
+    "src/features/publishing/useDestinationSettings.ts": {
+      "../../ipc/publishCustomBridge": "src/features/publishing/customClient.ts"
     }
   },
   "modules": {
@@ -3398,13 +3428,6 @@
     "electron/project/variableWorkspace.ts": "src/features/variables/variableWorkspace",
     "src/ipc/projectMetadataBridge.ts": "src/features/settings/metadataClient.ts",
     "src/features/componentDefaults/defaultsHost.ts": "src/features/settings/defaultsHost.ts",
-    "src/ipc/publishAccountBridge.ts": "src/features/publishing/accountClient.ts",
-    "src/ipc/publishDiscoveryBridge.ts": "src/features/publishing/discoveryClient.ts",
-    "src/ipc/publishRepositoryBridge.ts": "src/features/publishing/repositoryClient.ts",
-    "src/ipc/publishSiteHost.ts": "src/features/publishing/siteClient.ts",
-    "src/ipc/publishWorkerBridge.ts": "src/features/publishing/workerClient.ts",
-    "src/ipc/publishNetlifyBridge.ts": "src/features/publishing/netlifySiteClient.ts",
-    "src/ipc/publishCustomBridge.ts": "src/features/publishing/customClient.ts",
     "src/ipc/cmsConnectionsBridge.ts": "src/features/cms/cmsConnectionsClient.ts",
     "src/ipc/emdashBridge.ts": "src/features/emdash/emdashClient.ts",
     "src/ipc/mediaHostingBridge.ts": "src/features/assets/mediaHostingClient.ts",
@@ -3425,6 +3448,7 @@
     "shared/core/i18n/catalog.ts": "packages/core/src/core/i18n/catalog.ts",
     "shared/core/i18n/locales.ts": "packages/core/src/core/i18n/locales.ts",
     "shared/core/i18n/messageReference.ts": "packages/core/src/core/i18n/messageReference.ts",
+    "shared/core/i18n/messageTypes.ts": "packages/core/src/core/i18n/messageTypes.ts",
     "shared/core/limits.ts": "packages/core/src/core/limits.ts",
     "shared/core/record.ts": "packages/core/src/core/record.ts",
     "shared/core/result.ts": "packages/core/src/core/result.ts",

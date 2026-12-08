@@ -9,7 +9,7 @@ import { serializeAttrs } from '../../../vendor/stacki/electron/parse/astroAttrs
 import { assert } from '../../../vendor/stacki/shared/core/assert';
 import { codeLiteral } from '../../../vendor/stacki/shared/core/codeLiteral';
 import type { Attr } from '../../../vendor/stacki/shared/page/pageNodeTypes';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import { parsePage, type ParserNode } from '../source/source';
 import {
   attrValue,

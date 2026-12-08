@@ -55,7 +55,7 @@ const check = (what, condition, detail) => {
      import { AttributesSection } from ${sourceSpecifier('src/features/props/propAttributes.tsx')}
      import { classListOfferOf } from ${sourceSpecifier('src/features/props/classListProp.ts')}
      window.avb = { platform: 'darwin' }
-     const host = { componentName: 'Card.astro', propKeys: ['tone'], restLocal: undefined, create: () => ({ ok: true, value: 'className' }) }
+     const host = { Form: NewPropForm, componentName: 'Card.astro', propKeys: ['tone'], restLocal: undefined, create: () => ({ ok: true, value: 'className' }) }
      const context = { frontmatter: 'interface Props {\\n  tone?: string;\\n}\\nconst { tone } = Astro.props;\\n', newProp: host }
      const card = { kind: 'element', name: 'div', props: { class: { type: 'string', value: 'card' } } }
      const panel = (children) => React.createElement('div', { className: 'props-panel', style: { width: 280, padding: 12 } }, children)

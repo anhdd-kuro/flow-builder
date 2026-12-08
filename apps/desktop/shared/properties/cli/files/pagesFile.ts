@@ -2,7 +2,7 @@
 // `.stacki/pages.json`: the order of pages and folders in the Pages panel. The parser is shared/properties/pageOrder.ts;
 // the panel writes it (src/features/pages/pageOrderPersistence.ts) as two-space JSON with a final newline.
 import { PAGE_ORDER_LIMITS } from '../../pageOrder';
-import { arrayOf, field, literal, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, text, type FileSchema } from './fileSchema';
 
 export const PAGES_FILE: FileSchema = {
   id: 'pages',

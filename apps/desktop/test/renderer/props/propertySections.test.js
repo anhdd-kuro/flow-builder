@@ -143,6 +143,7 @@ async function clear() {
 async function drawPopup(seed, onCreate) {
   const host = {
     componentName: 'Pricing.astro',
+    Form: modules.NewPropForm,
     propKeys: ['heading'],
     restLocal: undefined,
     create: (declaration) => {

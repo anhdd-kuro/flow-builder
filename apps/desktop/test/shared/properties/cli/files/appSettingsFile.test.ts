@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { APP_SETTINGS_FILE } from '#dist/shared/properties/cli/files/appSettingsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 
 const clean: Record<string, unknown> = { version: 1, apps: { seo: { 'site-url': 'https://example.com', note: 'hello' }, forms: { region: 'eu' } } };
 const schema = { kind: 'object', fields: APP_SETTINGS_FILE.fields } as const;

@@ -4,7 +4,7 @@
 import { APP_PERMISSION_LIMITS } from '../../appPermissions';
 import { COMPONENT_ACCESS_LIMITS } from '../../componentAccess';
 import { ACCESS_FEATURES, ADMIN_ROLE_ID, EDITOR_PARTS, ROLE_LIMITS, parseProjectRoles, serializeProjectRoles } from '../../projectRoles';
-import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, bool, field, literal, mapOf, objectOf, oneOf, text, type FileSchema, type ValueSchema } from './fileSchema';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const PERMISSION_ID = '^[a-z][a-z0-9-]*$';

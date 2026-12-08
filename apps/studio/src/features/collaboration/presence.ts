@@ -1,6 +1,6 @@
 import { parseProfile } from '../auth/profile';
 import { record, sourcePath, string } from '../../shared/validation';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import { colorIndex } from './cursorPresence';
 export interface Peer {
   readonly id: string;
@@ -36,5 +36,5 @@ export function occurrenceOf(value: unknown): number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 10000 ? value : 0;
 }
 export function peerPath(peer: Peer): string {
-  return (peer.file.startsWith('src/pages/') ? '' : peer.file + '|') + pathFor(peer.selection);
+  return canvasPath(peer.file, peer.selection);
 }

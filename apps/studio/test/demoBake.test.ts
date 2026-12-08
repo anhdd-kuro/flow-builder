@@ -18,7 +18,7 @@ import { BUILD_HEAP_LIMITS, buildExitMessage, buildHeapMb } from '../src/feature
 import { renderBaselineScript } from '../src/features/preview/renderBaseline';
 import { withRenderBaseline } from '../src/features/preview/previewMiddleware';
 import { flatten, nodesOf } from '../src/features/source/source';
-import { pathFor } from '../src/features/project/previewSelection';
+import { pathFor } from '../src/shared/canvasPath';
 import { scopeStyles } from '../demo/scopeStyles';
 import { styleBlock } from '../demo/styleSections';
 import { bakeFixture, FIXTURE_FILES, makeProject } from './demoFixture';

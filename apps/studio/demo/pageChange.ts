@@ -5,7 +5,7 @@
 // real product would not.
 import { assert } from '../vendor/stacki/shared/core/assert';
 import { withoutRawTextElements } from '../vendor/stacki/shared/core/markupStrip';
-import { pathFor } from '../src/features/project/previewSelection';
+import { pathFor } from '../src/shared/canvasPath';
 import { frontmatterRange } from '../src/features/source/frontmatter';
 import { flatten, parsePage, type ParserNode } from '../src/features/source/source';
 import { componentFileOf, filledSlots, type ComponentCatalog } from '../src/features/bake/componentTemplates';

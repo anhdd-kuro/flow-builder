@@ -4,7 +4,7 @@ import { peerPath, type Peer } from './presence';
 import { otherPresenceUsers } from './presenceUsers';
 import type { Session } from '../auth/useSession';
 import type { usePreview } from '../preview/usePreview';
-import { useStudioAppAnchors } from '../apps/StudioApps';
+import { useStudioAppAnchors } from '../apps/StudioAppOverlays';
 export interface FollowTarget extends Peer {
   readonly request: number;
 }

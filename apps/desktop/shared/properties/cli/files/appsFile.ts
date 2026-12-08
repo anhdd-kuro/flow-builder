@@ -2,7 +2,7 @@
 // `.stacki/apps/apps.json`: the installed-apps lock. Only the local side is settable: which apps the project lists, where each came from, its
 // digest and its update policy. Downloading a bundle (marketplace, GitHub) is not here; the lock records the result.
 import { APP_LIMITS, APPS_LOCK_FILE, parseAppsLock, parseAppsLockSource, serializeAppsLock } from '../../apps';
-import { arrayOf, bool, field, literal, objectOf, text, variantOf, type FieldSchema, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, bool, field, literal, objectOf, text, variantOf, type FieldSchema, type FileSchema, type ValueSchema } from './fileSchema';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const VERSION = '^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})(?:-[0-9A-Za-z.-]{1,20})?$';

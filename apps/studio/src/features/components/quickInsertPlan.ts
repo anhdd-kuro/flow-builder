@@ -8,7 +8,7 @@ import { parsePageModel } from '#flow-builder/core/page';
 import { planCanvasInsert, type CanvasInsert, type CanvasInsertSource } from '../../../vendor/stacki/shared/page/canvasInsert';
 import type { InsertChoice } from '../../../vendor/stacki/src/features/palette/insertItem';
 import type { Project } from '../project/projectClient';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import { dropTarget } from '../navigator/dropTarget';
 import { componentImport } from '../source/imports';
 import { parseInsertContent } from '../source/insertContentContract';

@@ -29,6 +29,7 @@ esbuild.buildSync({
       "export * from './src/features/configOptions/configSummary';",
       "export * from './src/features/configOptions/configDraft';",
       "export * from './src/features/configOptions/configAddress';",
+      "export { viewOfHome } from './src/lib/configOptionsHost';",
       "export { choiceText } from './src/features/configOptions/configText';",
       "export { configOption } from './shared/properties/configOptions/configCatalog';",
       "export * from './shared/properties/configOptions/configSections';",

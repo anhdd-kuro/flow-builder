@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PUBLISH_FILE } from '#dist/shared/properties/cli/files/publishFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { PUBLISH_LIMITS } from '#dist/shared/properties/publishConfig.js';
 
 const schema = { kind: 'object', fields: PUBLISH_FILE.fields } as const;

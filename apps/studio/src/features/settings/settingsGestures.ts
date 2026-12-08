@@ -185,7 +185,7 @@ export function committedLoopHead(source: string, id: string, value: string, ren
 /** The binding picker's component host, on a component's own file: its props, its
  * rest binding, and how a new prop is declared — written to the page at once, where
  * Desktop holds it for the binding that follows (one undo step there, two here). */
-export function newPropHost(file: string, source: string, declared: readonly string[], write: (next: string) => void): NewPropHost | undefined {
+export function newPropHost(file: string, source: string, declared: readonly string[], write: (next: string) => void): Omit<NewPropHost, 'Form'> | undefined {
   if (!/\.astro$/.test(file) || /^src\/pages\//.test(file)) {
     return undefined; // On a page there is no prop to make.
   }

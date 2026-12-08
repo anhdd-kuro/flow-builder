@@ -16,6 +16,12 @@
   "electron/project/publishCommands.ts": {
     "publishEnvironment": "apps/desktop/electron/project/publishEnvironment.ts#publishEnvironment"
   },
+  "shared/core/i18n/catalog.ts": {
+    "MessageParams": "packages/core/src/core/i18n/messageTypes.ts#MessageParams"
+  },
+  "shared/core/i18n/messageReference.ts": {
+    "MessageRef": "packages/core/src/core/i18n/messageTypes.ts#MessageRef"
+  },
   "src/app/settings/FolderSettings.tsx": {
     "FolderTitle": "apps/desktop/src/app/settings/FolderTitle.tsx#FolderTitle"
   },
@@ -30,8 +36,11 @@
   "src/features/audits/AuditsPanel.tsx": {
     "FileKindIcon": "apps/desktop/src/features/audits/FileKindIcon.tsx#FileKindIcon"
   },
-  "src/features/props/propNodeEditors.tsx": {
-    "parseMapHead": "apps/desktop/src/editor/loopBindings.ts#parseMapHead"
+  "src/features/cms/RemoteValueEditor.tsx": {
+    "RemoteValueEditor": "apps/desktop/src/features/cms/RemoteField.tsx#RemoteValueEditor"
+  },
+  "src/features/configOptions/configModel.ts": {
+    "viewOfHome": "apps/desktop/src/lib/configOptionsHost.ts#viewOfHome"
   },
   "src/features/preview/guideSettings.ts": {
     "parseGuideSettings": "apps/desktop/src/features/preview/guideSettingsRecord.ts#parseGuideSettings",
@@ -48,8 +57,24 @@
     "GUIDE_STORAGE_PREFIX": "apps/desktop/src/features/preview/guidePersistence.ts#GUIDE_STORAGE_PREFIX",
     "GUIDE_STORED_CHARS_MAX": "apps/desktop/src/features/preview/guidePersistence.ts#GUIDE_STORED_CHARS_MAX"
   },
+  "src/features/props/ListField.tsx": {
+    "GroupFields": "apps/desktop/src/features/props/ListFieldEditor.tsx#GroupFields",
+    "emptyNote": "apps/desktop/src/features/props/ListFieldEditor.tsx#emptyNote",
+    "ListFieldChange": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldChange",
+    "ListLayout": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListLayout",
+    "ListFieldProps": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldProps"
+  },
+  "src/features/props/NewPropForm.tsx": {
+    "NewPropFormProps": "apps/desktop/src/features/props/newPropModel.ts#NewPropFormProps"
+  },
+  "src/features/props/propBindings.tsx": {
+    "BindField": "apps/desktop/src/features/props/BindField.tsx#BindField"
+  },
   "src/features/props/propFieldModel.ts": {
     "valueFromExpr": "apps/desktop/src/features/props/normalFieldDecision.ts#literalValue"
+  },
+  "src/features/props/propNodeEditors.tsx": {
+    "parseMapHead": "apps/desktop/src/editor/loopBindings.ts#parseMapHead"
   },
   "src/features/style/model/webflow.ts": {
     "queueFileWrite": "packages/editor/src/style.ts#createStylesheetWriteQueue",
@@ -65,8 +90,20 @@
     "ContentCollectionIcon": "apps/desktop/src/ui/FileIcons.tsx#ContentCollectionIcon",
     "FileEntryIcon": "apps/desktop/src/ui/FileIcons.tsx#FileEntryIcon"
   },
+  "studio/src/features/apps/StudioApps.tsx": {
+    "StudioAppOverlays": "apps/studio/src/features/apps/StudioAppOverlays.tsx#StudioAppOverlays",
+    "useStudioAppAnchors": "apps/studio/src/features/apps/StudioAppOverlays.tsx#useStudioAppAnchors",
+    "studioAppPath": "apps/studio/src/shared/canvasPath.ts#canvasPath"
+  },
+  "studio/src/features/cms/cmsHost.ts": {
+    "writeProjectText": "apps/studio/src/features/cms/cmsStagingWrites.ts#writeProjectText",
+    "createProjectText": "apps/studio/src/features/cms/cmsStagingWrites.ts#createProjectText"
+  },
   "studio/src/features/cms/cmsSaveLimit.ts": {
     "dataFileTooLargeText": "apps/studio/src/shared/dataFileRefusal.ts#dataFileTooLargeText"
+  },
+  "studio/src/features/project/previewSelection.ts": {
+    "pathFor": "apps/studio/src/shared/canvasPath.ts#pathFor"
   },
   "studio/src/features/project/projectServer.ts": {
     "safePath": "apps/studio/src/features/project/projectFiles.ts#safePath",

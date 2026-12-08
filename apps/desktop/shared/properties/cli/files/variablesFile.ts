@@ -1,7 +1,7 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
 // `.stacki/variables.json`: which custom properties the variable suggestion dropdowns leave out.
 import { EMPTY_VARIABLE_VISIBILITY, VARIABLE_VISIBILITY_LIMITS, parseVariableVisibility, serializeVariableVisibility } from '../../variableVisibility';
-import { arrayOf, field, literal, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, text, type FileSchema } from './fileSchema';
 
 // The app's custom property rule (`isVariableName`): `--` and at least one more character that is not whitespace, a quote or a CSS delimiter.
 const VARIABLE_NAME = '^--[^\\s"\'`;:{}()<>\\\\/,]+$';

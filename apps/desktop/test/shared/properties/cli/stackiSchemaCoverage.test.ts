@@ -12,7 +12,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { METADATA_FILES } from '#dist/shared/properties/projectMetadata.js';
 import { STACKI_DOMAIN_FOLDERS, STACKI_FILES, STACKI_UNSETTABLE, refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { COMMANDS } from '#dist/shared/properties/cli/stackiCommands.js';
 
 const TEST_LIMITS = { depthMax: 12 } as const;

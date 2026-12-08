@@ -1,4 +1,4 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { canvasScope, pathFor } from '../../shared/canvasPath';
 import { flatten, type ParserNode } from '../source/source';
 import type { usePreview } from '../preview/usePreview';
 import type { ComponentFocus } from './editorNavigation';
@@ -18,7 +18,7 @@ export function previewSelection(preview: ReturnType<typeof usePreview>, file: s
     select(id: string, occurrence = 0) {
       preview.send({
         type: 'studio:scope',
-        scope: isCanvasPage(file) ? '' : file + '|',
+        scope: canvasScope(file),
         focus: focus?.path ?? '',
         occurrence: focus?.occurrence ?? 0,
       });
@@ -30,7 +30,4 @@ export function previewSelection(preview: ReturnType<typeof usePreview>, file: s
       preview.send({ type: 'studio:hover', id: id ? pathFor(id) : '' });
     },
   };
-}
-export function pathFor(id: string) {
-  return id === 'layout' ? '0' : id.replace(/^n/, '');
 }

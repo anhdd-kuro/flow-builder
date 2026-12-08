@@ -15,7 +15,7 @@ import type { Peer } from '../collaboration/presence';
 import { spacingHover } from './spacingHover';
 import { useLiveValue } from '../../../vendor/stacki/src/ui/liveValue';
 import { PreviewOverlays } from '../../../vendor/stacki/src/features/preview/PreviewOverlays';
-import { StudioAppOverlays } from '../apps/StudioApps';
+import { StudioAppOverlays } from '../apps/StudioAppOverlays';
 import { GuideOverlay } from '../../../vendor/stacki/src/features/preview/GuideOverlay';
 import { studioGuideSubject, useColumnGuide, type ShownGuide } from '../../../vendor/stacki/src/features/preview/guideSettings';
 import { outlineInfo, outlineNode } from './outlineInfo';

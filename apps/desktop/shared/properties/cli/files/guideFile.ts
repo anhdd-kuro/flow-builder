@@ -1,20 +1,7 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
 // `.stacki/guide.json`: the column guide drawn over the canvas (visibility, colour, columns, margin, gutter, maximum width).
 import { GUIDE_LIMITS } from '../../guideLimits';
-import {
-  bool,
-  field,
-  integer,
-  literal,
-  numberIn,
-  objectOf,
-  oneOf,
-  text,
-  variantOf,
-  type FieldSchema,
-  type FileSchema,
-  type ValueSchema,
-} from '../stackiSchema';
+import { bool, field, integer, literal, numberIn, objectOf, oneOf, text, variantOf, type FieldSchema, type FileSchema, type ValueSchema } from './fileSchema';
 
 const VARIABLE = '^--[A-Za-z0-9_-]+$';
 

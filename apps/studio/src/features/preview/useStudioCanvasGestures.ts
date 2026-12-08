@@ -22,7 +22,7 @@ import { planCanvasMove, type CanvasMove } from '../../../vendor/stacki/shared/p
 import { parsePageModel } from '#flow-builder/core/page';
 import type { RoleView } from '../../../vendor/stacki/shared/properties/projectRoles';
 import { dropTarget } from '../navigator/dropTarget';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import { flatten, parsePage, type ParserNode, type TreeAction } from '../source/source';
 import type { Component } from '../project/projectClient';
 import { canvasGestures } from '../roles/canvasGestures';

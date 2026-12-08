@@ -49,7 +49,7 @@ import {
   withLevelArrangement,
 } from '#dist/shared/properties/componentCanvas.js';
 import { COMPONENT_CANVAS_FILE_SCHEMA } from '#dist/shared/properties/cli/files/componentCanvasFile.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { validateMetadata } from '#dist/shared/properties/projectMetadata.js';
 
 const button = 'src/components/Button.astro';

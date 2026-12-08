@@ -32,6 +32,7 @@ const output = path.join(directory, 'new-prop-list-image.cjs');
 buildSync({
   stdin: {
     contents: [
+      "export { default as NewPropForm } from './src/features/props/NewPropForm';",
       "export { FieldDataPicker } from './src/features/props/BindingEditors';",
       "export { SourcePicker } from './src/features/props/LoopSourcePicker';",
       "export { default as ListField } from './src/features/props/ListField';",
@@ -117,6 +118,7 @@ function recordingHost(extra = {}) {
     asked,
     host: {
       componentName: 'Card.astro',
+      Form: modules.NewPropForm,
       propKeys: ['title', 'photo', 'hero'],
       restLocal: undefined,
       imageProps: new Map([

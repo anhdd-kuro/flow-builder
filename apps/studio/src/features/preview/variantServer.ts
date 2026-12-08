@@ -1,5 +1,4 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import { randomUUID } from 'node:crypto';
 import type { ViteDevServer, WebSocketClient } from 'vite';
 import { variantScope, type VariantOverride } from './variantRuntime';
@@ -133,7 +132,7 @@ function variantRenderer(scopes: Map<string, VariantOverride>, render: (path: st
       component: request.component,
       prop: request.prop,
       value,
-      target: isCanvasPage(request.file) ? pathFor(request.node) : `${request.file}|${pathFor(request.node)}`,
+      target: canvasPath(request.file, request.node),
     });
     try {
       return await render(request.path, { 'x-studio-variant': token });

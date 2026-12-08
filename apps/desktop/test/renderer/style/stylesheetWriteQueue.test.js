@@ -77,3 +77,22 @@ test('a stale write rejects and the same file can take a later write', async () 
   assert.deepEqual(writes, [change]);
   assert.equal(source, latest);
 });
+
+test('each project stylesheet can have a pending write', async () => {
+  const queue = createStylesheetWriteQueue(async (_document, filePath) => filePath);
+  const paths = Array.from({ length: 1_001 }, (_, index) => `styles/${index}.css`);
+  const written = await Promise.all(paths.map((filePath) => queue.write({}, filePath, 'commit')));
+  assert.deepEqual(written, paths);
+});
+
+test('edits on opposite sides of a queued task run in submission order', async () => {
+  const order = [];
+  const queue = createStylesheetWriteQueue(async (_document, _filePath, mode) => order.push(mode));
+  const document = {};
+  const filePath = 'styles/site.css';
+  const first = queue.write(document, filePath, 'live');
+  const read = queue.afterPending(filePath, async () => order.push('read'));
+  const last = queue.write(document, filePath, 'commit');
+  await Promise.all([first, read, last]);
+  assert.deepEqual(order, ['live', 'read', 'commit']);
+});

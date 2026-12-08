@@ -1,7 +1,7 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
 // `.stacki/breakpoints.json`: Desktop's frame width and the breakpoints the preview bar jumps to (version 4).
 import { BREAKPOINT_DEFAULT_LIST, BREAKPOINT_LIMITS, DESKTOP_DEFAULT, parseBreakpoints, serializeBreakpoints } from '../../projectBreakpoints';
-import { arrayOf, field, literal, numberIn, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, numberIn, objectOf, oneOf, text, type FieldSchema, type FileSchema } from './fileSchema';
 
 const ID_PATTERN = '^[a-z][a-z0-9-]*$';
 

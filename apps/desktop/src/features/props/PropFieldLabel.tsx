@@ -10,7 +10,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { dataPickerPosition } from './dataPickerPosition';
 import { ResetMenu } from '../../ui/ResetLabel';
 import { valueFromParts } from '../../editor/bindings';
-import { BindHandle, FieldDataPicker } from './propBindings';
+import { BindHandle, FieldDataPicker } from './BindingEditors';
 import { acceptsOfField } from './dataPickerAccepts';
 import PropTip from '../../ui/PropTip';
 import { CODE_BRACE_BOX_CLASS, CodeBraceButton } from '../../ui/CodeBraceButton';

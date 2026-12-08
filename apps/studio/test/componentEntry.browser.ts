@@ -3,6 +3,7 @@
 import { chromium, type Page } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { flatten, nodesOf } from '../src/features/source/source';
 import { record, string } from '../src/shared/validation';
 
 const browser = await chromium.launch({
@@ -22,6 +23,8 @@ try {
   await saved(page);
   const originalPage = await readSource(page, 'src/pages/index.astro');
   const originalComponent = await readSource(page, 'src/components/typography/Heading.astro');
+  const headingNode = flatten(nodesOf(originalComponent)).find((node) => node.name === 'Tag');
+  assert.ok(headingNode?.id, 'Heading renders its dynamic Tag element');
   const frameElement = await page.locator('iframe[title="Site preview"]').elementHandle();
   assert.ok(frameElement);
   const preview = page.frameLocator('iframe[title="Site preview"]');
@@ -30,8 +33,7 @@ try {
   page.on('framenavigated', () => navigations++);
   const before = await preview.locator('h1').boundingBox();
   await preview.locator('h1').click();
-  await editFromLabel(page);
-  await selectedHeading(page);
+  await editFromLabel(page, headingNode.id);
   assert.equal(navigations, 0);
   assert.ok(await frameElement.evaluate((element) => element === document.querySelector('iframe[title="Site preview"]')));
   assert.deepEqual(await preview.locator('h1').boundingBox(), before, 'Component entry preserves the viewport');
@@ -48,7 +50,7 @@ try {
     .locator('.structure-node')
     .filter({ has: page.locator('.label', { hasText: /^Heading$/ }) })
     .dblclick();
-  await selectedHeading(page);
+  await selectedHeading(page, headingNode.id);
   assert.equal(navigations, 0, 'Navigator entry keeps the same preview');
   await page.locator('[data-tooltip="Back to page"]').click();
   await saved(page);
@@ -59,8 +61,7 @@ try {
   await headings.nth(1).scrollIntoViewIfNeeded();
   const afterPageChange = navigations;
   await headings.nth(1).click();
-  await editFromLabel(page);
-  await selectedHeading(page);
+  await editFromLabel(page, headingNode.id);
   await assertOutlineOn(page, headings.nth(1));
   assert.equal(navigations, afterPageChange, 'Repeated component entry must not navigate');
   await mkdir('test-results', { recursive: true });
@@ -75,7 +76,7 @@ try {
 async function saved(page: Page) {
   await page.locator('.save-state').filter({ hasText: 'Saved' }).waitFor();
 }
-async function editFromLabel(page: Page) {
+async function editFromLabel(page: Page, headingId: string) {
   const button = page.getByRole('button', { name: 'Edit Heading component', exact: true });
   await button.waitFor();
   const label = page.locator('.node-outline.sel .node-outline-tag').first();
@@ -102,16 +103,13 @@ async function editFromLabel(page: Page) {
   assert.equal(await button.getAttribute('title'), null, 'Use the custom tooltip');
   await label.screenshot({ path: 'test-results/component-label-hover.png' });
   await button.click();
-  await selectedHeading(page);
+  await selectedHeading(page, headingId);
   assert.equal(await page.locator('.node-outline-edit').count(), 0, 'HTML tags have no edit action');
 }
-async function selectedHeading(page: Page) {
+async function selectedHeading(page: Page, headingId: string) {
   await page.locator('.comp-back').filter({ hasText: 'Heading.astro' }).waitFor();
   await saved(page);
-  await page
-    .locator('.structure-node.selected .label')
-    .filter({ hasText: /^heading$/ })
-    .waitFor();
+  await page.locator(`.structure-node.selected[data-node-id="${headingId}"]`).waitFor();
 }
 async function readSource(page: Page, file: string) {
   const result = await page.request.get(new URL('/studio/api/file?file=' + encodeURIComponent(file), page.url()).href);

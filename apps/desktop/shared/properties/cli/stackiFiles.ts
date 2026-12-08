@@ -6,7 +6,7 @@ import { toRecord } from '../../core/record';
 import { err, ok, type Result } from '../../core/result';
 import { validateMetadata, type MetadataKind } from '../projectMetadata';
 import type { CliError } from './stackiOutput';
-import type { DomainFolderEntry, FileSchema, UnsettableEntry } from './stackiSchema';
+import type { DomainFolderEntry, FileSchema, UnsettableEntry } from './files/fileSchema';
 import { AUDITS_FILE } from './files/auditsFile';
 import { APPS_FILE } from './files/appsFile';
 import { APP_SETTINGS_FILE } from './files/appSettingsFile';

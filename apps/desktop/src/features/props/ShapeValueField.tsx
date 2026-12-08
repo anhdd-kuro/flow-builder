@@ -21,7 +21,7 @@ import MoreMenu, { type MenuItem } from '../../ui/MoreMenu';
 import { PlusIcon } from '../../ui/Icons';
 import { reportActionToast } from '../../ui/errorNotices';
 import type { ItemField } from './arrayValue';
-import ListField, { GroupFields } from './ListField';
+import ListField, { GroupFields } from './ListFieldEditor';
 import { inferredField, type ItemShapeField } from './listItemShape';
 import { printLiteral } from './literalValue';
 import { objectGroupText } from './objectGroupValue';
@@ -48,6 +48,7 @@ export function ShapeValueField({ state }: { readonly state: PropControlState })
         <OneItem state={state} fields={view.fields} />
       ) : (
         <ListField
+          Field={state.Field}
           value={view.text}
           itemShape={view.items.length === 0 ? EMPTY_LIST_ITEM : undefined}
           projectPath={state.assetContext?.projectPath}
@@ -97,6 +98,7 @@ function OneItem({ state, fields }: { readonly state: PropControlState; readonly
       {shown.length > 0 && (
         <div className="object-group" role="group" aria-label={state.field.name}>
           <GroupFields
+            Field={state.Field}
             fields={shown}
             shape={shape}
             projectPath={state.assetContext?.projectPath}

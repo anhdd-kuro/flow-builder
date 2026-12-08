@@ -3,7 +3,7 @@
 // component's file. The parser is shared/properties/componentDefaults.ts.
 import { PLATFORM_LIMITS } from '../../../core/limits';
 import { DEFAULT_VALUE_LIMITS } from '../../componentDefaultValues';
-import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FieldSchema, type FileSchema, type ValueSchema } from '../stackiSchema';
+import { arrayOf, field, jsonValue, literal, mapOf, objectOf, text, type FieldSchema, type FileSchema, type ValueSchema } from './fileSchema';
 
 const COMPONENT_PATH = '^(?:src/|node_modules/(?:@[\\w.-]+/)?[\\w.-]+/)[\\w./ -]+\\.astro$';
 // componentFile() in componentDefaults.ts bounds a path at this many characters but keeps the number inline, so it is mirrored here.

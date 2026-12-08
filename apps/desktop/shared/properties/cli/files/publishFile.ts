@@ -4,7 +4,7 @@
 // never stored here: the parser refuses a githubAccount that is not a username, and no key of this file carries a secret, so nothing
 // is listed as unsettable. Credentials live outside the project.
 import { PUBLISH_LIMITS, parsePublishConfig, type PublishConfig } from '../../publishConfig';
-import { arrayOf, field, literal, objectOf, oneOf, text, variantOf, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, oneOf, text, variantOf, type FileSchema } from './fileSchema';
 
 // The parser's own patterns (shared/properties/publishConfig.ts), restated so a registry check refuses what the parser refuses.
 const IDENTIFIER = '^[a-zA-Z0-9][a-zA-Z0-9_:.-]*$';

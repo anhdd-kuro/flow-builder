@@ -2,7 +2,7 @@
 // `.stacki/formatting.json`: the project's formatter choice (docs/formatting.md). Format on save is the person's app
 // preference, not the project's, so it is not here.
 import { FORMATTER_CHOICES, FORMATTING_FILE as FORMATTING_PATH } from '../../formatting/formattingSetting';
-import { field, literal, oneOf, type FileSchema } from '../stackiSchema';
+import { field, literal, oneOf, type FileSchema } from './fileSchema';
 
 export const FORMATTING_FILE: FileSchema = {
   id: 'formatting',

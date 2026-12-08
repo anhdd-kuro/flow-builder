@@ -45,6 +45,7 @@ function verifyStudio(root: string): number {
   const compiler = dependency('typescript/bin/tsc');
   const commands: readonly (readonly string[])[] = [
     [tsx, 'scripts/assemble.ts'],
+    [path.join(import.meta.dirname, 'runtimeImportCycles.mts')],
     [compiler, '--noEmit'],
     [compiler, '-p', 'tsconfig.worker.json'],
     [dependency('eslint/bin/eslint.js'), '--max-warnings', '0', '.'],

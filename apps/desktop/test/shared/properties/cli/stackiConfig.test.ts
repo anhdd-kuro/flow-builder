@@ -48,6 +48,7 @@ test('each rule refuses with its own code', () => {
   expectCode(run({ kind: 'set', path: path('settings.opacity'), value: 5 }), 'invalid-value');
   expectCode(run({ kind: 'set', path: path('settings.columns'), value: { kind: 'count', count: 99 } }), 'invalid-value');
   expectCode(run({ kind: 'set', path: path('settings.columns'), value: { kind: 'count', count: 4, extra: 1 } }), 'invalid-value');
+  expectCode(run({ kind: 'set', path: path('settings.columns'), value: { kind: 'count', count: 4, toString: 1 } }), 'invalid-value');
   expectCode(run({ kind: 'unset', path: path('settings.visible') }), 'required');
   expectCode(run({ kind: 'unset', path: path('settings.margin') }), 'missing');
   expectCode(run({ kind: 'set', path: path('legacyKey'), value: 1 }), 'unknown-key');

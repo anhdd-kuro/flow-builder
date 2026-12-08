@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { BREAKPOINT_SYNC_FILE } from '#dist/shared/properties/cli/files/breakpointSyncFile.js';
 
 const schema = { kind: 'object', fields: BREAKPOINT_SYNC_FILE.fields } as const;

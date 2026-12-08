@@ -1,7 +1,6 @@
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import { useLayoutEffect, useRef } from 'react';
 import { flatten, type ParserNode } from '../source/source';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import type { usePreview } from './usePreview';
 import { hasOnlyLiteralTextChanges, type TextSnapshot } from './liveTextChanges';
 // The server still owns rendering. Literal text can reach the existing text
@@ -30,7 +29,7 @@ export function useLiveText(file: string, source: string, nodes: readonly Parser
         node.kind === 'text' && node.id && before[index]?.value !== node.value
           ? [
               {
-                path: (isCanvasPage(file) ? '' : file + '|') + pathFor(node.id),
+                path: canvasPath(file, node.id),
                 text: node.value,
                 before: before[index]?.value ?? '',
                 parent: soleTextParent(after, node.id, file),
@@ -47,5 +46,5 @@ export function useLiveText(file: string, source: string, nodes: readonly Parser
 
 function soleTextParent(nodes: readonly ParserNode[], id: string, file: string) {
   const parent = nodes.find((parent) => parent.children?.length === 1 && parent.children[0]?.id === id);
-  return parent?.id ? (isCanvasPage(file) ? '' : file + '|') + pathFor(parent.id) : '';
+  return parent?.id ? canvasPath(file, parent.id) : '';
 }

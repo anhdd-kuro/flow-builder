@@ -110,7 +110,7 @@ function PropFieldControls({ state }: { readonly state: PropState }) {
       <PropFieldPicker state={state} />
     </>
   );
-  const view = { ...state, pill, menu, label };
+  const view = { ...state, Field: PropField, pill, menu, label };
   // What a required field is missing is said by its marker's tooltip (PropFieldPill), not by a line under it.
   return propFieldControl(view);
 }

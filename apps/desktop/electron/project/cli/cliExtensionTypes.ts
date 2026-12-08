@@ -2,7 +2,7 @@
 // role may see, for the row of one command, and for the handler that plans it. Core never imports app code; apps never replace core rows.
 import type { CommandSpec } from '../../../shared/properties/cli/stackiCommands';
 import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 import type { Handler } from './cliCommands';
 import type { RoleContext } from './cliRole';
 

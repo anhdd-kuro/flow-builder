@@ -4,7 +4,7 @@
 // trash, and add by its member types — a group or text added blank, an image
 // or file uploaded, a reference picked. Each added item gets the `_key` the CMS
 // tells array items apart by; an item keeps its key through every edit.
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { assert } from '../../../shared/core/assert';
 import {
   isLocked,
@@ -33,11 +33,10 @@ import type { RemoteText } from './remoteTime';
 import { SanityTypeIcon, typeIcons } from './SanityTypeIcon';
 import { pointingAt } from './RemoteAssetInput';
 import { hasReferenceImage, ReferenceIcon, ReferenceImage, referenceTitle, useReferenceOptions } from './RemoteReferenceInput';
-import { RemoteValueEditor, type RemoteValueProps } from './RemoteValueEditor';
-import { RemoteRichField } from './RemoteField';
+import type { RemoteValueProps } from './RemoteValueEditor';
 import { fieldTitle, remoteKey } from './remoteValues';
 
-type ListProps = RemoteValueProps & { readonly of: readonly RemoteType[] };
+type ListProps = RemoteValueProps & { readonly of: readonly RemoteType[]; readonly ItemEditor: ComponentType<RemoteValueProps> };
 
 const PLAIN: ReadonlySet<RemoteType['kind']> = new Set(['string', 'number']);
 
@@ -195,20 +194,7 @@ function ItemRow(
       </div>
       {shape === 'opens' && props.open && (
         <div className="remote-cms-list-body">
-          {member.kind === 'richText' ? (
-            // A rich text item has no field of its own to put its `{}` on, so it gets one.
-            <RemoteRichField
-              name={props.label}
-              help=""
-              icon={<Icon size={12} />}
-              type={member}
-              value={props.item}
-              context={context}
-              onChange={props.onItemChange}
-            />
-          ) : (
-            <RemoteValueEditor type={bodyType(member, props.item)} label={props.label} value={props.item} context={context} onChange={props.onItemChange} />
-          )}
+          <props.ItemEditor type={bodyType(member, props.item)} label={props.label} value={props.item} context={context} onChange={props.onItemChange} />
         </div>
       )}
     </div>
@@ -288,12 +274,12 @@ function InlineItemEditor(
   const { member, item } = props;
   const only = member.kind === 'object' ? member.fields[0] : undefined;
   if (only === undefined) {
-    return <RemoteValueEditor type={member} label={props.label} value={item} context={props.context} onChange={props.onItemChange} />;
+    return <props.ItemEditor type={member} label={props.label} value={item} context={props.context} onChange={props.onItemChange} />;
   }
   const object = remoteObject(item) ?? {};
   const rest = Object.fromEntries(Object.entries(object).filter(([key]) => key !== only.name));
   return (
-    <RemoteValueEditor
+    <props.ItemEditor
       type={only.type}
       label={fieldTitle(only)}
       value={object[only.name]}

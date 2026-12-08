@@ -39,6 +39,7 @@ Commands for people and agents:
 - `pnpm typecheck` — checks the Desktop renderer, scripts, contracts, Electron, preload and preview
   compiler configurations with separate incremental caches. The broad root program alone
   cannot catch differences in the build targets' library and module settings.
+- `pnpm check:cycles` assembles Studio and checks runtime imports in Desktop, Studio, its generated vendor tree and workspace package sources. The same scan runs in the Studio static checks and the CI policy job. It follows literal imports, re-exports and CommonJS loads with TypeScript module resolution. The Desktop renderer, compiled Desktop modules and assembled Studio have independent graphs. For build targets that erase types, the scanner reads emitted JavaScript. A re-export of a type declared outside its compilation group can retain a conservative edge until it is written as `export type`.
 - `pnpm check:policy` — the repository policy scan.
 - `pnpm lint`, `pnpm typecheck`, `pnpm format` — the individual tools.
 - Files this clone hides from git for itself (`.git/info/exclude`, the global excludes file; a
@@ -139,7 +140,7 @@ an allow (`withRootAsDot` in `scripts/agent/core.mts`; issue #78).
 | 15 | Performance | review |
 | 16 | File order | review |
 | 16 | Renderer layers and feature edges; main-process and contract areas | lint: `stacki/source-layers` (`SOURCE_LAYERS`, `ELECTRON_AREAS`, `SHARED_AREAS` in `eslint.config.mjs`) |
-| 16 | Small, compartmentalized features: `src/app` reaching into a feature's internals, Studio's features, import cycles | review only: no check yet (`src/app` imports 395 feature-internal files, and Studio has no layer rule); `docs/engineering-plan.md` stages the checks |
+| 16 | Small, compartmentalized features: `src/app` reaching into a feature's internals, Studio's features, import cycles | `pnpm check:cycles` rejects runtime import cycles. App imports of feature internals and Studio feature layers remain under review (`docs/engineering-plan.md`). |
 | 10, 16 | Sizes: no quota on lines per file or function, files per folder, or modules in a graph | none, on purpose (AGENTS.md §10, §16). Scanners in tools and tests carry runaway guards far above the tree. Real limits stay checked: the Studio release's files and bytes (`studio/test/releaseSize.test.ts`, what installed clients accept), each Studio asset (`studio/scripts/assetSizes.ts`, Cloudflare's per-file limit), and the app UI kit script (`scripts/build/appUiKitSource.mts`, `test/renderer/apps/appUiKitGraph.test.js`) |
 | 12, 16 | Layout names: camelCase folders and modules, PascalCase components, unique per root | scan: `layout-name`, `layout-unique` |
 | 13, 16 | Tests mirror the source: suites in `test/<root>/<area>/`, helpers in `test/helpers/` | scan: `test-layout`, `test-mirror` |

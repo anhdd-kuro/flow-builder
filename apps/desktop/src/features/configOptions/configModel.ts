@@ -11,8 +11,8 @@ import { CONFIG_GROUP_WORDS } from '../../../shared/properties/configOptions/con
 import { CONFIG_SCREEN_OPTIONS, CONFIG_SECTIONS } from '../../../shared/properties/configOptions/configSections';
 import { CONFIG_OPTIONS, supportedOn, type ConfigOption } from '../../../shared/properties/configOptions/configCatalog';
 import type { ConfigOptionsState, OptionView } from '../../../shared/properties/configOptions/configOptionsContract';
-import { homeOfAstroOption, isConfigHomed, type SettingPanel } from '../../../shared/properties/settingHomes';
-import type { ConfigOtherView } from '../../lib/configOptionsHost';
+import { homeOfAstroOption, isConfigHomed } from '../../../shared/properties/settingHomes';
+import { viewOfHome, type ConfigOtherView } from '../../lib/configOptionsHost';
 import type { Translator } from '../../lib/i18n/localeContext';
 import { settingsMatch } from '../../ui/settingsList/settingsQuery';
 import { optionLabel } from './configText';
@@ -105,31 +105,6 @@ export function allRowsById(state: ConfigOptionsState): ReadonlyMap<string, Conf
 export interface ConfigElsewhereResult {
   readonly option: ConfigOption;
   readonly home: ConfigOtherView;
-}
-
-/** The Settings view of a panel that owns astro.config options. */
-export function viewOfHome(panel: SettingPanel): ConfigOtherView {
-  switch (panel) {
-    case 'fonts':
-    case 'redirects':
-    case 'packages':
-    case 'sitemap':
-    case 'secrets':
-      return panel;
-    case 'config':
-    case 'mcp':
-    case 'instructions':
-    case 'agents':
-    case 'robots':
-    case 'publishing':
-    case 'pageSettings':
-    case 'appSettings':
-      throw new Error(`Assertion failed: ${panel} owns no astro.config option Config links to`);
-    default: {
-      const exhaustive: never = panel;
-      return exhaustive;
-    }
-  }
 }
 
 /** What "Find a setting" finds among the options other panels own; "Changed" lists only Config's own. */

@@ -8,6 +8,7 @@
 import { useMemo } from 'react';
 import { useTranslate } from '../../../vendor/stacki/src/lib/i18n/useTranslate';
 import type { PropsPanelProps } from '../../../vendor/stacki/src/features/props/propsPanelTypes';
+import NewPropForm from '../../../vendor/stacki/src/features/props/NewPropForm';
 import type { NewPropHost } from '../../../vendor/stacki/src/features/props/newPropModel';
 import { componentsOfferedTo } from '../../../vendor/stacki/src/features/palette/componentVisibility';
 import { useListProps } from '../../../vendor/stacki/src/app/state/useListProps';
@@ -148,5 +149,5 @@ export function useStructureSettings(input: StructureInput): { readonly handlers
   };
   const declared = project.components.find((entry) => entry.file === file)?.fields.map((field) => field.name) ?? [];
   const newProp = newPropHost(file, source, declared, write);
-  return { handlers, newProp };
+  return { handlers, newProp: newProp === undefined ? undefined : { ...newProp, Form: NewPropForm } };
 }

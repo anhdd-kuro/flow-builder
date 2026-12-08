@@ -7,7 +7,7 @@ import {
   parseBreakpointSyncRecord,
   serializeBreakpointSyncRecord,
 } from '../../breakpointSyncRecord';
-import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from './fileSchema';
 
 // A project-relative path with `/` separators that stays inside the project (`isProjectPath`): no leading slash, no
 // backslash, no NUL, no empty, `.` or `..` segment.

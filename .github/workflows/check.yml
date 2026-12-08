@@ -50,6 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run format:check
       - run: pnpm run check:policy
+      - run: pnpm run check:cycles
       - run: node --experimental-strip-types apps/desktop/scripts/release/windowsRiskScan.mts
       - run: pnpm run typecheck
 

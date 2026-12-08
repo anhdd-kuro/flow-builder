@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toRecord } from '#dist/shared/core/record.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { BREAKPOINTS_FILE } from '#dist/shared/properties/cli/files/breakpointsFile.js';
 
 // JSON.parse answers any; bound to unknown so the checks below narrow it.

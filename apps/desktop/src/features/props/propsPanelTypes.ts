@@ -14,7 +14,7 @@ import type { FieldDefinition, PropValues } from './propRules';
 import type { SetProp, SetProps } from './propAttributes';
 import type { Rename, SetText, TagOption, TagFieldProps } from './propNodeEditors';
 import type { VariableRename } from '../../../shared/engine/variableRename';
-import type { SourceContext } from './propBindings';
+import type { SourceContext } from './bindingTypes';
 import type { RichContext, InlineNode } from './RichContent';
 import type { InlineCandidate } from './richContentModel';
 import type { PropFieldProvenance } from './propFieldExtras';

@@ -47,7 +47,7 @@ import MultiSelect from '../../ui/MultiSelect';
 import { BranchIcon, CloseIcon, CodeIcon, SyncIcon, CornerIcon, DragIcon, PlusIcon, TrashIcon, UnlinkIcon } from '../../ui/Icons';
 import { BindHandle, FieldDataPicker } from './BindingEditors';
 import type { FieldPickerAt, InsertAPI } from './bindingTypes';
-import { BindField } from './propBindings';
+import { BindField } from './BindField';
 import { ConditionCodeBox, ConditionCodeToggle } from './ConditionCodeToggle';
 import RichPreview, { hasRichMarkup } from '../../ui/richPreview/RichPreview';
 import { appliedCode, CONTROLS_DECISION, decideConditionView, type ConditionView } from './conditionViewDecision';

@@ -53,7 +53,9 @@ try {
   await first.getByPlaceholder('Search items').fill('Shared');
   assert.equal(await first.locator('.cms-item').count(), 1);
   await first.getByPlaceholder('Search items').fill('');
-  await first.locator('.cms-collection.on').locator('[data-tooltip*="Collection settings"]').click();
+  const selectedCollection = first.locator('.cms-collection.on');
+  await selectedCollection.hover();
+  await selectedCollection.getByRole('button', { name: 'Collection settings', exact: true }).click();
   await first.getByRole('button', { name: 'Add field', exact: true }).first().click();
   await first
     .getByRole('button')
@@ -105,6 +107,6 @@ async function openCollection(page: Page) {
 function field(page: Page, label: string) {
   return page
     .locator('.cms-field')
-    .filter({ has: page.locator('.cms-field-head label', { hasText: new RegExp(`^${label}$`) }) })
+    .filter({ has: page.getByText(label, { exact: true }) })
     .first();
 }

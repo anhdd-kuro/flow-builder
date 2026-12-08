@@ -34,6 +34,7 @@ const output = path.join(directory, 'picker-prop-settings.cjs');
 buildSync({
   stdin: {
     contents: [
+      "export { default as NewPropForm } from './src/features/props/NewPropForm';",
       "export { FieldDataPicker } from './src/features/props/BindingEditors';",
       "export { default as DataPicker } from './src/features/props/DataPicker';",
       "export { SourcePicker } from './src/features/props/LoopSourcePicker';",
@@ -676,7 +677,13 @@ test('the field picker and a host without the callback show no gear', async () =
   await clear();
 
   // The bind dot's picker, on a component whose host offers no settings.
-  const host = { componentName: 'PricingCard.astro', propKeys: ['features', 'heading'], restLocal: undefined, create: () => ({ ok: true, value: 'x' }) };
+  const host = {
+    Form: modules.NewPropForm,
+    componentName: 'PricingCard.astro',
+    propKeys: ['features', 'heading'],
+    restLocal: undefined,
+    create: () => ({ ok: true, value: 'x' }),
+  };
   await draw(
     React.createElement(modules.FieldDataPicker, {
       pos: { left: 0, top: 0, width: 300 },
@@ -696,6 +703,7 @@ test('the bind dot’s picker offers the gear, and still fits rows to the field'
   const { saver } = project();
   const host = {
     componentName: 'PricingCard.astro',
+    Form: modules.NewPropForm,
     propKeys: ['features', 'heading'],
     restLocal: undefined,
     create: () => ({ ok: true, value: 'x' }),
@@ -723,6 +731,7 @@ test('the Source menu offers the gear on a List prop, never on a frontmatter lis
   const { saver } = project();
   const host = {
     componentName: 'PricingCard.astro',
+    Form: modules.NewPropForm,
     propKeys: ['features'],
     restLocal: undefined,
     create: () => ({ ok: true, value: 'x' }),

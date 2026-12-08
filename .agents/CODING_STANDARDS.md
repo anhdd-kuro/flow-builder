@@ -485,10 +485,10 @@ What holds this today, and what does not yet:
 - `stacki/source-layers` (`eslint.config.mjs`) holds Desktop's renderer layers
   (`lib → ipc → editor → ui → features → app`), feature-to-feature imports
   (only along the listed `featureEdges`), and the Electron and `shared/` areas.
+- `pnpm check:cycles` rejects runtime import cycles in Desktop, the assembled Studio and workspace package sources.
 - Not yet held: `src/app` may import any file inside any feature, a feature's
   internals are not separated from its entry files, Studio
-  (`apps/studio/eslint.config.ts`) has no layer or feature rule, and nothing checks
-  for import cycles. `docs/engineering-plan.md` stages a check for each, with a
+  (`apps/studio/eslint.config.ts`) has no layer or feature rule. `docs/engineering-plan.md` stages a check for each, with a
   baseline that may only shrink.
 
 ### 17. Dependencies and tooling — a small, sharp toolbox

@@ -1,3 +1,4 @@
+import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import { spacingHover } from '../preview/spacingHover';
 import { LockedSettings } from './LockedSettings';
 import { useEffect, useMemo } from 'react';
@@ -14,7 +15,7 @@ import { addStyleClass, removeStyleClass } from './styleClassEdit';
 import { addStyleBlockSource } from './styleBlockEdit';
 import type { ParserNode } from '../source/source';
 import type { OutlineState } from '../preview/outlineState';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import type { LengthUnit } from '../../../vendor/stacki/shared/properties/lengthUnit';
 
 export function StyleSettings({
@@ -44,8 +45,7 @@ export function StyleSettings({
   const canEditCode = useCodeAccess();
   useEffect(() => () => spacingHover.set(undefined), []);
   const model = useMemo(() => ({ nodes: parsePageTree(nodes) }), [nodes]);
-  const prefix = document.file.startsWith('src/pages/') ? '' : document.file + '|';
-  const path = prefix + pathFor(selected);
+  const path = canvasPath(document.file, selected);
   const notice = document.selectionNotice;
   if (notice === undefined && stylex !== undefined) {
     return (
@@ -64,13 +64,13 @@ export function StyleSettings({
         node={{ id: selected }}
         device={device}
         openFilePath={document.file}
-        openFileKind={document.file.startsWith('src/pages/') ? 'page' : 'component'}
+        openFileKind={isCanvasPage(document.file) ? 'page' : 'component'}
         projectClasses={classes}
         lengthUnit={lengthUnit}
         renderedClasses={preview.selected?.id === path ? preview.classes[path]?.[preview.selected.occurrence ?? 0] : []}
         historyTick={document.revision}
         onSelectNode={select}
-        pathOf={(id) => prefix + pathFor(id)}
+        pathOf={(id) => canvasPath(document.file, id)}
         onWriteStyleNode={(target, css) => {
           if (target.filePath && target.filePath !== document.file) {
             return false;

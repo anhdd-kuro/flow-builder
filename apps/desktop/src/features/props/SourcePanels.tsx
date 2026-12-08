@@ -3,7 +3,7 @@
 // branches, raw markup and text (PropsPanel.tsx).
 
 import type { Attr } from '../../../shared/page/pageNode';
-import type { SourceContext } from './propBindings';
+import type { SourceContext } from './bindingTypes';
 import { resolveAssetImport, readAssetDimensions } from '../../ipc/assetBridge';
 import { MapEditor } from './propNodeEditors';
 import { assetImportOf } from './PropField';

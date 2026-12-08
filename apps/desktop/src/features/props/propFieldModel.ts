@@ -15,7 +15,7 @@ import type { PageText } from '../../../shared/properties/pageText';
 import type { FieldDefinition, PropValues } from './propRules';
 import type { RichContext } from './RichContent';
 import type { ClassListOffer } from './classListProp';
-import type { SourceContext, ValueChange, FieldPosition, FieldPickerAt, InsertAPI } from './propBindings';
+import type { SourceContext, ValueChange, FieldPosition, FieldPickerAt, InsertAPI } from './bindingTypes';
 import type { AssetDimensions } from '../../ui/AssetThumb';
 import type { AltPick, PickedAsset } from '../../ui/AssetField';
 import { assert } from '../../../shared/core/assert';
@@ -495,6 +495,7 @@ export function propFieldActions(state: ReturnType<typeof usePropFieldModel>) {
 }
 export type PropState = ReturnType<typeof usePropField>;
 export type PropControlState = PropState & {
+  readonly Field: React.ComponentType<PropFieldProps>;
   readonly label: React.ReactNode;
   readonly pill: React.ReactNode;
   readonly menu: React.ReactNode;

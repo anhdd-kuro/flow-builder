@@ -8,8 +8,8 @@
 // refuses a key that is not listed here, then asks the real parser to accept the finished file. A coverage test
 // (test/shared/properties/cli/stackiSchemaCoverage.test.ts) reads each parser's source and fails when the parser
 // reads a key that this registry does not list, so adding a setting to the app without CLI coverage breaks the build.
-import { assert } from '../../core/assert';
-import { toArray, toRecord } from '../../core/record';
+import { assert } from '../../../core/assert';
+import { toArray, toRecord } from '../../../core/record';
 
 export const SCHEMA_LIMITS = {
   /** Keys one object schema lists: a settings file is hand-written, not a data table. */
@@ -244,7 +244,7 @@ function checkObject(fields: Readonly<Record<string, FieldSchema>>, value: unkno
     return `${where}: expected an object`;
   }
   for (const [key, entry] of Object.entries(source)) {
-    const known = fields[key];
+    const known = Object.hasOwn(fields, key) ? fields[key] : undefined;
     if (known === undefined || known.legacy === true) {
       return `${where}.${key}: unknown key (known: ${settableKeys(fields).join(', ')})`;
     }
@@ -254,7 +254,7 @@ function checkObject(fields: Readonly<Record<string, FieldSchema>>, value: unkno
     }
   }
   for (const [key, entry] of Object.entries(fields)) {
-    if (entry.required && source[key] === undefined) {
+    if (entry.required && !Object.hasOwn(source, key)) {
       return `${where}.${key}: required`;
     }
   }

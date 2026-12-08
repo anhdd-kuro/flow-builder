@@ -3,7 +3,7 @@
 // Secret settings are never in this file: the app seals them in the keychain or a vault outside the project, and the CLI never touches them.
 import { APP_LIMITS, parseAppId } from '../../apps';
 import { APP_SETTINGS_FILE as APP_SETTINGS_PATH, APP_SETTINGS_LIMITS, parseAppSettingsFileSource, serializeAppSettingsFile } from '../../appSettings';
-import { field, literal, mapOf, text, type FileSchema } from '../stackiSchema';
+import { field, literal, mapOf, text, type FileSchema } from './fileSchema';
 
 const APP_ID = '^[a-z0-9][a-z0-9._-]*$';
 const SETTING_ID = '^[a-z][a-z0-9_-]*$';

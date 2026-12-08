@@ -32,6 +32,7 @@ const output = path.join(directory, 'new-prop-picker.cjs');
 buildSync({
   stdin: {
     contents: [
+      "export { default as NewPropForm } from './src/features/props/NewPropForm';",
       "export { AttributesSection } from './src/features/props/propAttributes';",
       "export { newPropGesture } from './src/app/model/newPropGesture';",
       "export { nodeGesture, propsGesture, sequence } from './src/editor/editGestures';",
@@ -173,6 +174,7 @@ test('in a component: fitting props, CMS data, and a new prop bound in one undo 
   let sent;
   const host = {
     componentName: 'Button.astro',
+    Form: modules.NewPropForm,
     propKeys: ['title', 'count', 'shown'],
     restLocal: undefined,
     create: (declaration) => {
@@ -271,6 +273,7 @@ test('an attributes prop: the header’s purple + makes it in one press, the ele
   let held;
   const host = {
     componentName: 'Button.astro',
+    Form: modules.NewPropForm,
     propKeys: ['title', 'count', 'shown'],
     restLocal: undefined,
     create: (declaration) => {

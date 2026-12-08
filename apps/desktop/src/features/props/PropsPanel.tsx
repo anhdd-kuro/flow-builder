@@ -29,7 +29,7 @@ import { ElementContent, ElementLooseText, ElementSchemaFields, ElementExtraFiel
 
 export { type PropsPanelProps } from './propsPanelTypes';
 
-export { BindField } from './propBindings';
+export { BindField } from './BindField';
 
 export default function PropsPanel(props: PropsPanelProps) {
   // Held union values survive selections of text, loops, and other special nodes.

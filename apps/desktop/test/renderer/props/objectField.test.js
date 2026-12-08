@@ -75,7 +75,10 @@ const check = (what, condition, detail) => {
 
   // --- and what the control does with them --------------------------------------
   const entry = path.join(buildDirectory, 'object-field.entry.jsx');
-  fs.writeFileSync(entry, `export { default as ObjectField } from ${JSON.stringify(repoPath('src/features/props/ObjectField.tsx'))};\n`);
+  fs.writeFileSync(
+    entry,
+    `export { default as ObjectField } from ${JSON.stringify(repoPath('src/features/props/ObjectField.tsx'))};\nexport { default as Field } from ${JSON.stringify(repoPath('src/features/props/PropField.tsx'))};\n`,
+  );
   const bundle = path.join(buildDirectory, 'object-field.bundle.js');
   await esbuild.build({
     entryPoints: [entry],
@@ -104,7 +107,7 @@ const check = (what, condition, detail) => {
   const React = require('react');
   const { createRoot } = require('react-dom/client');
   const { act } = React;
-  const { ObjectField } = require(bundle);
+  const { ObjectField, Field } = require(bundle);
 
   const host = document.createElement('div');
   document.getElementById('root').appendChild(host);
@@ -118,6 +121,7 @@ const check = (what, condition, detail) => {
     await act(async () => {
       root.render(
         React.createElement(ObjectField, {
+          Field,
           value: current,
           onChange: (text, now) => {
             wrote.push(text);

@@ -8,7 +8,7 @@
 import { assert } from '../../../core/assert';
 import { toRecord } from '../../../core/record';
 import { APP_LIMITS } from '../../apps';
-import { bool, field, literal, mapOf, objectOf, text, type FileSchema } from '../stackiSchema';
+import { bool, field, literal, mapOf, objectOf, text, type FileSchema } from './fileSchema';
 
 export const CLI_SETTINGS_FILE = '.stacki/cli.json';
 

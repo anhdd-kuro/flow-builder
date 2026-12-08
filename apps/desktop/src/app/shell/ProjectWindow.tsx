@@ -14,6 +14,7 @@ import { canvasPageOf } from '../../editor/pageState';
 import { readPropsDestructure } from '../../editor/loopProps';
 import { loopSelectionOf, steppedLoopIndex } from '../../editor/loopSelection';
 import { readRestBinding } from '../../editor/propDeclaration';
+import NewPropForm from '../../features/props/NewPropForm';
 import { imagePropsOf, propKeysByLocal, type NewPropHost, type PropSettingsOffer } from '../../features/props/newPropModel';
 import PropertySettingsDialog from '../../features/componentProperties/PropertySettingsDialog';
 import { shownPickerCollections } from '../state/projectSources';
@@ -187,6 +188,7 @@ function newPropHostOf(
   const projectPath = app.project?.path;
   const restLocal = readRestBinding(frontmatter)?.local;
   return {
+    Form: NewPropForm,
     componentName: page.path.split(/[\\/]/).pop() ?? page.path,
     propKeys: [...keys],
     restLocal,

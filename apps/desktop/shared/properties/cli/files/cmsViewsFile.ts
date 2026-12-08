@@ -10,7 +10,7 @@ import {
   serializeCmsViews,
 } from '../../cmsViews';
 import { parseCmsViews } from '../../cmsViewsParse';
-import { arrayOf, field, integer, literal, mapOf, objectOf, oneOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, integer, literal, mapOf, objectOf, oneOf, text, type FieldSchema, type FileSchema } from './fileSchema';
 
 const fieldKey = text(CMS_VIEWS_LIMITS.fieldKeyCharsMax, { charsMin: 1 });
 const fieldKeys = (description: string): FieldSchema => field(arrayOf(fieldKey, CMS_VIEWS_LIMITS.fieldsMax, { unique: true }), description, { required: true });

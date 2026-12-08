@@ -9,14 +9,13 @@ import {
 } from '../../../vendor/stacki/src/app/model/canvasBoundText';
 import { canvasPropEdits, type ComponentSource } from '../../../vendor/stacki/src/app/model/canvasPropText';
 import { canvasTextFormatter } from '../../../vendor/stacki/src/app/model/canvasTextFormat';
-import { isCanvasPage } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import type { ScanComponent } from '../../../vendor/stacki/shared/properties/projectScan';
 import type { Attr } from '#flow-builder/core/page';
 import type { CanvasTextDocument } from '../../../vendor/stacki/src/features/preview/useCanvasText';
 import { reportErrorToast } from '../../../vendor/stacki/src/ui/errorNotices';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { applyEdits, parsePage, type ParserNode } from '../source/source';
-import { pathFor } from '../project/previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 import { request, type Component } from '../project/projectClient';
 import { record, string } from '../../shared/validation';
 import { inlineContentEdit, setAttributes } from '../settings/settingsEdits';
@@ -55,7 +54,7 @@ export function studioCanvasText(
     undo: translate('preview.text.source.undo'),
     sourceChanged: translate('preview.text.sourceChanged'),
   };
-  const pathOf = (id: string) => (isCanvasPage(file) ? '' : file + '|') + pathFor(id);
+  const pathOf = (id: string) => canvasPath(file, id);
   return {
     file,
     source,

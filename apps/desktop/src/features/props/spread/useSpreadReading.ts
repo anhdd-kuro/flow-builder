@@ -5,7 +5,7 @@
 import { useMemo } from 'react';
 import { readSpreads, type SpreadNode, type SpreadReading, type SpreadScopeInput } from '../../../editor/spread/spreadFields';
 import type { RichContext } from '../RichContent';
-import type { SourceContext } from '../propBindings';
+import type { SourceContext } from '../bindingTypes';
 
 export function spreadScopeOf(context: RichContext | undefined, source: SourceContext | undefined): SpreadScopeInput {
   if (context !== undefined) {

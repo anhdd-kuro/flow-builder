@@ -251,7 +251,7 @@ const check = (what, condition, detail) => {
   }
 
   // --- the rule, where it lives ---------------------------------------------------
-  const panel = fs.readFileSync(repoPath('src/features/props/propBindings.tsx'), 'utf8');
+  const panel = fs.readFileSync(repoPath('src/features/props/BindField.tsx'), 'utf8');
   check('a code prop is written as an expression', /field\?\.type === 'code' \|\|/.test(panel), 'nothing marks an array prop as written-as-code');
   check(
     'and its parts join as code rather than into a template',

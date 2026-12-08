@@ -369,7 +369,7 @@ const check = (what, condition, detail) => {
   check('removing it restores the file', astro.serializePage(reparsed) === baseline, astro.serializePage(reparsed));
 
   // The field really draws them, and pressing one repoints that hole alone.
-  const panel = require('fs').readFileSync(repoPath('src/features/props/propBindings.tsx'), 'utf8');
+  const panel = require('fs').readFileSync(repoPath('src/features/props/BindField.tsx'), 'utf8');
   // The holes are half of it now: the field also chips a value the code names
   // outright (`variantClasses` in a class list), so what it marks is the union.
   check('the code field marks its holes', /const holes = templateHoles\(text\)/.test(panel));

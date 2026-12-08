@@ -10,6 +10,7 @@
     "typecheck": "pnpm --dir apps/desktop run typecheck",
     "format": "pnpm --dir apps/desktop run format",
     "format:check": "pnpm --dir apps/desktop run format:check",
+    "check:cycles": "pnpm --dir apps/studio run assemble && node apps/desktop/scripts/policy/runtimeImportCycles.mts",
     "check:policy": "pnpm --dir apps/desktop run check:policy",
     "check:changed": "pnpm --dir apps/desktop run check:changed",
     "check:local": "pnpm --dir apps/desktop run check:local",

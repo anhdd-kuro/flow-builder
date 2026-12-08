@@ -1,11 +1,9 @@
-import { writeFileSync, mkdirSync, rmSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { rmSync } from 'node:fs';
 import type { IpcChannel, IpcPayloads } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
 import { parseIpcPayload } from '../../../vendor/stacki/shared/ipc/ipcPayloads';
 import type { IpcResults } from '../../../vendor/stacki/shared/ipc/ipcResults';
 import { registerCmsHandlers } from '../../../vendor/stacki/electron/handlers/cmsHandlers';
 import { registerContentHandlers } from '../../../vendor/stacki/electron/handlers/contentHandlers';
-import { savedSource } from '../../shared/dataFileRefusal';
 
 export interface MainHost {
   readonly ipcMain: {
@@ -35,15 +33,4 @@ export function cmsHandlers() {
   // Studio's dev server is not Desktop's DevServers; it has no restart here.
   registerContentHandlers(host, { restartForNewContentConfig: async () => false });
   return handlers;
-}
-// Only imported by the upstream engine running in an isolated staging directory.
-export function writeProjectText(file: string, text: string, expectedSource?: string) {
-  if (expectedSource !== undefined && readFileSync(file, 'utf8') !== expectedSource) {
-    throw new Error('Content changed before it could be saved');
-  }
-  writeFileSync(file, savedSource(file, text), 'utf8');
-}
-export function createProjectText(file: string, text: string) {
-  mkdirSync(path.dirname(file), { recursive: true });
-  writeFileSync(file, savedSource(file, text), { encoding: 'utf8', flag: 'wx' });
 }

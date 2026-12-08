@@ -1,6 +1,6 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
 // The generic key-level edit behind `stacki config get|set|unset|add|remove`: a pure function from a parsed `.stacki` document
-// and one operation to the next document, judged by the file's key registry (stackiSchema.ts).
+// and one operation to the next document, judged by the file's key registry (files/fileSchema.ts).
 //
 // Why pure and registry-judged: every settable key of every file is reachable through here, so the rules that stop a bad edit
 // (unknown key, wrong type, out of bounds, a required key removed) live in one function, not in each command. The caller then
@@ -11,7 +11,7 @@ import { err, ok, type Result } from '../../core/result';
 import type { CliError } from './stackiOutput';
 import type { PathSegment } from './stackiConfigPath';
 import { formatConfigPath } from './stackiConfigPath';
-import { checkMapKey, checkValue, schemaAt, settableKeys, describeType, type FieldSchema, type FileSchema, type ValueSchema } from './stackiSchema';
+import { checkMapKey, checkValue, schemaAt, settableKeys, describeType, type FieldSchema, type FileSchema, type ValueSchema } from './files/fileSchema';
 
 export type ConfigOperation =
   | { readonly kind: 'set'; readonly path: readonly PathSegment[]; readonly value: unknown }

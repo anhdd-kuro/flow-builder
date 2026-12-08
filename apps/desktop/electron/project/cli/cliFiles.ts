@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { err, ok, type Result } from '../../../shared/core/result';
 import type { CliError } from '../../../shared/properties/cli/stackiOutput';
 import { isMetadataKind, parseDocumentText, refusalOfSource } from '../../../shared/properties/cli/stackiFiles';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 import type { MetadataKind } from '../../../shared/properties/projectMetadata';
 import { createProjectText, writeProjectText } from '../../documents/documentWrites';
 import { translateMain } from '../../lib/mainLocale';

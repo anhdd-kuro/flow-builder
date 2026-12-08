@@ -9,7 +9,7 @@ import {
   serializeProjectFolders,
   type ProjectFolderKind,
 } from '../../projectFolders';
-import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from '../stackiSchema';
+import { arrayOf, field, literal, objectOf, text, type FieldSchema, type FileSchema } from './fileSchema';
 
 // One folder name as the app accepts it (`SEGMENT`): letters, digits, `_`, `-`, `.` and spaces, never starting with a dot or a space,
 // never ending in a space, at most segmentCharsMax characters. `node_modules` and `dist` are refused by the parser, not the pattern.

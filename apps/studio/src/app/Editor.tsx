@@ -6,7 +6,7 @@ import { assert } from '../../vendor/stacki/shared/core/assert';
 import { can } from '../../vendor/stacki/shared/properties/projectRoles';
 import { dockedWidthPx, isMobileEditor, useEditorLayout, useEditorLayoutSync, useMobileEditor } from './mobileEditor';
 import { CanvasContextMenu } from '../features/navigator/CanvasContextMenu';
-import { pathFor } from '../features/project/previewSelection';
+import { pathFor } from '../shared/canvasPath';
 import { isCanvasPage } from '../../vendor/stacki/shared/properties/defaultsCanvas';
 import { DefaultsCanvasBar } from '../../vendor/stacki/src/features/componentDefaults/DefaultsCanvasBar';
 import { useStudioDefaultsCanvas } from '../features/settings/useStudioDefaultsCanvas';

@@ -15,7 +15,7 @@ import { accessFeatureOf } from '../../../shared/properties/cli/stackiFeatures';
 import { allFiles, fileSchemaById, fileSchemaByPath, STACKI_DOMAIN_FOLDERS, STACKI_UNSETTABLE } from '../../../shared/properties/cli/stackiFiles';
 import type { CliError } from '../../../shared/properties/cli/stackiOutput';
 import { describeFileSchema } from '../../../shared/properties/cli/stackiDescribe';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 import {
   checkedConfig,
   checkedSetting,

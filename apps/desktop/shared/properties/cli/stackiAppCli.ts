@@ -5,7 +5,7 @@
 //   - `commands`: each is a row of the command table under the app's own namespace (`stacki <appId> <name>`), with inputs in a small JSON-schema-like
 //     DSL (string, integer, number, boolean, enum), whether it writes, and a handler that is either DECLARATIVE (a fixed list of config operations
 //     on keys the command owns: no code) or a MODULE (the app's own JS file, run by the CLI in a child process under Node's permission model).
-//   - `files`: the app's OWN settings files, with their keys in the DSL of shared/properties/cli/stackiSchema.ts written as JSON. They join the
+//   - `files`: the app's OWN settings files, with their keys in the DSL of shared/properties/cli/files/fileSchema.ts written as JSON. They join the
 //     registry that powers `stacki schema` and `stacki config`, so everything an app lets a person set is listed, typed and bounded.
 //   - `network`: a declaration only (see electron/project/cli/cliAppModule.ts for what the platform cannot enforce).
 // Why parsed apart from `parseAppManifest` (shared/properties/apps.ts): a malformed `cli` section must disable the app's COMMANDS, never the app,
@@ -17,7 +17,7 @@ import { parseBundlePath } from '../apps';
 import { parseConfigPath, type PathSegment } from './stackiConfigPath';
 import { appFilePathProblem, APP_FILE_LIMITS, STACKI_FILES } from './stackiFiles';
 import type { ArgKind, ArgSpec, CommandSpec } from './stackiCommands';
-import { checkValue, SCHEMA_LIMITS, settableKeys, type FieldSchema, type FileSchema, type ValueSchema } from './stackiSchema';
+import { checkValue, SCHEMA_LIMITS, settableKeys, type FieldSchema, type FileSchema, type ValueSchema } from './files/fileSchema';
 
 export const APP_CLI_API_VERSION = 1;
 

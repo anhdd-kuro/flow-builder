@@ -26,7 +26,6 @@ import { statementRename, type StatementRename } from '../../../shared/engine/va
 import { FIELD_UNFOCUSED, fieldFocusOf, fieldOfHandle, type FieldFocus } from './fieldFocus';
 import DataPicker from './DataPicker';
 import { BindOverrideWaiting, pickerPaths, useBindOverride } from './bindOverride';
-import NewPropForm from './NewPropForm';
 // The "New … property" row is drawn here, so its styles load with it.
 import './loopSettings.css';
 import { boundPath, fittingTree, newPropTitle, type NewPropHost, type NewPropSeed } from './newPropModel';
@@ -363,14 +362,14 @@ export function FieldDataPicker({
       style={{ left: position.left, top: position.top, width: position.width }}
     >
       {classOffer !== undefined && creatingClassList ? (
-        <NewPropForm
+        <classOffer.host.Form
           host={classOffer.host}
           seed={CLASS_LIST_SEED}
           onCancel={() => setCreatingClassList(false)}
           onCreated={(path) => classOffer.classList.onCreated(path)}
         />
       ) : offer !== undefined && creating ? (
-        <NewPropForm
+        <offer.host.Form
           host={offer.host}
           seed={offer.seed}
           onCancel={() => setCreating(false)}

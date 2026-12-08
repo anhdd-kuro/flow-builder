@@ -1,3 +1,4 @@
+// Exercise authenticated peer presence and the canvas paths used to reveal a collaborator's selection.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -5,6 +6,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
+import { parsePeer, peerPath } from '../src/features/collaboration/presence';
 import { Room } from '../src/features/collaboration/rooms';
 import { record } from '../src/shared/validation';
 
@@ -52,4 +54,11 @@ test('presence retains the authenticated GitHub identity despite spoofed client 
     room.document.destroy();
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('collaborator outlines use the same canvas scope as the selected node', () => {
+  const peer = (file: string) => parsePeer({ id: 'tab', name: 'Editor', file, selection: 'n0.1' });
+  assert.equal(peerPath(peer('src/pages/index.astro')), '0.1');
+  assert.equal(peerPath(peer('src/components/Card.astro')), 'src/components/Card.astro|0.1');
+  assert.equal(peerPath(peer('.stacki/canvas/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.astro')), '0.1');
 });

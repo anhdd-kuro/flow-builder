@@ -14,6 +14,11 @@ test('a reference with a key, with or without params, is accepted', () => {
   assert.deepEqual(parseMessageRef({ key: 'a.b', params: { name: 'x', count: 3 } }), { ok: true, value: { key: 'a.b', params: { name: 'x', count: 3 } } });
 });
 
+test('parameter names survive a JSON round trip as own properties', () => {
+  const input: unknown = JSON.parse('{"key":"a.b","params":{"__proto__":"value","constructor":3}}');
+  assert.deepEqual(parseMessageRef(input), { ok: true, value: input });
+});
+
 test('every malformed reference is refused', () => {
   const tooMany = Object.fromEntries(Array.from({ length: CATALOG_LIMITS.paramsMax + 1 }, (_, index) => [`p${index}`, 1]));
   const bad: readonly unknown[] = [

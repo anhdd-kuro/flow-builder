@@ -2,7 +2,7 @@ import { useDefaultsKeyboard } from '../../../vendor/stacki/src/features/compone
 import { canvasNodeAt } from '../../../vendor/stacki/src/features/componentDefaults/defaultsCanvasModel';
 import { getStudioRole } from '../roles/roleStore';
 import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 import { isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import { useEffect, useRef } from 'react';
 import { useDefaultsCanvas } from '../../../vendor/stacki/src/features/componentDefaults/useDefaultsCanvas';

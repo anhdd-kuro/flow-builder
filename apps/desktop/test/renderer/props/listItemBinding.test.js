@@ -228,6 +228,7 @@ test('a new List prop keeps a bound default as code, never as words', async () =
   let declaration;
   const host = {
     componentName: 'Card.astro',
+    Form: modules.NewPropForm,
     propKeys: [],
     restLocal: undefined,
     create: (made) => {

@@ -29,6 +29,7 @@ const output = path.join(directory, 'class-list-prop-picker.cjs');
 buildSync({
   stdin: {
     contents: [
+      "export { default as NewPropForm } from './src/features/props/NewPropForm';",
       "export { default as PropField } from './src/features/props/PropField';",
       "export { AttributesSection } from './src/features/props/propAttributes';",
       "export { classListOfferOf } from './src/features/props/classListProp';",
@@ -135,6 +136,7 @@ const leadRows = () => [...document.querySelectorAll('.bind-menu .dp-lead .dp-ne
 function hostOf(model, holder) {
   return {
     componentName: 'Card.astro',
+    Form: modules.NewPropForm,
     propKeys: ['title'],
     restLocal: undefined,
     create: (declaration) => {

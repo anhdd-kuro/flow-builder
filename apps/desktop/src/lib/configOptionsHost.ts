@@ -12,6 +12,7 @@ import type {
   ConfigSaveRequest,
   ConfigSource,
 } from '../../shared/properties/configOptions/configOptionsContract';
+import type { SettingPanel } from '../../shared/properties/settingHomes';
 import type { SettingsAccess, SettingsUndo } from './settingsSteps';
 import type { CodeReveal } from './codeReveal';
 import type { SiteHostingHost } from './siteHostingHost';
@@ -25,6 +26,31 @@ export { settingsAccessOf as configAccessOf } from './settingsSteps';
  * or links to (shared/properties/settingHomes.ts).
  */
 export type ConfigOtherView = 'redirects' | 'packages' | 'fonts' | 'sitemap' | 'secrets';
+
+/** The Settings view of a panel that owns astro.config options. */
+export function viewOfHome(panel: SettingPanel): ConfigOtherView {
+  switch (panel) {
+    case 'fonts':
+    case 'redirects':
+    case 'packages':
+    case 'sitemap':
+    case 'secrets':
+      return panel;
+    case 'config':
+    case 'mcp':
+    case 'instructions':
+    case 'agents':
+    case 'robots':
+    case 'publishing':
+    case 'pageSettings':
+    case 'appSettings':
+      throw new Error(`Assertion failed: ${panel} owns no astro.config option Config links to`);
+    default: {
+      const exhaustive: never = panel;
+      return exhaustive;
+    }
+  }
+}
 
 export interface ConfigOptionsHost {
   /** Names the project, for what is remembered between visits. */

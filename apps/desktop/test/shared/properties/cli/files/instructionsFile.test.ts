@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { INSTRUCTIONS_FILE } from '#dist/shared/properties/cli/files/instructionsFile.js';
 import { refusalOfSource, serializeDocument } from '#dist/shared/properties/cli/stackiFiles.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { INSTRUCTION_LIMITS } from '#dist/shared/properties/instructions.js';
 
 const schema = { kind: 'object', fields: INSTRUCTIONS_FILE.fields } as const;

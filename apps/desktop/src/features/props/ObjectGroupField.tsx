@@ -11,7 +11,7 @@
 
 import type { Attr } from '../../../shared/page/pageNode';
 import { assert } from '../../../shared/core/assert';
-import ListField from './ListField';
+import ListField from './ListFieldEditor';
 import { arrayItems, arrayText, type ItemField } from './arrayValue';
 import { conformedItem, type ItemShapeField } from './listItemShape';
 import { objectGroupFieldsOf, objectGroupText, requiredMembers } from './objectGroupValue';
@@ -42,6 +42,7 @@ export default function ObjectGroupField({ state, shape, original }: ObjectGroup
       {label}
       <div className="object-group" role="group" aria-label={field.name}>
         <ListField
+          Field={state.Field}
           layout="one-item"
           value={arrayText([{ fields }])}
           itemShape={shape}

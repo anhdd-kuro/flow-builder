@@ -10,6 +10,9 @@
 import { assert } from '../assert';
 import { err, ok, type Result } from '../result';
 import type { Locale } from './locales';
+import type { MessageParams } from './messageTypes';
+
+export type { MessageParams } from './messageTypes';
 
 /** Bounds on everything a catalog holds (AGENTS.md §10). They live here, next to the code that enforces them. */
 export const CATALOG_LIMITS = {
@@ -36,8 +39,6 @@ export type MessageValue = string | PluralForms;
 
 /** A catalog: stable dotted keys to messages. */
 export type Catalog = Readonly<Record<string, MessageValue>>;
-
-export type MessageParams = Readonly<Record<string, string | number>>;
 
 /** A catalog that has to carry exactly the keys of `K`; the type that makes a missing translation a compile error. */
 export type CatalogOf<K extends string> = { readonly [Key in K]: MessageValue };

@@ -1,11 +1,4 @@
-// The control for one connected-CMS value, by its type (cmsRemoteSchema.ts).
-// Every type is editable here: text, numbers, switches, dates and options in
-// place; a group or a location opens into its own fields; lists, images, files,
-// references and rich text have their own editors beside this one. A control
-// reports the field's whole new value — `undefined` when emptied — and the field
-// above it decides when to save (RemoteFieldInput.tsx).
 import { useRef } from 'react';
-import { assert } from '../../../shared/core/assert';
 import { REMOTE_SCHEMA_LIMITS, remoteObject, type RemoteOption, type RemoteType, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
 import type { RemoteAsset } from '../../../shared/properties/cmsRemote';
 import { useTranslate } from '../../lib/i18n/useTranslate';
@@ -15,11 +8,8 @@ import DateTimePicker from '../../ui/DateTimePicker';
 import { hasOptionImage, OPTION_IMAGE_MENU, OptionImage } from './projectImages';
 import Dropdown from '../../ui/Dropdown';
 import HtmlField from '../../ui/HtmlField';
-import { RemoteObjectEditor } from './RemoteField';
 import { remoteKey } from './remoteValues';
 import { htmlPortableText, portableTextHTML } from './portableText';
-import { RemoteListEditor } from './RemoteListEditor';
-import { assetReference, RemoteAssetInput } from './RemoteAssetInput';
 import { RemoteReferenceInput } from './RemoteReferenceInput';
 
 /** What every control below a document's field can reach. */
@@ -44,9 +34,10 @@ export interface RemoteValueProps {
   readonly onChange: (value: RemoteValue | undefined) => void;
 }
 
-export function RemoteValueEditor(props: RemoteValueProps) {
+type LeafType = Exclude<RemoteType, { readonly kind: 'object' | 'array' | 'image' | 'file' }>;
+
+export function RemoteLeafEditor(props: RemoteValueProps & { readonly type: LeafType }) {
   const { type, value, onChange } = props;
-  assert(props.context.depth <= REMOTE_SCHEMA_LIMITS.valueDepthMax, 'Editors nest boundedly');
   switch (type.kind) {
     case 'string':
     case 'url':
@@ -64,22 +55,8 @@ export function RemoteValueEditor(props: RemoteValueProps) {
       return <DateTimeControl value={value} label={props.label} onChange={onChange} />;
     case 'geopoint':
       return <GeopointControl value={value} onChange={onChange} />;
-    case 'object':
-      return <RemoteObjectEditor fields={type.fields} typeName={type.name} columns={type.columns} value={value} context={props.context} onChange={onChange} />;
-    case 'image':
-    case 'file':
-      return (
-        <div className={`remote-cms-asset is-${type.kind}`}>
-          <RemoteAssetInput kind={type.kind} value={value} context={props.context} onChange={onChange} />
-          {type.kind === 'image' && type.fields.length > 0 && assetReference(value) !== undefined && (
-            <RemoteObjectEditor fields={type.fields} typeName={type.kind} value={value} context={props.context} onChange={onChange} />
-          )}
-        </div>
-      );
     case 'reference':
       return <RemoteReferenceInput {...props} to={type.to} />;
-    case 'array':
-      return <RemoteListEditor {...props} of={type.of} />;
     case 'richText':
       return <RichTextControl value={value} label={props.label} onChange={onChange} />;
     default: {
@@ -190,7 +167,7 @@ function DateTimeControl(props: {
   );
 }
 
-export function localDateTime(iso: string): string {
+function localDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {
     return '';

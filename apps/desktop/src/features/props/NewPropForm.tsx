@@ -58,18 +58,13 @@ import {
   suggestedPropName,
   suggestedRestName,
   type NewPropHost,
-  type NewPropSeed,
+  type NewPropFormProps,
 } from './newPropModel';
 import SegSwitch from '../../ui/SegSwitch';
 import { classListLocal } from './classListProp';
 import './loopSettings.css';
 
-export interface NewPropFormProps {
-  readonly host: NewPropHost;
-  readonly seed: NewPropSeed;
-  readonly onCreated: (path: string, declaration: PropDeclaration) => void;
-  readonly onCancel: () => void;
-}
+export type { NewPropFormProps } from './newPropModel';
 
 export default function NewPropForm(props: NewPropFormProps) {
   const translate = useTranslate();

@@ -1,4 +1,4 @@
-// Stacki Apps in Studio's editor: the shared Apps panel, host and overlay layer
+// Stacki Apps in Studio's editor: the shared Apps panel and host
 // (vendor/stacki/src/features/apps) with Studio's commands. Selection, hover,
 // panels, device, scrolling, the page tree, inserting elements and components
 // (at the selection or a named place), removing and duplicating run Studio's own
@@ -13,10 +13,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import AppsPanel from '../../../vendor/stacki/src/features/apps/AppsPanel';
 import { AppsHost } from '../../../vendor/stacki/src/features/apps/AppsHost';
-import { AppOverlayLayer } from '../../../vendor/stacki/src/features/apps/AppOverlayLayer';
-import { useAppsRuntime, useRefTargetLookup } from '../../../vendor/stacki/src/features/apps/appsRuntime';
 import { setAppsPanelReveal } from '../../../vendor/stacki/src/features/apps/appsDirectory';
-import { overlayAnchorPaths, type MeasuredRects } from '../../../vendor/stacki/src/features/apps/overlayPlacement';
 import { able, unable, type AppHostCommands } from '../../../vendor/stacki/src/features/apps/appRpcHost';
 import {
   STUDIO_STORAGE_WRITER,
@@ -32,7 +29,6 @@ import {
 import { studioFileStamps, studioFileTree } from './pageFilesClient';
 import { connectAppAuth, disconnectAppAuth, onAppAuthChanged, readAppAccessToken, readAppAuthStatus, runAppFileCall, runAppNetFetch } from './accessClient';
 import { useCanvasCapture } from '../../../vendor/stacki/src/features/apps/useCanvasCapture';
-import { useMeasureRequests } from '../../../vendor/stacki/src/features/apps/overlayMeasure';
 import type {
   AppEditOutcome,
   AppInsert,
@@ -53,7 +49,6 @@ import { canStudioPanel, getStudioRole } from '../roles/roleStore';
 import { registerAgentTaskHandler } from '../../../vendor/stacki/src/lib/agentTasks';
 import { chatState, createChat, updateChat } from '../ai/chatState';
 import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
-import { pathFor } from '../project/previewSelection';
 import type { EditorProps } from '../../app/Editor';
 import type { Panel } from '../../app/EditorRail';
 import type { useEditor } from '../project/useEditor';
@@ -63,11 +58,6 @@ type AppViewportDevice = AppViewport['device'];
 
 /** Why an edit Studio's panels make through the shared document is not an app's yet. */
 const NOT_YET = 'This edit is not available to apps in Studio yet; it works in Stacki Desktop.';
-
-/** The canvas path of a Studio node id in the open file, as the outlines key it. */
-export function studioAppPath(file: string, nodeId: string): string {
-  return (file.startsWith('src/pages/') ? '' : `${file}|`) + pathFor(nodeId);
-}
 
 function notifyWith(report: (problem: unknown) => void) {
   return (message: string, kind: 'info' | 'success' | 'error') => report(kind === 'error' ? new Error(message) : message);
@@ -142,18 +132,6 @@ export function StudioAppsHost({ props, model }: { readonly props: EditorProps; 
     pageVersion: model.document === undefined ? undefined : `${props.file}:${model.nodes.length}:${JSON.stringify(model.nodes).length}`,
   };
   return <AppsHost projectPath={props.project.name} host={host} role={role} state={state} notify={notifyWith(props.report)} />;
-}
-
-/** App overlay anchors for the canvas to measure, beside collaborators' selections. */
-export function useStudioAppAnchors(file: string): readonly string[] {
-  const runtime = useAppsRuntime();
-  const measuring = useMeasureRequests();
-  const refTarget = useRefTargetLookup();
-  return overlayAnchorPaths(runtime.overlays, measuring, refTarget, (nodeId) => studioAppPath(file, nodeId));
-}
-
-export function StudioAppOverlays({ rects, scale, file }: { readonly rects: MeasuredRects; readonly scale: number; readonly file: string }) {
-  return <AppOverlayLayer rects={rects} scale={scale} pathFor={(nodeId) => studioAppPath(file, nodeId)} />;
 }
 
 // The canvas as it is drawn: the shared preview's sized frame (previewViewport.css).

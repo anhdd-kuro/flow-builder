@@ -5,7 +5,7 @@ import { BOUNDARY_LIMITS } from '../../../core/boundary';
 import { NEW_STYLE_LOCATION_LIMITS } from '../../newStyleLocations';
 import { NEW_STYLE_TAG_RULES_TOKEN } from '../../newStyleTag';
 import { STYLE_KEEP_LIMITS, parseStyleKeepList, serializeStyleKeepList } from '../../styleKeepList';
-import { arrayOf, bool, field, integer, jsonValue, literal, objectOf, oneOf, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, bool, field, integer, jsonValue, literal, objectOf, oneOf, text, type FileSchema } from './fileSchema';
 
 const NEW_STYLE_TAG_SCHEMA = objectOf({
   version: field(integer(1, 2), 'The section format version: 2 writes attributes, 1 wrote isGlobal; absent reads as 1. Every save writes 2.'),

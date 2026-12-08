@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dropTarget } from '../src/features/navigator/dropTarget';
-import { pathFor } from '../src/features/project/previewSelection';
+import { pathFor } from '../src/shared/canvasPath';
 import { structuralEdits } from '../src/features/source/sourceOperations';
 import { applyEdits, flatten, parsePage, type ParserNode } from '../src/features/source/source';
 import { movedTree, planCanvasMove, renumberedCanvasPath } from '../vendor/stacki/shared/page/canvasMove';

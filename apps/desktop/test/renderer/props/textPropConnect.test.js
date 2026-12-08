@@ -34,6 +34,7 @@ const output = path.join(directory, 'text-prop-connect.cjs');
 buildSync({
   stdin: {
     contents: [
+      "export { default as NewPropForm } from './src/features/props/NewPropForm';",
       "export { default as PropsPanel } from './src/features/props/PropsPanel';",
       "export { CodeAccess } from './src/ui/CodeAccess';",
       "export { newPropGesture } from './src/app/model/newPropGesture';",
@@ -148,6 +149,7 @@ async function session(harness, file, component) {
   let sent;
   const host = {
     componentName: 'Button.astro',
+    Form: modules.NewPropForm,
     propKeys: ['title', 'shown'],
     restLocal: undefined,
     create: (declaration) => {
@@ -252,7 +254,13 @@ test('a new prop: declared as a string with the text as its default, connected, 
   let pieces;
   const context2 = {
     frontmatter: read.model.extraFrontmatter,
-    newProp: { componentName: 'Button.astro', propKeys: ['title', 'shown', 'label'], restLocal: undefined, create: () => ({ ok: false, error: 'unused' }) },
+    newProp: {
+      Form: modules.NewPropForm,
+      componentName: 'Button.astro',
+      propKeys: ['title', 'shown', 'label'],
+      restLocal: undefined,
+      create: () => ({ ok: false, error: 'unused' }),
+    },
   };
   await act(async () =>
     root.render(

@@ -26,7 +26,7 @@
 
 import { assert } from '../../../shared/core/assert';
 import { LIMITS } from '../../../shared/core/limits';
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Result } from '../../../shared/core/result';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
 import type { MessageKey, Translator } from '../../../shared/properties/i18n/messageRef';
@@ -44,8 +44,17 @@ export type FieldFit = 'content' | 'text' | 'number' | 'boolean' | 'attributes' 
 /** How an image prop is typed: an imported file's ImageMetadata, or a URL string. */
 export type ImagePropKind = 'asset' | 'url';
 
+export interface NewPropFormProps {
+  readonly host: NewPropHost;
+  readonly seed: NewPropSeed;
+  readonly onCreated: (path: string, declaration: PropDeclaration) => void;
+  readonly onCancel: () => void;
+}
+
 /** The component a picker binds in, and how to give it a new prop. Absent on a page. */
 export interface NewPropHost {
+  /** Supplied by the editor host so opening the binding picker does not import every property control. */
+  readonly Form: ComponentType<NewPropFormProps>;
   /** The component's file name, heading its props in the Connect list. */
   readonly componentName: string;
   /** The props the component already declares, by name. */

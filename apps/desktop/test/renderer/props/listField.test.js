@@ -208,6 +208,20 @@ const check = (what, condition, detail) => {
     await mounted.done();
   }
 
+  // Project lists can contain more items than the list-property settings form once offered.
+  {
+    const items = Array.from({ length: 101 }, (_, index) => String(index));
+    const mounted = await mount(JSON.stringify([{ items }]));
+    await mounted.press(mounted.host.querySelector('.list-field-text'));
+    await mounted.press(mounted.popup().querySelector('.list-item-nested-head'));
+    const nestedRows = mounted.popup().querySelectorAll('.list-item-nested .list-field-row');
+    check('opening a nested list renders every project item', nestedRows.length === items.length);
+    await mounted.press(nestedRows[items.length - 1].querySelector('.list-field-remove'));
+    const remaining = JSON.parse(mounted.wrote.at(-1))[0].items;
+    check('removing the last nested item preserves all earlier items', JSON.stringify(remaining) === JSON.stringify(items.slice(0, -1)));
+    await mounted.done();
+  }
+
   // --- clicking one to open it ------------------------------------------------------
   {
     const mounted = await mount('["Designer", "Developer"]');

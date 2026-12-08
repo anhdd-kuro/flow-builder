@@ -2,7 +2,7 @@ import type { OverlayInfo } from '../../../vendor/stacki/src/features/preview/Pr
 import { elementLabel } from '../../../vendor/stacki/src/editor/classNames';
 import { isDataBound } from '../../../vendor/stacki/src/editor/bindings';
 import { flatten, type ParserNode } from '../source/source';
-import { pathFor } from '../project/previewSelection';
+import { pathFor } from '../../shared/canvasPath';
 export function outlineInfo(nodes: readonly ParserNode[], path: string): OverlayInfo | undefined {
   const node = outlineNode(nodes, path);
   if (!node) {

@@ -9,7 +9,7 @@ import type { SourcePickerData } from './LoopSourcePicker';
 import LoopSettings, { type LoopListOption, type LoopSettingsProps } from './LoopSettings';
 import { LoopThenRow } from './LoopThenRow';
 import type { RichContext } from './RichContent';
-import type { FieldPosition, SourceContext } from './propBindings';
+import type { FieldPosition, SourceContext } from './bindingTypes';
 import { assert } from '../../../shared/core/assert';
 import type { MessageKey } from '../../../shared/properties/i18n/messageRef';
 import { parseMapHead } from '../../editor/loopBindings';
@@ -17,7 +17,7 @@ import { LIMITS } from '../../../shared/core/limits';
 import { HTML_TAGS } from '../../editor/elementSchemas';
 import { dataTree, listsOnly } from '../../editor/dataSuggest';
 import ExprInput from '../../ui/ExprInput';
-import { SourceEditButton } from './propBindings';
+import { SourceEditButton } from './BindingEditors';
 import PropTip from '../../ui/PropTip';
 import { elementIcon, astroAssetIcon, LayoutIcon, ElementComponentIcon, CodeIcon, TagIcon } from '../../ui/Icons';
 

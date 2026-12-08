@@ -9,7 +9,7 @@ import { parseLine } from '#dist/shared/properties/cli/stackiArgs.js';
 import { appCommandSpec, appFileSchema, ownsPath, parseAppCliSection } from '#dist/shared/properties/cli/stackiAppCli.js';
 import { allFiles, appFilePathProblem, clearAppFiles, fileSchemaById, registerAppFiles, STACKI_FILES } from '#dist/shared/properties/cli/stackiFiles.js';
 import { parseCliSettingsSource, readCliSettings } from '#dist/shared/properties/cli/files/cliFile.js';
-import { checkValue } from '#dist/shared/properties/cli/stackiSchema.js';
+import { checkValue } from '#dist/shared/properties/cli/files/fileSchema.js';
 import { notesCli } from '../../../helpers/cliApp.ts';
 
 afterEach(clearAppFiles);

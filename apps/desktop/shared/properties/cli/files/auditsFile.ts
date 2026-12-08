@@ -1,7 +1,7 @@
 // i18n-ignore-file: the CLI and its MCP tools speak to agents and scripts in English; none of this is interface text.
 // `.stacki/audits.json`: how the project audits itself: ignored findings and pages, and which checks run and how loud.
 import { AUDIT_IGNORE_LIMITS, AUDIT_SETTING_PRIORITIES, parseAuditIgnores, serializeAuditIgnores } from '../../auditIgnores';
-import { arrayOf, bool, field, jsonValue, literal, mapOf, objectOf, oneOf, text, type FileSchema } from '../stackiSchema';
+import { arrayOf, bool, field, jsonValue, literal, mapOf, objectOf, oneOf, text, type FileSchema } from './fileSchema';
 
 export const AUDITS_FILE: FileSchema = {
   id: 'audits',

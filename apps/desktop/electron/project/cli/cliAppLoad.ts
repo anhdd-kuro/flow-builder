@@ -23,7 +23,7 @@ import { appCommandSpec, appFileSchema, parseAppCliSection, type AppCliCommand, 
 import { COMMANDS, toolNameOf, type CommandSpec } from '../../../shared/properties/cli/stackiCommands';
 import { appFileProblem } from '../../../shared/properties/cli/stackiFiles';
 import { CLI_SETTINGS_FILE, readCliSettings, type CliAppRecord } from '../../../shared/properties/cli/files/cliFile';
-import type { FileSchema } from '../../../shared/properties/cli/stackiSchema';
+import type { FileSchema } from '../../../shared/properties/cli/files/fileSchema';
 
 /** Why an app's commands are on or off. `none` is an app that declares no `cli` section. */
 export type AppCliState =

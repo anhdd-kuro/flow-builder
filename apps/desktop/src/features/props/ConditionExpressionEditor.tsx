@@ -25,7 +25,7 @@ import { readRichConditionExpression } from '../../editor/conditionExpressionRic
 import { CONDITIONAL_LIMITS } from '../../editor/conditionalValue';
 import { scopeChips, scopeCompletions } from '../../editor/dataSuggest';
 import { FieldDataPicker } from './BindingEditors';
-import { ConditionField } from './propBindings';
+import { ConditionField } from './BindingEditors';
 import { AddConditionButton, AddGroupRow, ConditionLine, GroupHeading, LockedConditionLine, PlainerSuggestion, useConditionCatalog } from './ConditionalValue';
 import { ConditionCodeToggle } from './ConditionCodeToggle';
 import { decideConditionView, type ConditionView } from './conditionViewDecision';

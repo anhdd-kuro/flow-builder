@@ -13,7 +13,7 @@ import { parseConfigPath } from '../../../shared/properties/cli/stackiConfigPath
 import type { ConfigOperation } from '../../../shared/properties/cli/stackiConfigEdit';
 import { APP_CLI_LIMITS, ownsPath, type AppCliCommand, type AppCliOperation } from '../../../shared/properties/cli/stackiAppCli';
 import type { CliError } from '../../../shared/properties/cli/stackiOutput';
-import { checkValue } from '../../../shared/properties/cli/stackiSchema';
+import { checkValue } from '../../../shared/properties/cli/files/fileSchema';
 import { fileSchemaById } from '../../../shared/properties/cli/stackiFiles';
 import type { CommandContext, Handler, Outcome } from './cliCommands';
 import { documentOf, readFileState } from './cliFiles';

@@ -1,5 +1,5 @@
 import { studioTranslate } from '../../shared/studioTranslate';
-import { isCanvasPage, isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
+import { isDefaultsCanvas } from '../../../vendor/stacki/shared/properties/defaultsCanvas';
 import type { SharedDocument } from '../collaboration/useDocument';
 import { getStudioRole } from '../roles/roleStore';
 import { can } from '../../../vendor/stacki/shared/properties/projectRoles';
@@ -7,7 +7,7 @@ import { flatten, type parsePage } from '../source/source';
 import { resolveImport } from '../source/imports';
 import type { Project } from './projectClient';
 import type { ComponentFocus, OpenFile } from './editorNavigation';
-import { pathFor } from './previewSelection';
+import { canvasPath } from '../../shared/canvasPath';
 
 type Parsed = ReturnType<typeof parsePage> | undefined;
 export function componentAt(project: Project, file: string, parsed: Parsed, id: string, name?: string) {
@@ -48,7 +48,7 @@ export function componentEntry(context: Context) {
       (id === 'layout'
         ? undefined
         : {
-            path: (isCanvasPage(context.file) ? '' : context.file + '|') + pathFor(id),
+            path: canvasPath(context.file, id),
             occurrence,
           });
     // Finish the source save before closing its collaboration connection.
