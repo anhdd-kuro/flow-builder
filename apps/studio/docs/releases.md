@@ -24,8 +24,10 @@ compile to the same JavaScript; `scripts/releaseComments.ts`), and
 `test/releaseSize.test.ts` fails the gate once the file passes 31,800,000 bytes or
 2,950 files (installed clients refuse more than 3,000). `scripts/shared-source.json`
 lists only the shared files Studio imports; drop entries nothing in Studio reaches.
-Files only the repository uses (release tooling, the create-stacki source, the demo
-builder, the vendored lint rules) stay out through `RELEASE_EXCLUDED_FILES` in
+The installed `assemble` command verifies the shipped vendor tree. The workspace
+inventory and generation scripts stay in the repository, along with the release
+tooling, create-stacki source, demo builder and vendored lint rules. These paths
+stay out through `RELEASE_EXCLUDED_FILES` in
 `scripts/releaseFiles.ts`; a test fails if a shipped file imports one.
 
 ## Accepting an update

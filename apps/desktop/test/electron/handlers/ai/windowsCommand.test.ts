@@ -1,7 +1,7 @@
 // Goal: a setup command is never a .cmd or .bat shim handed straight to the operating system (that is
-// `spawn EINVAL` on current Node, CVE-2024-27980). On Windows a shim becomes the JavaScript entry it runs,
-// under a real node.exe or Stacki's own binary; only when no entry exists does a quoted cmd.exe line run it,
-// and that line is built from checked constants. Off Windows nothing changes.
+// `spawn EINVAL` on current Node, CVE-2024-27980). On Windows the resolver starts a shim's JavaScript entry
+// under Node or launches the native executable directly. When the target cannot be resolved, it builds a
+// cmd.exe command line from checked constants. Off Windows nothing changes.
 // Methodology: the pure resolver from dist/ with an injected platform, environment and in-memory file
 // system, so Windows behaviour is tested on any host. Paths are built with path.win32, never the host's path.
 // The negative space is covered on purpose: npm missing, unsafe characters in a shim path, an entry that
@@ -133,6 +133,26 @@ test('opencode.cmd runs its extension-less entry as Node, so a PATH without node
   assert.equal(result.ok && result.value.command.command, 'C:\\Program Files\\Stacki\\Stacki.exe');
   assert.deepEqual(result.ok && result.value.command.args, [entry, 'acp']);
   assert.deepEqual(result.ok && result.value.environment, { ELECTRON_RUN_AS_NODE: '1' });
+});
+
+test('a shim that runs a native .exe starts that program directly, never through cmd.exe (issue 137)', () => {
+  const prefix = 'C:\\Users\\Ada\\AppData\\Roaming\\npm';
+  const shim = win.join(prefix, 'opencode.cmd');
+  const program = win.join(prefix, 'node_modules', '@opencode', 'cli', 'bin', 'opencode.exe');
+  const files = { [shim]: '"%dp0%\\node_modules\\@opencode\\cli\\bin\\opencode.exe"   %*', [program]: '' };
+  const result = resolveWindowsCommand({ command: 'opencode', args: ['acp'] }, windows(files, { Path: prefix }));
+  assert.equal(result.ok && result.value.command.command, program);
+  assert.deepEqual(result.ok && result.value.command.args, ['acp']);
+  assert.equal(result.ok && result.value.command.argumentStyle, undefined);
+});
+
+test('a shim naming an .exe outside its own node_modules is not followed', () => {
+  const prefix = 'C:\\Users\\Ada\\AppData\\Roaming\\npm';
+  const shim = win.join(prefix, 'opencode.cmd');
+  const outside = win.join(prefix, 'elsewhere', 'opencode.exe');
+  const files = { [shim]: '"%dp0%\\..\\elsewhere\\opencode.exe" %*', [outside]: '' };
+  const result = resolveWindowsCommand({ command: 'opencode', args: ['acp'] }, windows(files, { Path: prefix }));
+  assert.equal(result.ok && result.value.command.argumentStyle, 'verbatim');
 });
 
 test('with no node.exe anywhere, Stacki’s own binary runs the entry as Node', () => {

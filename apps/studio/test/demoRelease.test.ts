@@ -7,6 +7,7 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEMO_ASSETS, DEMO_FILE_BYTES_MAX, DEMO_MANIFEST_ASSET, demoAssetName } from '../scripts/demoAssets';
+import { buildRelease } from '../scripts/releaseBundle';
 import { RELEASE_DIRECTORIES, RELEASE_EXCLUDED_FILES, RELEASE_FILES } from '../scripts/releaseFiles';
 import { record } from '../src/shared/validation';
 
@@ -98,15 +99,14 @@ test('nothing an install runs imports the demo', async () => {
 // checks `src`, `scripts` and `vendor/stacki`, so one import of a left-out file fails there.
 test('nothing an install keeps imports a file the release leaves out', async () => {
   const excluded: ReadonlySet<string> = new Set(RELEASE_EXCLUDED_FILES.map((file) => file.replace(/\.m?tsx?$/, '')));
-  for (const directory of RELEASE_DIRECTORIES) {
-    for (const file of await walk(directory)) {
-      if (/\.m?tsx?$/.test(file) && !RELEASE_EXCLUDED_FILES.some((left) => left === file)) {
-        const text = await readFile(path.join(studio, file), 'utf8');
-        for (const match of text.matchAll(/(?:from\s*|import\s*\(\s*|new URL\(\s*)['"](\.\.?\/[^'"?]+)/g)) {
-          const target = path.posix.join(path.posix.dirname(file), match[1] ?? '').replace(/\.m?tsx?$/, '');
-          assert.equal(excluded.has(target), false, `${file} imports ${target}, which the release leaves out`);
-        }
-      }
+  const release = await buildRelease(studio);
+  for (const file of release.files) {
+    if (!/\.m?tsx?$/.test(file.path)) {
+      continue;
+    }
+    for (const match of file.content.matchAll(/(?:from\s*|import\s*\(\s*|new URL\(\s*)['"](\.\.?\/[^'"?]+)/g)) {
+      const target = path.posix.join(path.posix.dirname(file.path), match[1] ?? '').replace(/\.m?tsx?$/, '');
+      assert.equal(excluded.has(target), false, `${file.path} imports ${target}, which the release leaves out`);
     }
   }
   // The scan reads the specifiers it must: a kept file that imports a left-out one is caught.
