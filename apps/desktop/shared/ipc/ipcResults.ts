@@ -36,6 +36,7 @@ import type { AstroCopyCheck, AstroCopyReply, NestedSitesChoice, SiteFolderChoic
 import type { FolderOpenChoice } from './folderOpen';
 import type { DeepLinkMessage, DeepLinkOutcome, ProjectOpenLink } from './deepLinkChannel';
 import type { CmsCheckResult, CmsConnectionList, CmsSaveResult, SanityLoginState } from '../properties/cmsConnections';
+import type { SanitySite } from '../properties/sanitySite';
 import type { ConstantEditReply, ConstantListingReply } from '../properties/cmsConstants';
 import type {
   RemoteCollection,
@@ -644,6 +645,7 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'cmsConnections:remove': CmsConnectionList;
   readonly 'cmsConnections:check': CmsCheckResult;
   readonly 'cmsConnections:sanityLogin': SanityLoginState;
+  readonly 'cmsConnections:sanitySite': SanitySite;
   readonly 'cmsRemote:collections': RemoteResult<readonly RemoteCollection[]>;
   readonly 'cmsRemote:documents': RemoteResult<RemoteDocumentList>;
   readonly 'cmsRemote:create': RemoteResult<RemoteDocumentSummary>;

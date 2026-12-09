@@ -2,7 +2,7 @@
   "name": "@flow-builder/desktop",
   "productName": "Flow Builder",
   "private": true,
-  "version": "1.4.29",
+  "version": "1.4.30",
   "packageManager": "pnpm@12.14.0",
   "description": "Flow Builder, a visual Astro builder with live preview and publishing.",
   "homepage": "https://github.com/anhdd-kuro/flow-builder",

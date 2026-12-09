@@ -1,6 +1,6 @@
 {
   "name": "@flow-builder/create-flow-builder",
-  "version": "1.4.29",
+  "version": "1.4.30",
   "description": "Add Flow Builder Studio to an existing Astro project",
   "type": "module",
   "bin": {

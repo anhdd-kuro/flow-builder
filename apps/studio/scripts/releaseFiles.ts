@@ -17,6 +17,8 @@ export const RELEASE_DIRECTORIES = ['src', 'scripts', 'vendor', 'docs', 'templat
 //   - The vendored lint rules and their allowlist are used only by the repository lint configs, which the
 //     release does not carry, and an install's scripts have no lint step (projectScripts.ts).
 export const RELEASE_EXCLUDED_FILES = [
+  // This parity report documents the repository's audit and browser fixtures, which an install does not carry.
+  'docs/style-panel-parity.md',
   'scripts/auditStyleParity.ts',
   'scripts/buildDemoAssets.ts',
   'scripts/catalogBundle.ts',
@@ -34,6 +36,8 @@ export const RELEASE_EXCLUDED_FILES = [
   'scripts/releaseFiles.ts',
   'scripts/shared-source.json',
   'scripts/vendorSync.ts',
+  // Only the repository's type-aware linter discovers this config. The installed check runs tsconfig.worker.json directly.
+  'src/cloudflare/tsconfig.json',
   'vendor/stacki/scripts/eslintPlugin/noEnum.mts',
   'vendor/stacki/scripts/eslintPlugin/noFixedUserContentCap.mts',
   'vendor/stacki/scripts/eslintPlugin/noNativeSelect.mts',
