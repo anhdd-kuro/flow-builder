@@ -171,12 +171,10 @@ not the platform:** as for `@astrojs/compiler`. **Cost:** native binary; tests o
 **Does:** type declarations for Node and React. **Why not the platform:** neither ships its own
 types. **Cost:** none at runtime.
 
-### `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`, `@typescript-eslint/utils`
+### `@typescript-eslint/utils`
 
-**Does:** type-aware lint rules and the TypeScript parser for ESLint; `scripts/eslintPlugin/`
-builds on the AST and rule types from `utils` (type-only imports, same release line as the
-parser, so the node shapes the rules see are the ones they were written against). **Why not the platform:** `tsc` has no policy rules (no-unsafe-*,
-exhaustiveness). **Cost:** lint time; about 80 s for a full run.
+Provides TypeScript AST and rule types for the local lint plugin. Type-only imports keep these
+declarations out of shipped application code.
 
 ### `@typescript-eslint/rule-tester`
 
@@ -236,18 +234,19 @@ ships, which must be a deliberate commit.
 
 ### `eslint`
 
-**Does:** the linter (AGENTS.md §17: one linter). **Why not the platform:** `tsc` checks types, not
-policy. **Cost:** lint time.
-
-### `eslint-plugin-react-hooks`
-
-**Does:** enforces the rules of hooks and effect dependencies. **Why not the platform:** these are
-React invariants the compiler cannot see. **Cost:** small.
+Oxlint's local plugin reuses ESLint's selector implementation for syntax restrictions. ESLint also
+supplies the peer dependency for the rule test harness.
 
 ### `jsdom`
 
 **Does:** a DOM for renderer tests under Node. **Why not the platform:** Node has no DOM. **Cost:**
 large tree; tests only.
+
+### `oxlint`, `oxlint-tsgolint`
+
+Oxlint runs the workspace lint rules. Its TypeScript integration resolves types for rules such as
+unsafe assignments and exhaustive switches. Both packages are development tools and ship no code
+in the application.
 
 ### `prettier`
 

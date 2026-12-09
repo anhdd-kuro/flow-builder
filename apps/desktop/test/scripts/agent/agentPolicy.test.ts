@@ -67,7 +67,7 @@ test('ordinary commands, including ones that mention the flags, are allowed', ()
     'git config core.hooksPath',
     'git push origin main',
     'pnpm test',
-    'cat apps/desktop/eslint.config.mjs',
+    'cat oxlint.config.mjs',
     'grep -n rule apps/desktop/scripts/policy/scan.mts',
   ];
   for (const command of allowed) {
@@ -77,8 +77,8 @@ test('ordinary commands, including ones that mention the flags, are allowed', ()
 
 test('shell writes to gate files ask a human; shell writes elsewhere do not', () => {
   const asked = [
-    'echo x > apps/desktop/eslint.config.mjs',
-    "sed -i 's/error/off/' apps/desktop/eslint.config.mjs",
+    'echo x > oxlint.config.mjs',
+    "sed -i 's/error/off/' oxlint.config.mjs",
     'rm apps/desktop/scripts/policy/scan.mts',
     `python3 - <<'EOF'\nopen('AGENTS.md','w')\nEOF`,
     `tee '${ROOT.replace(/'/g, "'\\''")}'/.claude/settings.json < new.json`,
@@ -88,7 +88,7 @@ test('shell writes to gate files ask a human; shell writes elsewhere do not', ()
     assert.equal(verdictOf(command), 'ask', command);
   }
   assert.equal(verdictOf('echo x > apps/desktop/src/notes.txt'), 'allow');
-  assert.equal(verdictOf('pnpm --dir apps/desktop exec eslint eslint.config.mjs 2>&1'), 'allow');
+  assert.equal(verdictOf('pnpm --dir apps/desktop exec oxlint -c ../../oxlint.config.mjs . 2>&1'), 'allow');
 });
 
 test('a command line that writes elsewhere and only reads a gate file is allowed', () => {
@@ -98,7 +98,7 @@ test('a command line that writes elsewhere and only reads a gate file is allowed
       'pnpm exec tsc --noEmit -p apps/desktop/tsconfig.json 2>&1 | head -30; ls apps/desktop/tsconfig*.json',
     `python3 - <<'EOF'\np='apps/desktop/electron/project/styleFiles.ts'\n# A site's stylesheets.\n` +
       `open(p,'w').write('x')\nEOF\npnpm exec tsc --noEmit -p apps/desktop/electron/tsconfig.json`,
-    'cp a.ts b.ts; cat apps/desktop/eslint.config.mjs',
+    'cp a.ts b.ts; cat oxlint.config.mjs',
     'cd /tmp && rm notes.txt',
   ];
   for (const command of allowed) {
@@ -113,7 +113,7 @@ test('a write stays asked when a pipeline, subshell, cd, or heredoc carries the 
     '(cd apps/desktop/scripts && rm agent/core.mts)',
     'cd apps/desktop/scripts/agent && sed -i s/a/b/ core.mts',
     `cd '${ROOT.replace(/'/g, "'\\''")}'/apps/desktop/scripts && rm policy/scan.mts`,
-    `pnpm test && python3 - <<'EOF'\nopen('apps/desktop/eslint.config.mjs','w')\nEOF`,
+    `pnpm test && python3 - <<'EOF'\nopen('oxlint.config.mjs','w')\nEOF`,
     `cat <<-EOF > AGENTS.md\n\tx\n\tEOF`,
   ];
   for (const command of asked) {
@@ -143,7 +143,7 @@ test('a checkout path with shell-special characters still asks for a gate file w
     for (const spelling of quotings(root)) {
       const asked = [
         `tee ${spelling}/.claude/settings.json < new.json`,
-        `echo x > ${spelling}/apps/desktop/eslint.config.mjs`,
+        `echo x > ${spelling}/oxlint.config.mjs`,
         `rm ${spelling}/apps/desktop/scripts/policy/scan.mts`,
         `cd ${spelling}/apps/desktop/scripts && rm policy/scan.mts`,
         `cd ${spelling} && sed -i s/a/b/ AGENTS.md`,
@@ -151,14 +151,14 @@ test('a checkout path with shell-special characters still asks for a gate file w
       for (const command of asked) {
         assert.equal(commandVerdict(command, root).kind, 'ask', `${root} :: ${command}`);
       }
-      const allowed = [`echo x > ${spelling}/apps/desktop/src/notes.txt`, `cat ${spelling}/apps/desktop/eslint.config.mjs`, `cd ${spelling} && rm notes.txt`];
+      const allowed = [`echo x > ${spelling}/apps/desktop/src/notes.txt`, `cat ${spelling}/oxlint.config.mjs`, `cd ${spelling} && rm notes.txt`];
       for (const command of allowed) {
         assert.equal(commandVerdict(command, root).kind, 'allow', `${root} :: ${command}`);
       }
     }
   }
   // A sibling directory that merely starts with the root's name is not the repository.
-  assert.equal(commandVerdict("echo x > /Users/Lilian's Home/stacki-other/apps/desktop/eslint.config.mjs", "/Users/Lilian's Home/stacki").kind, 'allow');
+  assert.equal(commandVerdict("echo x > /Users/Lilian's Home/stacki-other/oxlint.config.mjs", "/Users/Lilian's Home/stacki").kind, 'allow');
 });
 
 test('writeUnits keeps heredoc bodies, pipelines, and subshells whole', () => {
@@ -175,7 +175,9 @@ test('edits to the files that define the gates ask a human', () => {
   const gates = [
     'AGENTS.md',
     'CLAUDE.md',
-    'apps/desktop/eslint.config.mjs',
+    'oxlint.config.mjs',
+    'apps/studio/oxlint.config.ts',
+    'apps/studio/oxlint-plugin.mts',
     'apps/desktop/tsconfig.json',
     'apps/desktop/electron/tsconfig.preload.json',
     'apps/desktop/scripts/eslintPlugin/naming.mts',
@@ -371,7 +373,7 @@ test('Claude Code: refusals and asks are PreToolUse decisions; allows are silent
     hook_event_name: 'PreToolUse',
     session_id: 's',
     tool_name: 'Edit',
-    tool_input: { file_path: path.join(DESKTOP_DIRECTORY, 'eslint.config.mjs') },
+    tool_input: { file_path: path.join(ROOT, 'oxlint.config.mjs') },
   });
   assert.match(asked.stdout, /"permissionDecision":"ask"/);
   const allowed = runEntry('claude.mts', 'pre-tool', bash('pnpm test'));

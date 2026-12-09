@@ -117,6 +117,8 @@ test('an astro.config edit restarts the preview once, back on the same page, scr
   await waitFor({ what: 'the page scrolled', read: frameScroll, until: (top) => Math.abs(top - SCROLL_PX) <= 2 });
   // The frame's scroll report reaches the app on its next frame: the restart brings back the scroll last reported.
   await waitFor({ what: 'the scroll reported to the app', read: app.pageScrolls, until: (tops) => tops.length > 0 && Math.abs(tops.at(-1) - SCROLL_PX) <= 2 });
+  // The retained document still has the right route and scroll while its replacement loads.
+  await app.inFrame(() => document.documentElement.setAttribute('data-before-restart', ''));
   const before = await app.begunCount();
 
   app.writeFile('astro.config.mjs', config({ '/old': '/about' }));
@@ -136,9 +138,12 @@ test('an astro.config edit restarts the preview once, back on the same page, scr
   await app.restartDone(before);
 
   await waitFor({
-    what: 'the same page',
-    read: () => app.inFrame(() => document.getElementById('title')?.textContent ?? '').catch(() => ''),
-    until: (text) => text === 'About',
+    what: 'the replacement about page',
+    read: () =>
+      app
+        .inFrame(() => !document.documentElement.hasAttribute('data-before-restart') && document.getElementById('title')?.textContent === 'About')
+        .catch(() => false),
+    until: (loaded) => loaded,
     pollCountMax: app.START_POLLS_MAX,
   });
   await waitFor({ what: 'the same scroll', read: frameScroll, until: (top) => Math.abs(top - SCROLL_PX) <= 2 });

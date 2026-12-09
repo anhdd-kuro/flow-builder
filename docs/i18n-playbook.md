@@ -9,7 +9,7 @@ picks a language in Settings, **all** text changes: Desktop, Studio, menus and d
 node scripts/i18n/scanRawStrings.mts <your folders>            # counts per folder; target 0
 node scripts/i18n/scanRawStrings.mts --list <your folders>     # every remaining hit: file:line kind text
 npx prettier --write <files> && npx eslint <files>             # naming lint: the function is `translate`, never `t`
-npx tsc -p tsconfig.json --noEmit                              # also: -p electron/tsconfig.json, -p shared/tsconfig.json
+npx tsc -p tsconfig.json --noEmit                              # also: -p electron/tsconfig.build.json, -p shared/tsconfig.build.json
 env -u ELECTRON_RUN_AS_NODE npm test -- catalogParity <your suites>
 npm run check:changed
 ```

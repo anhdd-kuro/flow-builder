@@ -38,7 +38,6 @@ interface OwnRestart {
   readonly reason: DevRestartRequest['reason'];
   readonly place: PreviewPlace;
   toastId: string | undefined;
-  stopRestore: (() => void) | undefined;
 }
 
 export function usePreviewServer(
@@ -75,7 +74,7 @@ export function usePreviewServer(
     if (ownRef.current !== undefined) {
       return 'busy';
     }
-    ownRef.current = { reason: request.reason, place: capturePreviewPlace(), toastId: undefined, stopRestore: undefined };
+    ownRef.current = { reason: request.reason, place: capturePreviewPlace(), toastId: undefined };
     try {
       const reply = await restartPreviewServer(request);
       if (reply.ok) {
@@ -116,7 +115,7 @@ export function usePreviewServer(
     }
   }, []);
 
-  useOwnRestartNotices(ownRef, translateRef, apply);
+  useOwnRestartNotices(ownRef, translateRef, projectPath, apply);
 
   useEffect(() => {
     if (projectPath === undefined || !serverControlAvailable()) {
@@ -248,15 +247,19 @@ function useSupervisionEvents(supervision: PreviewSupervision, devStatus: DevSta
 function useOwnRestartNotices(
   ownRef: { readonly current: OwnRestart | undefined },
   translateRef: { readonly current: ReturnType<typeof useTranslate> },
+  projectPath: string | undefined,
   apply: (event: ServerStatusEvent) => void,
 ): void {
   useEffect(() => {
     if (typeof window.avb.onDevRestart !== 'function') {
       return undefined;
     }
-    return onDevRestart((notice) => {
+    let stopRestore: (() => void) | undefined;
+    const off = onDevRestart((notice) => {
       const own = ownRef.current;
       if (notice.kind === 'begun') {
+        stopRestore?.();
+        stopRestore = undefined;
         apply({ type: 'restart-begun', atMs: Date.now() });
         if (own?.reason === 'auto') {
           own.toastId = reportActionToast(translateRef.current('preview.server.restarting'), 'info', []);
@@ -265,11 +268,15 @@ function useOwnRestartNotices(
       }
       apply(notice.url === undefined ? { type: 'start-failed' } : { type: 'ready' });
       if (own !== undefined && notice.url !== undefined) {
-        assert(own.stopRestore === undefined, 'One restart puts the page back once');
-        own.stopRestore = restorePreviewPlace(own.place);
+        assert(stopRestore === undefined, 'One restart puts the page back once');
+        stopRestore = restorePreviewPlace(own.place);
       }
     });
-  }, [apply, ownRef, translateRef]);
+    return () => {
+      off();
+      stopRestore?.();
+    };
+  }, [apply, ownRef, translateRef, projectPath]);
 }
 
 /** What holds an automatic restart back now (restartScheduler.ts, rule 3). */

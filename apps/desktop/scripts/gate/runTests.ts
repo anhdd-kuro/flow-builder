@@ -167,8 +167,8 @@ const cleanCommand: TestCommand = {
   argumentsList: [path.join(root, 'scripts/build/cleanBuild.mts')],
 };
 const buildArguments: Readonly<Record<BuildStage, readonly string[]>> = {
-  'build:contracts': [typeScript, '-p', path.join('shared', 'tsconfig.json')],
-  'build:electron': [typeScript, '-p', path.join('electron', 'tsconfig.json')],
+  'build:contracts': [typeScript, '-p', path.join('shared', 'tsconfig.build.json')],
+  'build:electron': [typeScript, '-p', path.join('electron', 'tsconfig.build.json')],
   'build:scripts': [typeScript, '-p', path.join('scripts', 'tsconfig.build.json')],
   // The two runtime scripts are type-checked here and bundled after (BUNDLED).
   'build:morph': [typeScript, '-p', path.join('electron', 'tsconfig.morph.json'), '--noEmit'],
@@ -259,7 +259,7 @@ const staticChecks: readonly TestCommand[] = [
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,
   },
   {
-    name: 'eslint',
+    name: 'oxlint',
     command: node,
     argumentsList: [path.join(root, 'scripts/policy/checkLocal.mts'), '--lint'],
     rssBytesMax: POOL_LIMITS.staticCheckRssBytesMax,

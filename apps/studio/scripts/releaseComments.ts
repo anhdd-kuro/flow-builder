@@ -14,7 +14,7 @@ import ts from 'typescript';
 
 // Comments a compiler, bundler or linter reads, so they are code rather than prose.
 const DIRECTIVE_COMMENT =
-  /@ts-|eslint-|prettier-ignore|@vite-ignore|webpack[A-Z]|[#@]__PURE__|[#@]__NO_SIDE_EFFECTS__|@jsx|@license|@preserve|@refresh|^\/\*!|^\/\/\/\s*</;
+  /@ts-|(?:es|ox)lint-|prettier-ignore|@vite-ignore|webpack[A-Z]|[#@]__PURE__|[#@]__NO_SIDE_EFFECTS__|@jsx|@license|@preserve|@refresh|^\/\*!|^\/\/\/\s*</;
 
 // The most syntax nodes the walk visits in one file. The largest vendored file (about 440 KB)
 // has well under 500,000; the bound stops a pathological file instead of growing without limit.

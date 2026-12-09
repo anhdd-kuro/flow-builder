@@ -3,7 +3,7 @@
 // to the same rules by the same code (docs/enforcement.md).
 //
 // Three scopes, from fastest to fullest:
-// - checkFiles: files an edit just touched. Prettier, the policy scan, ESLint.
+// - checkFiles: files an edit just touched. Prettier, the policy scan, Oxlint.
 // - checkChanged: everything that differs from HEAD, plus the type checker.
 // - The full gate, `npm test`, is not here: it builds and runs every test.
 
@@ -30,6 +30,7 @@ export type FormatMode = 'write' | 'check';
 // changed file, so nothing an edit breaks in Studio gets past the finish.
 export type StudioScope = 'whole' | 'skip';
 
+const WORKSPACE_LINT_CONFIG = 'oxlint.config.mjs';
 const LINTED_EXTENSIONS = new Set(['.cjs', '.js', '.jsx', '.mjs', '.mts', '.ts', '.tsx']);
 // Each build target has its own module and library settings. The broad root
 // program alone cannot catch an import that fails the Electron build.
@@ -37,8 +38,8 @@ const TYPE_PROJECTS = [
   'tsconfig.json',
   'scripts/tsconfig.json',
   'scripts/tsconfig.build.json',
-  'shared/tsconfig.json',
-  'electron/tsconfig.json',
+  'shared/tsconfig.build.json',
+  'electron/tsconfig.build.json',
   'electron/tsconfig.morph.json',
   'electron/tsconfig.preload.json',
 ] as const;
@@ -57,10 +58,10 @@ export function checkFiles(root: string, candidates: readonly string[], options:
   }
   const linted = files.filter(isLintedFile);
   // The whole-app check keeps large moves within argument limits without
-  // starting a type-aware ESLint program for every batch.
-  const lint = runEslint(root, linted.length > batchSize ? [DESKTOP_PATH] : linted);
+  // starting a type-aware Oxlint program for every batch.
+  const lint = runLint(root, linted.length > batchSize ? [DESKTOP_PATH] : linted);
   if (lint.status !== 0) {
-    sections.push(section('ESLint', lint.stdout + lint.stderr));
+    sections.push(section('Oxlint', lint.stdout + lint.stderr));
   }
   if (
     studioCheckWanted(
@@ -83,7 +84,7 @@ function isLintedFile(file: string): boolean {
   if (sharedPackagePath(file) !== undefined) {
     return true;
   }
-  return file.startsWith(DESKTOP_PATH + '/') || file.startsWith('.pi/');
+  return file === WORKSPACE_LINT_CONFIG || file.startsWith(DESKTOP_PATH + '/') || file.startsWith('.pi/');
 }
 
 function checkBatch(root: string, files: readonly string[], format: FormatMode): string[] {
@@ -172,31 +173,31 @@ export function runSourcePathCheck(root: string): ChildResult {
   return runChild(process.execPath, ['test/scripts/gate/sourcePaths.test.js'], { cwd: path.join(root, DESKTOP_PATH) });
 }
 
-export function runEslint(root: string, files: readonly string[]): ChildResult {
-  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runEslint: file limit exceeded');
-  const desktop = path.join(root, DESKTOP_PATH);
-  const eslint = path.join(desktop, 'node_modules', 'eslint', 'bin', 'eslint.js');
-  // No --cache: ESLint keys a cached result on the linted file and the config only, but the type-aware rules also read the types of every file it
-  // imports. A changed dependency therefore left a stale "unsafe argument" verdict that no re-run could clear.
-  const argumentsList = ['--max-old-space-size=6144', eslint, '--no-cache', '--max-warnings', '0', '--no-warn-ignored'];
-  const whole = files.includes(DESKTOP_PATH);
-  const desktopFiles = files.filter((file) => file.startsWith(DESKTOP_PATH + '/')).map(desktopRelative);
-  const workspaceFiles = whole ? ['.pi', ...SHARED_PACKAGE_PATHS] : files.filter((file) => !file.startsWith(DESKTOP_PATH + '/'));
-  // Release the type-aware program between the renderer, tests, and remaining
-  // app files so each stays within the gate's memory and time limits.
-  const scopes: readonly (readonly string[])[] = whole
-    ? [['src'], ['test'], ['--ignore-pattern', 'src/**', '--ignore-pattern', 'test/**', '.']]
-    : [desktopFiles];
-  const results = scopes.filter((scope) => scope.length > 0).map((scope) => runChild(process.execPath, [...argumentsList, ...scope], { cwd: desktop }));
-  if (workspaceFiles.length > 0) {
-    const config = path.join(desktop, 'eslint.config.mjs');
-    results.push(runChild(process.execPath, [...argumentsList, '--config', config, ...workspaceFiles], { cwd: root }));
+export function runLint(root: string, files: readonly string[]): ChildResult {
+  assert(files.length <= POLICY_LIMITS.filesPerCheckMax, 'runLint: file limit exceeded');
+  if (files.length === 0) {
+    return { status: 0, stdout: '', stderr: '' };
   }
-  return {
-    status: results.find((result) => result.status !== 0)?.status ?? 0,
-    stdout: results.map((result) => result.stdout).join(''),
-    stderr: results.map((result) => result.stderr).join(''),
-  };
+  const desktop = path.join(root, DESKTOP_PATH);
+  const whole = files.includes(DESKTOP_PATH);
+  const targets = whole ? [WORKSPACE_LINT_CONFIG, DESKTOP_PATH, '.pi', ...SHARED_PACKAGE_PATHS] : files;
+  const oxlint = path.join(desktop, 'node_modules', 'oxlint', 'bin', 'oxlint');
+  // A single JS worker shares the TypeScript checker for user-content bounds across files.
+  return runChild(
+    process.execPath,
+    [
+      oxlint,
+      '--config',
+      WORKSPACE_LINT_CONFIG,
+      '--disable-nested-config',
+      '--threads=1',
+      '--type-aware',
+      '--deny-warnings',
+      '--no-error-on-unmatched-pattern',
+      ...targets,
+    ],
+    { cwd: root, packageBin: path.join(desktop, 'node_modules', '.bin') },
+  );
 }
 
 function runPrettier(root: string, files: readonly string[], mode: FormatMode): ChildResult {

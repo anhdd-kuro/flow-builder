@@ -102,6 +102,7 @@ test('vendored comments go, directives and code stay', () => {
     "  const x: number = 'y';",
     '  /* eslint-disable-next-line no-console */',
     '  const pattern = /\\/\\/ not a comment/;',
+    '  // oxlint-disable-next-line no-unused-vars',
     '  const template = `// also not a comment ${a}`;',
     '  return /*#__PURE__*/ x + pattern.source.length + template.length;',
     '}',
@@ -111,6 +112,7 @@ test('vendored comments go, directives and code stay', () => {
   assert.doesNotMatch(stripped, /prose comment|Why a|Documentation/);
   assert.match(stripped, /@ts-expect-error/);
   assert.match(stripped, /eslint-disable-next-line/);
+  assert.match(stripped, /oxlint-disable-next-line/);
   assert.match(stripped, /#__PURE__/);
   assert.match(stripped, /\/\\\/\\\/ not a comment\//);
   assert.match(stripped, /`\/\/ also not a comment \$\{a\}`/);

@@ -1,7 +1,7 @@
 // Fast feedback before launching development: use the same tools as CI,
 // including structural tests that do not need a build or an Electron window.
 import path from 'node:path';
-import { repositoryRoot, runEslint, runSharedPackageTypeCheck, runSourcePathCheck, runTypeCheck } from './checks.mts';
+import { repositoryRoot, runLint, runSharedPackageTypeCheck, runSourcePathCheck, runTypeCheck } from './checks.mts';
 import { runChild, type ChildResult } from './child.mts';
 import { checkStudio } from './studioChecks.mts';
 import { DESKTOP_PATH } from './workspaceLayout.mts';
@@ -10,7 +10,7 @@ const root = repositoryRoot();
 const typesOnly = process.argv.includes('--types');
 const lintOnly = process.argv.includes('--lint');
 const packageTypesOnly = process.argv.includes('--package-types');
-const lint = { name: 'ESLint', run: () => runEslint(root, [DESKTOP_PATH]) };
+const lint = { name: 'Oxlint', run: () => runLint(root, [DESKTOP_PATH]) };
 const packageTypes = { name: 'TypeScript (shared workspace packages)', run: () => runSharedPackageTypeCheck(root) };
 const checks: readonly {
   readonly name: string;

@@ -174,7 +174,7 @@ function ProjectRenameDialog({
       open(settingsFor);
     }
     // Only when the dialog opens for a page: navigating away inside the dialog is the person's own.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per page the dialog opens for
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- runs once per page the dialog opens for
   }, [settingsFor]);
   if (!item) {
     return undefined;

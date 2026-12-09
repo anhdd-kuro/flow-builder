@@ -10,8 +10,9 @@
 /.agents/UI_STANDARDS.md @flowtricks
 /.agents/VERIFICATION.md @flowtricks
 /docs/enforcement.md @flowtricks
-/apps/desktop/eslint.config.mjs @flowtricks
-/apps/studio/eslint.config.ts @flowtricks
+/oxlint.config.mjs @flowtricks
+/apps/studio/oxlint.config.ts @flowtricks
+/apps/studio/oxlint-plugin.mts @flowtricks
 /.prettierrc.json @flowtricks
 /.prettierignore @flowtricks
 tsconfig*.json @flowtricks

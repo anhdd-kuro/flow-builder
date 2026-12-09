@@ -17,7 +17,8 @@ export interface SuiteOptions {
   readonly nodeArguments?: readonly string[];
   // `renderer`: reads the renderer bundle (dist/renderer), so a run that names
   // this suite builds it. The full gate always builds it (gatePlan.ts).
-  readonly build?: 'renderer';
+  // `scripts-only`: the scripts built before runner startup are sufficient on a fresh checkout.
+  readonly build?: 'scripts-only' | 'renderer';
   // `nightly`: an endurance suite that proves the app survives a long session,
   // not that one change is right. It leaves the full gate, the CI shards and
   // the pre-push gate, and runs in its own tier (`npm test -- --tier=nightly`):
@@ -76,6 +77,62 @@ export const TEST_SUITES: Readonly<Record<string, SuiteOptions>> = {
   'test/electron/handlers/appUiKitServe.test.js': { runner: 'electron' },
   // Samples pixels around an overlay frame composited by real Chromium, which only Electron has.
   'test/electron/handlers/appFrameTransparency.test.js': { runner: 'electron' },
+  // Opt in per file so a new suite that needs built runtime artifacts gets them by default.
+  'test/scripts/agent/agentPolicy.test.ts': { build: 'scripts-only' },
+  'test/scripts/eslintPlugin/eslintPlugin.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/adapterSurface.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/flushExit.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/gateMarker.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/gatePlan.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/quarantine.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/scaleLagBound.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/sourcePaths.test.js': { build: 'scripts-only' },
+  'test/scripts/gate/testPool.test.js': { build: 'scripts-only' },
+  'test/scripts/gate/testShard.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/testTiers.test.ts': { build: 'scripts-only' },
+  'test/scripts/gate/testTimingScan.test.ts': { build: 'scripts-only' },
+  'test/scripts/install/builderSigning.test.js': { build: 'scripts-only' },
+  'test/scripts/install/cleanInstall.test.ts': { build: 'scripts-only' },
+  'test/scripts/install/downloadProxy.test.ts': { build: 'scripts-only' },
+  'test/scripts/install/onnxruntimeInstall.test.ts': { build: 'scripts-only' },
+  'test/scripts/install/studioFixtureInstall.test.ts': { build: 'scripts-only' },
+  'test/scripts/move/moveSources.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/formatTree.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/gitExcludes.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/policyScan.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/pushChecks.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/runtimeImportCycles.test.ts': { build: 'scripts-only' },
+  'test/scripts/policy/studioChecks.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/candidate.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/checkShards.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/environmentGate.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/flakeReport.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/linuxInstaller.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/linuxNativeBinding.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/linuxPreflightChecks.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/localGate.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/macNativeBindings.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/macUpdateMetadata.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/macUpdaterArchitecture.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/nativeBuildTar.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/prepare.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/promote.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseCommands.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseGo.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseNotes.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releasePlan.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releasePost.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releasePreflight.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseShip.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseStatus.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseVersion.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseWorkflows.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/releaseWrite.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/rerunPolicy.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/runDigest.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/verifyRelease.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/windowsRiskScan.test.ts': { build: 'scripts-only' },
+  'test/scripts/release/windowsRiskSuites.test.ts': { build: 'scripts-only' },
   'test/scripts/build/buildLayout.test.ts': { build: 'renderer' },
   // Checks that dist/renderer/index.html exists, which only the renderer bundle (vite) writes; named alone, the
   // suite failed on a tree that had only the runtime build. The full gate always built it, so CI never saw this.

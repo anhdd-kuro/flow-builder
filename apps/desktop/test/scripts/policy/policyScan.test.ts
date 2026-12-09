@@ -87,11 +87,13 @@ test('the no-check directive is rejected in code', () => {
 });
 
 test('blanket lint suppressions are rejected; named ones pass', () => {
-  const disable = 'eslint-' + 'disable';
-  assert.deepEqual(rules('src/a.ts', `/* ${disable} */`), ['no-blanket-disable']);
-  assert.deepEqual(rules('src/a.ts', `// ${disable}-next-line\nx();`), ['no-blanket-disable']);
-  assert.deepEqual(rules('src/a.ts', `// ${disable}-line -- because`), ['no-blanket-disable']);
-  assert.deepEqual(rules('src/a.ts', `// ${disable}-next-line no-console -- CLI\nx();`), []);
+  for (const linter of ['eslint', 'oxlint']) {
+    const disable = `${linter}-disable`;
+    assert.deepEqual(rules('src/a.ts', `/* ${disable} */`), ['no-blanket-disable']);
+    assert.deepEqual(rules('src/a.ts', `// ${disable}-next-line\nx();`), ['no-blanket-disable']);
+    assert.deepEqual(rules('src/a.ts', `// ${disable}-line -- because`), ['no-blanket-disable']);
+    assert.deepEqual(rules('src/a.ts', `// ${disable}-next-line no-console -- CLI\nx();`), []);
+  }
 });
 
 test('test files open with a comment', () => {

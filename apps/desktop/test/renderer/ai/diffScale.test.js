@@ -9,7 +9,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const loadRenderer = require('../../helpers/rendererModule.js');
-const { measureOperation, scaleMegabytes } = loadRenderer('test/helpers/scaleFixtures.ts');
+const { measureOperation, scaleMegabytes, timeGrowth } = loadRenderer('test/helpers/scaleFixtures.ts');
 const { diffRows } = loadRenderer('src/lib/lineDiff.ts');
 
 const LINE_CHARS = 40;
@@ -40,10 +40,13 @@ test('a file of hundreds of thousands of lines is aligned line by line', async (
   assert.equal(rows.filter((row) => row.kind === 'context').length, lineCount - texts.changed);
 });
 
-test('the alignment grows in proportion to the file', async () => {
+test('the alignment grows in proportion to the file', () => {
   const small = pair(100_000);
   const large = pair(400_000);
-  const first = await measureOperation('lineDiff-small', '100000 lines', async () => diffRows(small.before, small.after));
-  const second = await measureOperation('lineDiff-4x', '400000 lines', async () => diffRows(large.before, large.after));
-  assert.ok(second.wallMs < Math.max(first.wallMs, 50) * 10, `${first.wallMs} ms became ${second.wallMs} ms`);
+  const growth = timeGrowth({
+    small: () => diffRows(small.before, small.after),
+    large: () => diffRows(large.before, large.after),
+    runs: 3,
+  });
+  assert.ok(growth < 10, `4x the lines took ${growth.toFixed(1)}x the CPU time`);
 });

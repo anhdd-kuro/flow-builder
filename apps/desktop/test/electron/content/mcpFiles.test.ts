@@ -349,7 +349,7 @@ test('the handlers read Codex from the given home only, ignore any path in the i
   const handlers = new Map<string, (event: unknown, input: Record<string, unknown>) => unknown>();
   const checked: string[] = [];
   registerMcpHandlers(
-    // eslint-disable-next-line no-restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
+    // oxlint-disable-next-line stacki/restricted-syntax -- a two-member fake of the host; the real type carries Electron's whole IpcMain
     {
       ipcMain: { handle: (channel: string, handler: (event: unknown, input: Record<string, unknown>) => unknown) => void handlers.set(channel, handler) },
       assertInProject: (file: string) => void checked.push(file),

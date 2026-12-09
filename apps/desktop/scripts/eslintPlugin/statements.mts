@@ -157,23 +157,7 @@ function feedsInteger(node: TSESTree.BinaryExpression): boolean {
   return false;
 }
 
-// Non-negotiable 3: string-literal unions and `as const` arrays, never `enum`.
-export const noEnum: RuleModule<'enum'> = {
-  meta: {
-    type: 'problem',
-    docs: { description: 'No enums (AGENTS.md non-negotiable 3).' },
-    messages: {
-      enum: 'Use a string-literal union with an `as const` array instead of `enum` (AGENTS.md §1).',
-    },
-    schema: [],
-  },
-  defaultOptions: [],
-  create(context) {
-    return {
-      TSEnumDeclaration: (node) => context.report({ node, messageId: 'enum' }),
-    };
-  },
-};
+export { noEnum } from './noEnum.mts';
 
 // Non-negotiable 4: an update type names its fields with `Pick<>`;
 // `Partial<T>` accepts an empty object that means nothing.

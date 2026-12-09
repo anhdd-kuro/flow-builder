@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const loadRenderer = require('../../helpers/rendererModule.js');
 
-const { createPlaceRestore, PLACE_RESTORE_LIMITS: LIMITS } = loadRenderer('src/features/preview/server/placeRestore.ts');
+const { createPlaceRestore, restorePreviewPlace, PLACE_RESTORE_LIMITS: LIMITS } = loadRenderer('src/features/preview/server/placeRestore.ts');
 
 function frame(targetTopPx) {
   const posted = [];
@@ -73,4 +73,40 @@ test('bounded: a page that never gets tall enough is given up after the request 
 test('a place that is not a place is a programmer error', () => {
   assert.throws(() => frame(Number.NaN), /Assertion failed: createPlaceRestore: the place is a number/);
   assert.throws(() => frame(-1), /Assertion failed: createPlaceRestore: the place is not above the page/);
+});
+
+test('only a replacement frame can acknowledge its scroll, even if another breakpoint finished first', (context) => {
+  const events = new EventTarget();
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.window = Object.assign(events, { location: new URL('http://localhost/') });
+  function canvasFrame() {
+    const posted = [];
+    return { src: 'http://localhost/about', contentWindow: { postMessage: (message) => posted.push(message.topPx) }, posted };
+  }
+  const previous = [canvasFrame(), canvasFrame(), canvasFrame()];
+  let shown = previous;
+  const stop = restorePreviewPlace({ frames: previous.map((frame) => ({ previous: frame, topPx: 1600 })) }, () => shown);
+  context.after(() => {
+    stop();
+    delete globalThis.window;
+  });
+  const report = (frame, topPx) => {
+    const event = Object.assign(new Event('message'), {
+      source: frame.contentWindow,
+      data: { type: 'avb:page-scroll', topPx, heightPx: 4000, viewHeightPx: 700, chromium: false },
+    });
+    events.dispatchEvent(event);
+  };
+  report(previous[0], 1600);
+  // Astro can still be serving the replacement when the old scroll-adjustment budget would have expired.
+  context.mock.timers.tick(LIMITS.timeMsMax + 1);
+  shown = previous.map(canvasFrame);
+  for (const frame of shown.slice(0, 2)) {
+    report(frame, 0);
+    assert.deepEqual(frame.posted, [1600]);
+    report(frame, 1600);
+  }
+  context.mock.timers.tick(LIMITS.frameReadyMsMax);
+  report(shown[2], 0);
+  assert.deepEqual(shown[2].posted, [], 'a frame silent throughout the readiness deadline is left alone');
 });

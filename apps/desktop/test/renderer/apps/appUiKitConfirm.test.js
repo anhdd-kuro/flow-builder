@@ -20,6 +20,7 @@
 // the answer, the focus and the computed styles as JSON, which the test checks.
 const fs = require('fs');
 const path = require('path');
+const { runElectronProbe } = require('../../helpers/electronProbe.js');
 const { repoPath } = require('../../helpers/sources.js');
 const load = require('../../helpers/rendererModule');
 
@@ -234,8 +235,14 @@ const check = (what, condition, detail) => {
        app.quit();
      });`,
   );
-  const { spawnSync } = require('child_process');
-  const run = spawnSync(electronPath, [probe], { encoding: 'utf8', timeout: 120000 });
+  // Parallel Electron processes must not open the same Chromium disk cache.
+  const profile = fs.mkdtempSync(path.join(pageDirectory, 'profile-'));
+  let run;
+  try {
+    run = runElectronProbe(electronPath, [probe, '--use-mock-keychain', `--user-data-dir=${profile}`]);
+  } finally {
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
   const line = (run.stdout || '').split('\n').find((text) => text.trim().startsWith('{'));
   if (!line) {
     check('the browser probe ran', false, (run.stderr || run.stdout || '').slice(0, 500));

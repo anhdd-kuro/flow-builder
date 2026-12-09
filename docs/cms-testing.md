@@ -27,7 +27,7 @@ Run Stacki's own provider against it. Compile just the provider into a scratch f
 the repository's `dist`), then call the same functions the IPC handlers call:
 
 ```sh
-npx tsc -p "$SCRATCH/tsconfig.json"   # extends electron/tsconfig.json; files: payloadService.ts, payloadAccess.ts
+npx tsc -p "$SCRATCH/tsconfig.json"   # extends electron/tsconfig.build.json; files: payloadService.ts, payloadAccess.ts
 node --input-type=module -e '
 import { createRequire } from "node:module";
 const { checkPayloadAccount, payloadRemoteService } = createRequire(import.meta.url)("'"$SCRATCH"'/dist/electron/content/payloadService.js");

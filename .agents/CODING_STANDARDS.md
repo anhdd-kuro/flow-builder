@@ -52,14 +52,14 @@ Apply the zero-technical-debt policy to code in scope. When touched code conflic
 }
 ```
 
-## ESLint (required rules)
+## Required lint rules
 
-`eslint.config.mjs` is the source of truth; a copy here would drift from it.
-It holds, at minimum: `no-explicit-any`, the `no-unsafe-*` family, a ban on
+The workspace Oxlint config (`oxlint.config.mjs`) defines the Desktop and shared package rules.
+The required checks include `no-explicit-any`, the `no-unsafe-*` family, a ban on
 type-assertion syntax outside validated constructors, `prefer-readonly`,
 `switch-exhaustiveness-check`, and `curly: all`.
-The rules below that stock ESLint cannot express live in the local plugin,
-`scripts/eslintPlugin/`.
+The repository-specific rules live in `scripts/eslintPlugin/`. The fixed user-content-cap rule
+resolves TypeScript symbols for platform limits.
 
 Formatting: Prettier with `printWidth: 160`. Prettier wraps what it can; a line it
 cannot wrap (a long string, URL or comment) may run past 160 columns. No check
@@ -482,13 +482,13 @@ storage is three modules.
 
 What holds this today, and what does not yet:
 
-- `stacki/source-layers` (`eslint.config.mjs`) holds Desktop's renderer layers
+- `stacki/source-layers` (`oxlint.config.mjs`) holds Desktop's renderer layers
   (`lib → ipc → editor → ui → features → app`), feature-to-feature imports
   (only along the listed `featureEdges`), and the Electron and `shared/` areas.
 - `pnpm check:cycles` rejects runtime import cycles in Desktop, the assembled Studio and workspace package sources.
 - Not yet held: `src/app` may import any file inside any feature, a feature's
   internals are not separated from its entry files, Studio
-  (`apps/studio/eslint.config.ts`) has no layer or feature rule. `docs/engineering-plan.md` stages a check for each, with a
+  (`apps/studio/oxlint.config.ts`) has no layer or feature rule. `docs/engineering-plan.md` stages a check for each, with a
   baseline that may only shrink.
 
 ### 17. Dependencies and tooling — a small, sharp toolbox
@@ -502,7 +502,7 @@ installs; their cost is amplified through everything built on them.
 - **Hand-rolled parsers are canonical** (§2). A schema library (zod/valibot/
   arktype) is justified only when shapes are genuinely large enough that
   hand-rolling is the bigger risk.
-- **One tool per job**: one formatter (Prettier), one linter (ESLint), one test
+- **One tool per job**: one formatter (Prettier), one linter (Oxlint), one test
   runner. A small standardized toolbox beats an array of specialized
   instruments, each with a dedicated manual.
 - **Scripts are TypeScript, not shell.** `scripts/*.ts` run with

@@ -2,7 +2,7 @@
 
 An open-source visual CMS for Astro, with a studio at `/studio`. The editor is assembled from Flow Builder's MIT-licensed Stacki fork, with browser and Cloudflare host adapters. See [the attribution](vendor/stacki/PROVENANCE.md).
 
-All authored application code, scripts, and tests are TypeScript. Features live together under `src/features`; the app composes them, and the server and Cloudflare Worker handle transport. Strict compiler checks, ESLint, formatting, and regression tests enforce the project rules in [AGENTS.md](AGENTS.md).
+All authored application code, scripts, and tests are TypeScript. Features live together under `src/features`; the app composes them, and the server and Cloudflare Worker handle transport. Strict compiler checks, Oxlint, formatting, and regression tests enforce the project rules in [AGENTS.md](AGENTS.md).
 
 ## Run locally
 

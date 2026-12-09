@@ -39,6 +39,7 @@ interface PublishPush {
 // One job per desktop process bounds concurrency and prevents overlapping commits and pushes.
 export class DesktopPublisher {
   private project = '';
+  private job: Promise<void> = Promise.resolve();
   private current: DesktopPublishState = { kind: 'idle' };
 
   private readonly deployLinks: DeployLinkSender;
@@ -60,6 +61,11 @@ export class DesktopPublisher {
     return this.project === root ? this.current : { kind: 'idle' };
   }
 
+  /** Settles when the most recently started job has finished, including temporary directory cleanup. */
+  get completion(): Promise<void> {
+    return this.job;
+  }
+
   start(root: string, target: PublishRequestTarget, commitMessage?: string): DesktopPublishState {
     if (this.current.kind === 'running') {
       if (this.project === root) {
@@ -76,10 +82,10 @@ export class DesktopPublisher {
     this.current = { kind: 'running', step: preparing.message, stepRef: preparing.messageRef, ...named };
     if (destination !== undefined) {
       // A flow of its own: nothing production's publish does (a commit, a push of this branch) can happen here.
-      void this.publishDestination(root, destination);
+      this.job = this.publishDestination(root, destination);
     } else {
       assert(target === 'all' || target === 'github' || target === 'hosting', 'A request without a destination is production’s');
-      void this.publish(root, target, message);
+      this.job = this.publish(root, target, message);
     }
     return this.current;
   }

@@ -60,7 +60,8 @@ window.mount = () => createRoot(document.getElementById('host')).render(React.cr
 
 // The page: flat colours, so any dim is a measurable change. The region is dragged over #block and the page.
 const PAGE_CSS =
-  'html,body{margin:0;background:#3366cc}#page{position:fixed;inset:0;background:#3366cc}#block{position:absolute;left:260px;top:140px;width:120px;height:80px;background:#e0a030}#composer{position:absolute;left:700px;top:400px}';
+  'html,body{margin:0;background:#3366cc}#page{position:fixed;inset:0;background:#3366cc}#block{position:absolute;left:260px;top:140px;width:120px;height:80px;background:#e0a030}#composer{position:absolute;left:700px;top:400px}' +
+  'html::after{content:"";position:fixed;inset:0 auto auto 0;width:4px;height:4px;z-index:2147483647;pointer-events:none;background:var(--probe-paint)}';
 const PAGE_RGB = [0x33, 0x66, 0xcc];
 const BLOCK_RGB = [0xe0, 0xa0, 0x30];
 const REGION = { fromX: 200, fromY: 100, toX: 500, toY: 300 };
@@ -97,13 +98,26 @@ app.whenReady().then(async () => {
     return { size: image.getSize(), bitmap: image.toBitmap() };
   };
   const pixel = ({ size, bitmap }, x, y) => { const at = (y * size.width + x) * 4; return [bitmap[at + 2], bitmap[at + 1], bitmap[at]]; };
+  // capturePage can still return the previous composited frame after React has replaced the selector with the scrim.
+  // Paint a marker outside all measured areas and wait for the compositor to show this phase before reading its pixels.
+  const waitForPaint = async (color) => {
+    await host("document.documentElement.style.setProperty('--probe-paint', 'rgb(" + color.join(',') + ")')");
+    await waitFor({
+      what: 'the compositor to paint the ' + color + ' marker',
+      read: async () => pixel(await crop({ x: 0, y: 0, width: 4, height: 4 }), 2, 2),
+      until: (rgb) => rgb.every((channel, index) => channel === color[index]),
+    });
+  };
   const drag = async () => {
     await host("document.querySelector('[data-segment=record]').click()");
-    await until('the region layer', "document.querySelector('.ai-region-layer') !== null");
+    await until('the region selector focused at the drag origin', "document.activeElement?.matches('.ai-region-layer') && document.elementFromPoint(${REGION.fromX}, ${REGION.fromY}) === document.activeElement");
     input({ type: 'mouseMove', x: REGION.fromX, y: REGION.fromY });
     input({ type: 'mouseDown', x: REGION.fromX, y: REGION.fromY, button: 'left', clickCount: 1 });
-    input({ type: 'mouseMove', x: 350, y: 200, buttons: ['left'] });
-    input({ type: 'mouseMove', x: REGION.toX, y: REGION.toY, buttons: ['left'] });
+    // Each native input is queued. Let the selector acknowledge the press and draw the full drag before releasing it.
+    const box = "document.querySelector('.ai-region-box')?.getBoundingClientRect().toJSON()";
+    await until('the drag started at the origin', box, (rect) => rect?.x === REGION.fromX && rect.y === REGION.fromY);
+    input({ type: 'mouseMove', x: REGION.toX, y: REGION.toY, button: 'left', modifiers: ['leftButtonDown'] });
+    await until('the drag reached its endpoint', box, (rect) => rect?.right === REGION.toX && rect.bottom === REGION.toY);
     input({ type: 'mouseUp', x: REGION.toX, y: REGION.toY, button: 'left', clickCount: 1 });
   };
   const recording = () => until('the recording state', STATE, (value) => value.scrim && value.bar && !value.layer);
@@ -135,6 +149,7 @@ app.whenReady().then(async () => {
 
     // 3. Pixels: the crop of exactly the region (as main takes it) holds only the page's own colours; outside is dimmed; the bar is not.
     const region = { x: REGION.fromX, y: REGION.fromY, width: REGION.toX - REGION.fromX, height: REGION.toY - REGION.fromY };
+    await waitForPaint([0, 255, 0]);
     const photo = await crop(region);
     let foreign = 0, foreignSample;
     const near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= 3;
@@ -146,7 +161,8 @@ app.whenReady().then(async () => {
     }
     const whole = await crop({ x: 0, y: 0, width: 900, height: 600 });
     // The same window with the scrim hidden: what the capture bar looks like undimmed (the bar is open and red here, unlike at rest).
-    await host("document.querySelector('.ai-record-scrim').style.display = 'none'; new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    await host("document.querySelector('.ai-record-scrim').style.display = 'none'");
+    await waitForPaint([255, 0, 255]);
     const clear = await crop({ x: 0, y: 0, width: 900, height: 600 });
     await host("document.querySelector('.ai-record-scrim').style.display = ''; new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
     let barDimmed = 0;

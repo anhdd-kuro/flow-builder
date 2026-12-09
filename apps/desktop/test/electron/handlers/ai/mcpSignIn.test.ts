@@ -98,7 +98,11 @@ if (verb === 'login') {
     const intro = name === 'claude' ? 'Visit this URL to authorize:' : 'Authorize the MCP server by opening this URL in your browser:';
     // A linked address, as a terminal gets it, cut in the middle of the line as output can be.
     const linked = '\\u001b]8;;' + page + '\\u0007' + page + '\\u001b]8;;\\u0007';
-    if (mode('no-flag')) fs.writeFileSync(path.join(home, 'own-page'), page);
+    if (mode('no-flag')) {
+      const noted = path.join(home, 'own-page');
+      fs.writeFileSync(noted + '.tmp', page);
+      fs.renameSync(noted + '.tmp', noted);
+    }
     process.stdout.write('Starting authentication\\n' + intro + '\\n  ' + linked.slice(0, 60));
     setTimeout(() => process.stdout.write(linked.slice(60) + '\\n\\nWaiting for authorization\\n'), 30);
   });

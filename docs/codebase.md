@@ -175,7 +175,7 @@ gesture → edit requests (page:edit) → main: intent → document actor
   panel write is one run of `src/lib/coalescedRun.ts` (one in flight, one
   waiting), so a burst costs at most two.
 - Printing a whole file is fenced by lint to new files (`componentFile.ts`)
-  and the parsers' own round-trip oracles (`eslint.config.mjs`); no write
+  and the parsers' own round-trip oracles (`oxlint.config.mjs`); no write
   replaces a file whole — a program's write is the diff it makes
   (`rewrite-text`, step 10).
 
@@ -369,7 +369,7 @@ the page model, and the IPC contract may name any of them; `shared/`
 imports nothing outside itself.
 
 The main process's folders are areas, each importing only the areas listed
-for it in `eslint.config.mjs` (`ELECTRON_AREAS`): `lib` is the floor, the
+for it in `oxlint.config.mjs` (`ELECTRON_AREAS`): `lib` is the floor, the
 parsers sit on it, the write path on the parsers, and content, project,
 git and properties on the write path. The handler modules reach what
 main.ts reaches, so a channel moves out of main.ts unchanged; they take
@@ -380,7 +380,7 @@ the preload nothing of main's.
 The renderer's folders are layers, lowest first: `lib` → `ipc` → `editor` →
 `ui` → `features` → `app`. A module imports only the layers below its own,
 and a feature imports another feature only along the edges listed in
-`eslint.config.mjs` (`SOURCE_LAYERS`): the variables panel edits values with
+`oxlint.config.mjs` (`SOURCE_LAYERS`): the variables panel edits values with
 the style panel's editors, component properties use the props panel's
 fields, and history draws with git's widgets. The lint rule
 `stacki/source-layers` holds the order; the policy scan holds the names —

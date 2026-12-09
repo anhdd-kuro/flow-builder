@@ -1,19 +1,19 @@
 // Goal: files a clone hides from git for itself (.git/info/exclude, the global excludes
-// file) are named to ESLint, so a contributor's local notes folder cannot fail the gate
+// file) are honored by lint, so a contributor's local notes folder cannot fail the gate
 // (issue #78), while a clean checkout is checked exactly as before.
 // Method: build a throwaway git repository for each case, with its own excludes and a
 // private global git config so the machine running the test cannot leak in. The listing
 // is checked for what it must name and, as the negative space, for what it must not: a
 // tracked file, a path only .gitignore hides, and a directory that is not a repository.
-// The ESLint case runs the real ESLint with a config that wires the helpers the way
-// eslint.config.mjs does, and the wiring itself is pinned in the real config's text.
+// Oxlint loads those ignores in a temporary checkout and reports an unhidden violation.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { eslintIgnoresFor, localExcludedPaths } from '../../../scripts/policy/gitExcludes.mts';
+import { pathToFileURL } from 'node:url';
+import { lintIgnorePatterns, localExcludedPaths } from '../../../scripts/policy/gitExcludes.mts';
 
 // The runner starts every suite at the repository root.
 const REPOSITORY = process.cwd();
@@ -114,43 +114,41 @@ test('a repository with no local excludes lists nothing, and neither does a fold
   }
 });
 
-test('eslintIgnoresFor turns a folder into a glob and escapes glob characters in names', () => {
-  assert.deepEqual(eslintIgnoresFor(['notes/', 'a/b/', 'scratch.ts']), ['notes/**', 'a/b/**', 'scratch.ts']);
-  assert.deepEqual(eslintIgnoresFor(['odd[1].ts', 'x(y)/', '!bang.ts', 'a{b}.ts']), ['odd\\[1\\].ts', 'x\\(y\\)/**', '\\!bang.ts', 'a\\{b\\}.ts']);
-  assert.deepEqual(eslintIgnoresFor([]), []);
+test('lintIgnorePatterns turns a folder into a glob and escapes glob characters in names', () => {
+  assert.deepEqual(lintIgnorePatterns(['notes/', 'a/b/', 'scratch.ts']), ['notes/**', 'a/b/**', 'scratch.ts']);
+  assert.deepEqual(lintIgnorePatterns(['odd[1].ts', 'x(y)/', '!bang.ts', 'a{b}.ts']), ['odd\\[1\\].ts', 'x\\(y\\)/**', '\\!bang.ts', 'a\\{b\\}.ts']);
+  assert.deepEqual(lintIgnorePatterns([]), []);
 });
 
-test('ESLint skips a local notes folder and still lints everything else', () => {
+test('Oxlint skips a local notes folder and checks it again when the exclude is removed', () => {
   const { root, home } = repository();
   try {
-    const helpers = pathToFileUrl(path.join(REPOSITORY, 'scripts', 'policy', 'gitExcludes.mts'));
+    const helpers = pathToFileURL(path.join(REPOSITORY, 'scripts', 'policy', 'gitExcludes.mts')).href;
+    const config = 'oxlint.config.mjs';
     write(
       root,
-      'eslint.config.mjs',
-      `import { eslintIgnoresFor, localExcludedPaths } from '${helpers}';\n` +
-        `export default [{ ignores: [...eslintIgnoresFor(localExcludedPaths(import.meta.dirname))] }, { files: ['**/*.js'], rules: { 'no-undef': 'error' } }];\n`,
+      config,
+      `import { lintIgnorePatterns, localExcludedPaths } from '${helpers}';\n` +
+        `export default { ignorePatterns: lintIgnorePatterns(localExcludedPaths(import.meta.dirname)), rules: { 'no-debugger': 'error' } };\n`,
     );
     write(root, 'src/ok.js', 'export const a = 1;\n');
-    write(root, 'notes/bad.js', 'export const b = missingName;\n');
+    write(root, 'notes/bad.js', 'debugger;\n');
     write(root, '.git/info/exclude', 'notes/\n');
-    const eslint = path.join(REPOSITORY, 'node_modules', 'eslint', 'bin', 'eslint.js');
+    const cli = path.join(REPOSITORY, 'node_modules', 'oxlint', 'bin', 'oxlint');
     const run = (): ReturnType<typeof spawnSync> =>
-      spawnSync(process.execPath, [eslint, '--max-warnings', '0', '.'], { cwd: root, encoding: 'utf8', env: process.env });
+      spawnSync(process.execPath, [cli, '-c', config, '--max-warnings', '0', '.'], { cwd: root, encoding: 'utf8', env: process.env });
     withPrivateGitConfig(path.join(home, 'gitconfig'), () => {
       const clean = run();
       assert.equal(clean.status, 0, String(clean.stdout) + String(clean.stderr));
-      // The negative space: a file git does not hide is still held to the rules.
-      write(root, 'src/bad.js', 'export const c = missingName;\n');
+      write(root, 'src/bad.js', 'debugger;\n');
       const dirty = run();
-      assert.equal(dirty.status, 1);
-      // ESLint prints the platform's separator: `\` on Windows.
+      assert.equal(dirty.status, 1, String(dirty.stderr));
       assert.match(String(dirty.stdout), /src[\\/]bad\.js/);
       assert.doesNotMatch(String(dirty.stdout), /notes/);
-      // Without the exclude, the notes folder fails like any other: only the exclude changed the verdict.
       rmSync(path.join(root, 'src/bad.js'));
       write(root, '.git/info/exclude', '');
       const unhidden = run();
-      assert.equal(unhidden.status, 1);
+      assert.equal(unhidden.status, 1, String(unhidden.stderr));
       assert.match(String(unhidden.stdout), /notes[\\/]bad\.js/);
     });
   } finally {
@@ -159,9 +157,9 @@ test('ESLint skips a local notes folder and still lints everything else', () => 
   }
 });
 
-test('the real ESLint config, the format runner and the gate all read the local excludes', () => {
-  const config = readFileSync(path.join(REPOSITORY, 'eslint.config.mjs'), 'utf8');
-  assert.match(config, /eslintIgnoresFor\(localExcludedPaths\(import\.meta\.dirname\)\)/);
+test('the lint config and format entry points use the local excludes', () => {
+  const config = readFileSync(path.resolve(REPOSITORY, '../../oxlint.config.mjs'), 'utf8');
+  assert.match(config, /lintIgnorePatterns\(localExcludedPaths\(import\.meta\.dirname\)\)/);
   const gate = readFileSync(path.join(REPOSITORY, 'scripts', 'gate', 'runTests.ts'), 'utf8');
   assert.match(gate, /scripts', 'policy', 'formatTree\.mts'/);
   assert.doesNotMatch(gate, /prettier\.cjs/);
@@ -169,7 +167,3 @@ test('the real ESLint config, the format runner and the gate all read the local 
   assert.match(local, /formatTree\.mts/);
   assert.doesNotMatch(local, /prettier\.cjs/);
 });
-
-function pathToFileUrl(file: string): string {
-  return new URL(`file://${file.startsWith('/') ? '' : '/'}${file.replaceAll('\\', '/')}`).href;
-}

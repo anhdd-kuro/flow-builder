@@ -212,7 +212,7 @@ export function PromptInput(props: PromptInputProps) {
       viewRef.current = undefined;
     };
     // The editor is built once per mount; props and state reach it through `live`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- see above
   }, [editor, attributes]);
 
   useImperativeHandle(
@@ -242,7 +242,7 @@ export function PromptInput(props: PromptInputProps) {
   useEffect(() => {
     viewRef.current?.dispatch({ effects: attributes.reconfigure(attributeExtensions()) });
     // The extension is rebuilt from these values only.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- see above
   }, [attributes, props.placeholder, activeDescendant]);
 
   // A new query or an edited draft starts the list again from its first row.

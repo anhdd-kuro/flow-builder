@@ -630,7 +630,8 @@ function check(output, big) {
   const probes = jobs.map((job, index) => {
     const probe = path.join(directory, `probe-${index}.js`);
     fs.writeFileSync(probe, PROBE(directory, job));
-    return [probe];
+    // Each Electron process owns its Chromium disk caches, including the GPU cache outside the window's in-memory partition.
+    return [probe, '--use-mock-keychain', `--user-data-dir=${path.join(directory, `profile-${index}`)}`];
   });
   const runs = await runElectronProbesTogether(electronPath, probes, { env: environment });
   const failures = [];

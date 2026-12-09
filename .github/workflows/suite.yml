@@ -33,7 +33,7 @@ env:
 jobs:
   # The full gate on every platform the app ships on, split so no job carries
   # more than about a quarter of it. One Linux job runs the builds and the
-  # desktop static checks (`--checks=desktop`: tsc, ESLint, Prettier, the
+  # desktop static checks (`--checks=desktop`: tsc, Oxlint, Prettier, the
   # policy scan, the adapter ratchet; platform-independent verdicts). Per
   # platform, one job runs Studio's verify alone (`--checks=studio`, the long
   # one), and four shards run the builds and their share of the suites (a
@@ -45,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux only: tsc, ESLint, Prettier and the policy scan give the same verdict on every
+        # Linux only: tsc, Oxlint, Prettier and the policy scan give the same verdict on every
         # platform, and the shards below still build and test on all three
         # (apps/desktop/scripts/release/releaseStatus.mts, STATIC_CHECK_OPERATING_SYSTEMS).
         os: [ubuntu-latest]

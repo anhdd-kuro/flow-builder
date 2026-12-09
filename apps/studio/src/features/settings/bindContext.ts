@@ -136,7 +136,7 @@ function useImportedValues(file: string, imports: ReturnType<typeof importsOf>):
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the file and its imports' names and modules; the imports array is new on every parse.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `key` stands for the file and its imports' names and modules; the imports array is new on every parse.
   }, [key]);
   return answer !== undefined && answer.key === key ? answer.values : {};
 }

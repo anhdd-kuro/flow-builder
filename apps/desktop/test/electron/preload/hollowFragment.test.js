@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { JSDOM } = require('jsdom');
 const loadRenderer = require('../../helpers/rendererModule');
+const { cpuMilliseconds } = loadRenderer('test/helpers/scaleFixtures.ts');
 const frame = loadRenderer('electron/preload/frameRegions.ts');
 
 const FRAGMENT = '0.0.1';
@@ -106,9 +107,8 @@ test('8,000 items in a hollow loop inside a hollow fragment collect in linear ti
     const items = Array.from({ length: count }, (_, item) => `<div data-avb-p="Card.astro|0 ${child(0)}.0">${item}</div>`).join('');
     const page = collect(`${items}<div data-avb-p="${child(1)}">Go</div>`);
     try {
-      const started = performance.now();
-      frame.collectRegions();
-      const elapsedMs = performance.now() - started;
+      // The initial collection in collect() consumes the source markers. Measure repeated passes over that live page.
+      const elapsedMs = Math.min(...Array.from({ length: 3 }, () => cpuMilliseconds(frame.collectRegions)));
       assert.equal(page.runs(FRAGMENT)?.length, 1);
       assert.equal(elementsOf(page.runs(FRAGMENT)[0]).length, count + 1);
       assert.equal(page.runs(child(0))?.length, 1);
@@ -117,7 +117,6 @@ test('8,000 items in a hollow loop inside a hollow fragment collect in linear ti
       page.close();
     }
   };
-  timed(1000); // Warms the JIT so the smaller run is not charged for it.
   const smallMs = timed(1000);
   const largeMs = timed(8000);
   assert.ok(largeMs < Math.max(smallMs, 2) * 24, `8x the items took ${largeMs.toFixed(1)} ms against ${smallMs.toFixed(1)} ms: not linear`);

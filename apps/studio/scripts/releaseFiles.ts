@@ -14,7 +14,7 @@ export const RELEASE_DIRECTORIES = ['src', 'scripts', 'vendor', 'docs', 'templat
 //     the workspace source inventory, catalog bundler or vendor synchronization code.
 //   - The release tooling (release*.ts and the tracking scan it runs) builds this file; an
 //     install updates from a release and never builds one (projectScripts.ts has no such step).
-//   - The vendored lint rules and their allowlist are read only by eslint.config.ts, which the
+//   - The vendored lint rules and their allowlist are used only by the repository lint configs, which the
 //     release does not carry, and an install's scripts have no lint step (projectScripts.ts).
 export const RELEASE_EXCLUDED_FILES = [
   'scripts/auditStyleParity.ts',
@@ -34,9 +34,11 @@ export const RELEASE_EXCLUDED_FILES = [
   'scripts/releaseFiles.ts',
   'scripts/shared-source.json',
   'scripts/vendorSync.ts',
+  'vendor/stacki/scripts/eslintPlugin/noEnum.mts',
   'vendor/stacki/scripts/eslintPlugin/noFixedUserContentCap.mts',
   'vendor/stacki/scripts/eslintPlugin/noNativeSelect.mts',
   'vendor/stacki/scripts/eslintPlugin/noNativeTitle.mts',
+  'vendor/stacki/scripts/eslintPlugin/userContentCapTypes.mts',
   'vendor/stacki/shared/ipc/studioAuthConfigFile.ts',
   'vendor/stacki/test/helpers/userContentCapAllowlist.json',
 ] as const satisfies readonly string[];

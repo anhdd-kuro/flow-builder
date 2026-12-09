@@ -3,6 +3,7 @@
 // a failed status with the reason, so callers handle one shape.
 
 import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import { POLICY_LIMITS } from './limits.mts';
 import { assert } from './assert.mts';
 
@@ -15,6 +16,7 @@ export interface ChildResult {
 export interface ChildOptions {
   readonly cwd: string;
   readonly input?: string;
+  readonly packageBin?: string;
   readonly timeoutMs?: number;
 }
 
@@ -28,6 +30,9 @@ export function runChild(command: string, argumentsList: readonly string[], opti
   assert(timeoutMs <= Math.max(POLICY_LIMITS.childTimeoutMsMax, POLICY_LIMITS.studioBatchTimeoutMsMax), 'runChild: timeout exceeds limit');
   const result = spawnSync(command, [...argumentsList], {
     cwd: options.cwd,
+    // Git runs hooks outside pnpm. Let tools find companion binaries from the same package.
+    env:
+      options.packageBin === undefined ? process.env : { ...process.env, PATH: [options.packageBin, process.env['PATH']].filter(Boolean).join(path.delimiter) },
     encoding: 'utf8',
     input: options.input,
     maxBuffer: POLICY_LIMITS.childOutputBytesMax,

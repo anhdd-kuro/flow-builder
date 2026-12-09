@@ -48,7 +48,7 @@ function verifyStudio(root: string): number {
     [path.join(import.meta.dirname, 'runtimeImportCycles.mts')],
     [compiler, '--noEmit'],
     [compiler, '-p', 'tsconfig.worker.json'],
-    [dependency('eslint/bin/eslint.js'), '--max-warnings', '0', '.'],
+    [dependency('oxlint/bin/oxlint'), '-c', 'oxlint.config.ts', '--disable-nested-config', '--type-aware', '--threads=1', '--deny-warnings', '.'],
     [dependency('prettier/bin/prettier.cjs'), process.argv.includes('--write') ? '--write' : '--check', '.'],
   ];
   const suites = fs
@@ -69,7 +69,7 @@ function verifyStudio(root: string): number {
   for (const argumentsList of [...commands, ...full]) {
     // A test batch has its own, longer limit: a slow runner needs minutes for the suites, which the 300 s limit cut off.
     const timeoutMs = batches.includes(argumentsList) ? POLICY_LIMITS.studioBatchTimeoutMsMax : POLICY_LIMITS.childTimeoutMsMax;
-    const result = runChild(process.execPath, argumentsList, { cwd, timeoutMs });
+    const result = runChild(process.execPath, argumentsList, { cwd, timeoutMs, packageBin: dependency('.bin') });
     process.stdout.write(result.stdout);
     process.stderr.write(result.stderr);
     if (result.status !== 0) {

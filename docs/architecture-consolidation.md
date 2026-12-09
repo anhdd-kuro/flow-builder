@@ -412,7 +412,7 @@ and the reply in the renderer bridge. Add known-good and malformed cases under
 
 **…add a panel or feature?** Create `src/features/<feature>/` holding its panel, models, bridge
 and CSS. It may import `lib`, `ipc`, `editor` and `ui`, but not another feature unless that
-edge is added to `SOURCE_LAYERS` in `eslint.config.mjs`, which needs a human's approval. Put
+edge is added to `SOURCE_LAYERS` in `oxlint.config.mjs`, which needs a human's approval. Put
 its suites in `test/renderer/<feature>/`.
 
 **…add a test?** Create `*.test.ts` (or `.js`) in the mirrored folder, opening with a comment

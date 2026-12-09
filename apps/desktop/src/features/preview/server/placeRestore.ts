@@ -15,6 +15,8 @@ import { assert } from '../../../../shared/core/assert';
 import { pageScrollToMessage, parsePageScrollMessage } from '../../../../shared/properties/canvasScrollbar';
 
 export const PLACE_RESTORE_LIMITS = {
+  /** How long to wait for a restarted server to serve its first page on a cold Astro build. */
+  frameReadyMsMax: 60_000,
   /** Scroll requests per frame before giving up. */
   attemptsMax: 20,
   /** How long a frame is helped back before giving up. */
@@ -27,7 +29,7 @@ export const PLACE_RESTORE_LIMITS = {
 
 /** Where each canvas frame was scrolled, in the order the canvas draws them. */
 export interface PreviewPlace {
-  readonly topsPx: readonly number[];
+  readonly frames: readonly { readonly previous: HTMLIFrameElement; readonly topPx: number }[];
 }
 
 export type PlaceRestoreEnd = 'restored' | 'interrupted' | 'gave-up';
@@ -131,7 +133,7 @@ export function canvasFrames(): readonly HTMLIFrameElement[] {
 export function capturePreviewPlace(frames: readonly HTMLIFrameElement[] = canvasFrames()): PreviewPlace {
   assert(frames.length <= PLACE_RESTORE_LIMITS.framesMax, 'capturePreviewPlace: the frames are bounded');
   return {
-    topsPx: frames.map((frame) => reported.get(frame) ?? 0),
+    frames: frames.map((previous) => ({ previous, topPx: reported.get(previous) ?? 0 })),
   };
 }
 
@@ -140,57 +142,77 @@ export function capturePreviewPlace(frames: readonly HTMLIFrameElement[] = canva
  * every frame is back, the person acts, or the bound is spent.
  */
 export function restorePreviewPlace(place: PreviewPlace, frames: () => readonly HTMLIFrameElement[] = canvasFrames): () => void {
+  const pending = new Map([...place.frames.entries()].filter(([, saved]) => saved.topPx > PLACE_RESTORE_LIMITS.tolerancePx));
+  if (pending.size === 0) {
+    return () => undefined;
+  }
   const restores = new Map<number, PlaceRestore>();
-  let stopped = false;
   const stop = (): void => {
-    if (stopped) {
-      return;
-    }
-    stopped = true;
-    for (const restore of restores.values()) {
-      restore.interacted();
-    }
+    globalThis.clearTimeout(readinessTimer);
+    pending.clear();
     window.removeEventListener('message', heard);
     for (const name of INTERACTIONS) {
       window.removeEventListener(name, stop, true);
     }
-  };
-  const heard = (event: MessageEvent<unknown>): void => {
-    const shown = frames();
-    const index = shown.findIndex((frame) => frame.contentWindow !== null && frame.contentWindow === event.source);
-    const target = place.topsPx[index];
-    const frame = shown[index];
-    if (frame === undefined || target === undefined || target <= PLACE_RESTORE_LIMITS.tolerancePx) {
-      return;
+    for (const restore of restores.values()) {
+      restore.interacted();
     }
-    const message = parsePageScrollMessage(event.data);
-    if (message === undefined) {
+    restores.clear();
+  };
+  const restoreFrame = (frame: HTMLIFrameElement, index: number, topPx: number): void => {
+    const saved = pending.get(index);
+    // The retained page can still report its old scroll between the server's done notice and the frame swap.
+    if (saved === undefined || saved.previous === frame) {
       return;
     }
     let restore = restores.get(index);
     if (restore === undefined) {
       restore = createPlaceRestore({
-        targetTopPx: target,
-        post: (topPx) => frame.contentWindow?.postMessage(pageScrollToMessage(topPx), originOf(frame)),
+        targetTopPx: saved.topPx,
+        post: (top) => frame.contentWindow?.postMessage(pageScrollToMessage(top), originOf(frame)),
         onEnd: () => {
-          if ([...restores.values()].every((each) => each.ended() !== undefined)) {
+          if (pending.delete(index) && pending.size === 0) {
             stop();
           }
         },
       });
       restores.set(index, restore);
     }
-    restore.heard(message.topPx);
+    restore.heard(topPx);
   };
-  if (!place.topsPx.some((topPx) => topPx > PLACE_RESTORE_LIMITS.tolerancePx)) {
-    return () => undefined;
-  }
+  const heard = (event: MessageEvent<unknown>): void => {
+    const message = parsePageScrollMessage(event.data);
+    if (message === undefined) {
+      return;
+    }
+    const shown = frames();
+    const index = shown.findIndex((frame) => frame.contentWindow !== null && frame.contentWindow === event.source);
+    const frame = shown[index];
+    if (frame !== undefined) {
+      restoreFrame(frame, index, message.topPx);
+    }
+  };
+  const readinessTimer = globalThis.setTimeout(() => {
+    for (const index of pending.keys()) {
+      if (!restores.has(index)) {
+        pending.delete(index);
+      }
+    }
+    if (pending.size === 0) {
+      stop();
+    }
+  }, PLACE_RESTORE_LIMITS.frameReadyMsMax);
   window.addEventListener('message', heard);
   for (const name of INTERACTIONS) {
     window.addEventListener(name, stop, true);
   }
-  // A frame that never reports (no canvas scrollbar to tell it to) is let go after the same bound.
-  globalThis.setTimeout(stop, PLACE_RESTORE_LIMITS.timeMsMax);
+  // The new document may have reported already. A slow document gets the same restore budget once it reports.
+  frames().forEach((frame, index) => {
+    const topPx = reported.get(frame);
+    if (topPx !== undefined) {
+      restoreFrame(frame, index, topPx);
+    }
+  });
   return stop;
 }
 

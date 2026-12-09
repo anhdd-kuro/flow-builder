@@ -492,7 +492,7 @@ brute-force references and to hand-derived byte ranges.
 `STACKI_SIMULATOR_SEEDS=<n>` raises the seed count for a long run;
 `npm run spike:editor-core` prints the step-3 spike report (not in the gate).
 
-Lint fences (`eslint.config.mjs`): an existing file changes only by splices,
+Lint fences (`oxlint.config.mjs`): an existing file changes only by splices,
 so the printers are fenced. `serializePage` and `serializeNodes` may be
 imported or called only in `electron/parse/astroParser.ts` (which re-exports
 `serializeNodes` from `astroSerialize.ts`, where it is defined), `componentFile.ts` (new

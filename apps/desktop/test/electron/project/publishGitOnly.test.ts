@@ -2,10 +2,9 @@
 // Method: publish to local bare repositories, inject changes at boundaries, and inspect refs/files.
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { mkdtemp, mkdir, writeFile, rm, truncate, readdir } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, truncate, readdir, readFile, rename } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { git, setToolPathHome } from '#dist/electron/lib/nodeTools.js';
 import { DesktopPublisher } from '#dist/electron/project/publisher.js';
 import { createPublishSource, createPublishSnapshot } from '#dist/electron/project/publishSnapshot.js';
@@ -13,7 +12,7 @@ import { commitPublishSource } from '#dist/electron/project/publishCommit.js';
 import { readPublishAvailability } from '#dist/electron/project/publishAvailability.js';
 import commands from '#dist/electron/project/publishCommands.js';
 import github from '#dist/electron/project/publishGitHub.js';
-import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
+import { DEFAULT_PUBLISH_CONFIG, PUBLISH_LIMITS } from '#dist/shared/properties/publishConfig.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
 import { PUBLISH_GIT_LIMITS } from '#dist/electron/project/publishSize.js';
 
@@ -49,14 +48,8 @@ async function fixture(context: TestContext) {
 }
 
 async function waitForPublish(publisher: DesktopPublisher, root: string) {
-  for (let attempt = 0; attempt < 3000; attempt++) {
-    const state = publisher.state(root);
-    if (state.kind !== 'running') {
-      return state;
-    }
-    await delay(20);
-  }
-  assert.fail('Publishing did not finish in 60 seconds');
+  await publisher.completion;
+  return publisher.state(root);
 }
 
 for (const target of ['github', 'all'] as const) {
@@ -83,9 +76,12 @@ test('large listings and assets can push and report current', async (context) =>
   const { root, remote } = await fixture(context);
   await mkdir(path.join(root, 'public'));
   // Batches cap concurrent writes. These names alone exceed the old 1 MiB stdout buffer.
-  for (let batch = 0; batch < 230; batch++) {
+  const photoCount = PUBLISH_LIMITS.filesMax + 1;
+  for (let start = 0; start < photoCount; start += 64) {
     await Promise.all(
-      Array.from({ length: 64 }, (_, offset) => writeFile(path.join(root, 'public', `${batch * 64 + offset}-${'photo'.repeat(20)}.txt`), 'photo')),
+      Array.from({ length: Math.min(64, photoCount - start) }, (_, offset) =>
+        writeFile(path.join(root, 'public', `${start + offset}-${'photo'.repeat(20)}.txt`), 'photo'),
+      ),
     );
   }
   // Sparse assets cross 256 MiB without allocating a giant test buffer or a >100 MiB GitHub file.
@@ -104,24 +100,16 @@ test('large listings and assets can push and report current', async (context) =>
     hosting: false,
   });
   assert.equal((await git(root, ['rev-parse', 'HEAD'])).stdout, (await git(remote, ['rev-parse', 'refs/heads/main'])).stdout);
+  assert.equal((await git(remote, ['cat-file', '-s', 'main:public/asset-5.bin'])).stdout.trim(), String(48 * 1024 * 1024));
   assert.equal((await readPublishAvailability(root)).github, 'current');
-  await removeLargeFixtureFiles(root);
+  // The old index still lists every photo; only the surviving files consume checkout capacity.
+  await rename(path.join(root, 'public'), path.join(root, '..', 'removed-photos'));
+  await mkdir(path.join(root, 'node_modules'));
   const smaller = await createPublishSnapshot(root);
   assert.ok(smaller.ok, smaller.ok ? '' : smaller.error.message);
   context.after(() => rm(smaller.value.temporary, { recursive: true, force: true }));
+  assert.equal(await readFile(path.join(smaller.value.root, 'page.txt'), 'utf8'), 'Initial');
 });
-
-async function removeLargeFixtureFiles(root: string): Promise<void> {
-  // The old index still lists >10,000 files; only surviving files consume checkout capacity.
-  const names = [
-    ...Array.from({ length: 5000 }, (_, index) => `${index}-${'photo'.repeat(20)}.txt`),
-    ...Array.from({ length: 6 }, (_, index) => `asset-${index}.bin`),
-  ];
-  for (let index = 0; index < names.length; index += 64) {
-    await Promise.all(names.slice(index, index + 64).map((name) => rm(path.join(root, 'public', name))));
-  }
-  await mkdir(path.join(root, 'node_modules'));
-}
 
 test('inspection bounds files staged for removal before hashing', async (context) => {
   const { root } = await fixture(context);

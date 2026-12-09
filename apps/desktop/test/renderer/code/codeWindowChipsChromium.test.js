@@ -60,8 +60,12 @@ window.collapsePanel = (collapsed) => {
 };
 window.text = () => controls.text;
 window.chipCenter = (selector, index) => {
-  const box = document.querySelectorAll(selector)[index].getBoundingClientRect();
-  return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) };
+  const chip = document.querySelectorAll(selector)[index];
+  if (!chip) { return null; }
+  const box = chip.getBoundingClientRect();
+  const x = Math.round(box.left + box.width / 2);
+  const y = Math.round(box.top + box.height / 2);
+  return chip.contains(document.elementFromPoint(x, y)) ? { x, y } : null;
 };
 window.pointOf = (selector) => {
   const box = document.querySelector(selector).getBoundingClientRect();
@@ -102,7 +106,7 @@ const { app, BrowserWindow } = require('electron');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
-const { waitFor, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+const { MOTION_SETTLED_EXPRESSION, waitFor, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
 const DIRECTORY = ${JSON.stringify(directory)};
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 app.on('window-all-closed', () => {});
@@ -123,6 +127,16 @@ app.whenReady().then(async () => {
     for (const type of ['mouseMove', 'mouseDown', 'mouseUp']) {
       win.webContents.sendInputEvent({ type, x: point.x, y: point.y, button: 'left', clickCount: 1 });
     }
+  };
+  // Opening or dismissing a popup can move the editor. Measure the live chip before every real press.
+  const clickChip = async (selector, index) => {
+    const target = await waitForSteady({
+      what: selector + ' at a stable, clickable position',
+      read: () => host('(' + MOTION_SETTLED_EXPRESSION + ') && window.chipCenter(' + JSON.stringify(selector) + ', ' + index + ')'),
+      until: (point) => !!point,
+    });
+    await click(target);
+    return target;
   };
   const escape = () => {
     win.webContents.sendInputEvent({ type: 'keyDown', keyCode: 'Escape' });
@@ -145,13 +159,12 @@ app.whenReady().then(async () => {
       await host('window.collapsePanel(' + scenario.collapsed + ')');
       const selector = '[data-code-chip="' + scenario.chip + '"]';
       const before = await host('window.read()');
-      const chip = await host('window.chipCenter(' + JSON.stringify(selector) + ', ' + scenario.index + ')');
-      await click(chip);
+      const chip = await clickChip(selector, scenario.index);
       const shown = await waitForSteady({ what: scenario.name + ' drawn', read: () => host('window.read()'), until: popupDrawn });
       const record = { name: scenario.name, chip, shown, before };
       await click({ x: 5, y: 690 });
       record.afterOutside = await waitForSteady({ what: scenario.name + ' closed by an outside press', read: () => host('window.read()'), until: popupGone });
-      await click(chip);
+      await clickChip(selector, scenario.index);
       await waitForSteady({ what: scenario.name + ' drawn again', read: () => host('window.read()'), until: popupDrawn });
       // A transform's popover opens its one layer's editor above it: Escape peels one popup at a time.
       let state = await host('window.read()');
@@ -168,7 +181,7 @@ app.whenReady().then(async () => {
     }
     // Picking another easing writes it into the code.
     await host('window.collapsePanel(true)');
-    await click(await host('window.chipCenter("[data-code-chip=easing]", 0)'));
+    await clickChip('[data-code-chip=easing]', 0);
     await waitForSteady({ what: 'the easing editor', read: () => host('window.read()'), until: popupDrawn });
     output.presetCount = await host('document.querySelectorAll(".embed-editor_ease-preset").length');
     await click(await host('window.pointOf(".embed-editor_ease-preset:nth-of-type(3)")'));

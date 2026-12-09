@@ -1,14 +1,19 @@
-// Goal: pin the behavior of every rule in the local ESLint plugin
+// Goal: pin the behavior of every rule in the local lint plugin
 // (scripts/eslintPlugin/), which turns AGENTS.md rules into lint errors.
 // Method: typescript-eslint's RuleTester, run under node:test, feeds each rule source
 // snippets parsed as TypeScript. Every rule gets the positive space it must
 // accept — including each documented exemption — and the negative space it
 // must reject, with the message id pinned so a changed diagnosis is a failure.
-// A rule's fixer, where it has one, is pinned by its output.
+// A rule's fixer, where it has one, is pinned by its output. The content-cap rule also runs under Oxlint on a temporary project.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { after, describe, it } from 'node:test';
+import { after, describe, it, test } from 'node:test';
 import { RuleTester } from '@typescript-eslint/rule-tester';
 import { rules } from '../../../scripts/eslintPlugin/index.mts';
+import { capTypesForFile } from '../../../scripts/eslintPlugin/userContentCapTypes.mts';
 
 // RuleTester registers through void-returning functions. node:test's return a promise the
 // runner itself awaits and reports on, so the adapters leave it to the runner.
@@ -233,6 +238,7 @@ tester.run('comment-sentence', rules['comment-sentence'], {
     'const a = 1; // an end-of-line phrase',
     '// --- Section ---\nconst a = 1;',
     '// eslint-disable-next-line no-console -- demo\nconst a = 1;',
+    '// oxlint-disable-next-line no-console -- demo\nconst a = 1;',
     '// Ends with code: `a.b()`\nconst a = 1;',
   ],
   invalid: [
@@ -246,12 +252,17 @@ tester.run('comment-sentence', rules['comment-sentence'], {
 // A blanket `eslint-disable` suppresses this rule too, so the policy scan
 // holds that case (test/scripts/policy/policyScan.test.ts).
 tester.run('require-disable-reason', rules['require-disable-reason'], {
-  valid: ['// eslint-disable-next-line no-console -- the CLI prints\nconsole.log(1);', '/* eslint-disable no-console -- the CLI prints */'],
+  valid: [
+    '// eslint-disable-next-line no-console -- the CLI prints\nconsole.log(1);',
+    '/* eslint-disable no-console -- the CLI prints */',
+    '// oxlint-disable-next-line no-console -- the CLI prints\nconsole.log(1);',
+  ],
   invalid: [
     {
       code: '// eslint-disable-next-line no-console\nconsole.log(1);',
       errors: [{ messageId: 'missingReason' }],
     },
+    { code: '/* oxlint-disable no-console */', errors: [{ messageId: 'missingReason' }] },
     { code: '/* eslint-disable no-console */', errors: [{ messageId: 'missingReason' }] },
   ],
 });
@@ -354,7 +365,7 @@ tester.run('callback-last', rules['callback-last'], {
   ],
 });
 
-// The layer order and edges are given here as options, as eslint.config.mjs
+// The layer order and edges are given here as options, as oxlint.config.mjs
 // gives them; each case names the file it lints, since the verdict depends on
 // where the importing module sits. Sample paths name no real file.
 const LAYER_OPTIONS: [
@@ -404,6 +415,10 @@ tester.run('source-layers', rules['source-layers'], {
     },
     {
       ...layerCase('src/editor/model.ts', "export { a } from '../app/Shell';"),
+      errors: [{ messageId: 'layerOrder' }],
+    },
+    {
+      ...layerCase('src/editor/model.ts', "type Panel = import('../features/left/Panel').Panel;"),
       errors: [{ messageId: 'layerOrder' }],
     },
     {
@@ -485,4 +500,61 @@ tester.run('source-layers (areas)', rules['source-layers'], {
       errors: [{ messageId: 'outsideRoot' }],
     },
   ],
+});
+
+test('Oxlint follows an imported platform ceiling after Unicode text and reports a fixed application limit', (context) => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'stacki-oxlint-caps-'));
+  context.after(() => rmSync(directory, { force: true, recursive: true }));
+  const project = path.join(directory, 'tsconfig.json');
+  writeFileSync(project, JSON.stringify({ compilerOptions: { module: 'preserve', moduleResolution: 'bundler' } }));
+  writeFileSync(
+    path.join(directory, 'limits.ts'),
+    'export const PLATFORM_LIMITS = { arrayLengthMax: 2 ** 32 - 1 }; export const SOURCE_MAX = PLATFORM_LIMITS.arrayLengthMax;',
+  );
+  writeFileSync(
+    path.join(directory, 'use.ts'),
+    [
+      "import { SOURCE_MAX as COUNT_MAX } from './limits';",
+      "export const title = '漢字🧪'; const LOCAL_MAX = 143;",
+      'export function countItems(items: string[]) {',
+      '  if (items.length > COUNT_MAX) { return 0; }',
+      '  if (items.length > LOCAL_MAX) { return 0; }',
+      '  return items.length;',
+      '}',
+    ].join('\n'),
+  );
+  const config = {
+    categories: { correctness: 'off' },
+    jsPlugins: [{ name: 'stacki', specifier: path.resolve('scripts/eslintPlugin/index.mts') }],
+    rules: { 'stacki/no-fixed-user-content-cap': ['error', { project, exceptions: [] }] },
+  };
+  writeFileSync(path.join(directory, '.oxlintrc.json'), JSON.stringify(config));
+  const cli = path.resolve('node_modules/oxlint/bin/oxlint');
+  const result = spawnSync(process.execPath, [cli, '--threads=1', '--format', 'unix', 'use.ts'], { cwd: directory, encoding: 'utf8' });
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stdout, /'LOCAL_MAX' is a fixed cap/);
+  assert.doesNotMatch(result.stdout, /'COUNT_MAX' is a fixed cap/);
+});
+
+test('content-cap lookup uses unsaved editor text and refreshes the declarations it imports', (context) => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'stacki-editor-caps-'));
+  context.after(() => rmSync(directory, { force: true, recursive: true }));
+  const project = path.join(directory, 'tsconfig.json');
+  const file = path.join(directory, 'use.ts');
+  const dependency = path.join(directory, 'limits.ts');
+  writeFileSync(project, JSON.stringify({ compilerOptions: { module: 'preserve', moduleResolution: 'bundler' } }));
+  writeFileSync(file, 'export {};');
+  writeFileSync(dependency, 'export const SOURCE_MAX = 128;');
+  const text = "import { SOURCE_MAX } from './limits'; export const value = SOURCE_MAX;";
+  const start = text.lastIndexOf('SOURCE_MAX');
+  const typeName = (): string => {
+    const found = capTypesForFile(project, file, text)([start, start + 'SOURCE_MAX'.length]);
+    assert.ok(found);
+    return found.checker.typeToString(found.checker.getTypeAtLocation(found.node));
+  };
+  assert.equal(typeName(), '128');
+  writeFileSync(dependency, 'export const SOURCE_MAX = 256;');
+  // Filesystems differ in mtime resolution. Make the dependency's new snapshot observable on all of them.
+  utimesSync(dependency, new Date(0), new Date(0));
+  assert.equal(typeName(), '256');
 });

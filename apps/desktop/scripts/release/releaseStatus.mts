@@ -49,7 +49,7 @@ export function shardJobName(os: string, shard: number): string {
   return `test shard (${os}, ${shard}/${CHECK_SHARD_COUNT})`;
 }
 
-// The desktop static checks (tsc, ESLint, Prettier, the policy scan, the adapter ratchet) run on
+// The desktop static checks (tsc, Oxlint, Prettier, the policy scan, the adapter ratchet) run on
 // Linux only: their verdict does not depend on the platform.
 export const STATIC_CHECK_OPERATING_SYSTEMS = ['ubuntu-latest'] as const;
 

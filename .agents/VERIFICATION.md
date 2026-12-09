@@ -28,7 +28,7 @@ channels, or renderer bridge modules. Values from IPC, disk, browser messages,
 drag data, and `JSON.parse` stay `unknown` until the matching shared or feature
 boundary parser accepts them. Generated or edited code must pass
 `env -u ELECTRON_RUN_AS_NODE pnpm test`, which includes strict TypeScript,
-ESLint, production builds, contract tests, and the complete regression suite.
+Oxlint, production builds, contract tests, and the complete regression suite.
 
 - Type-level behavior is tested too, in a `.ts` suite that the compiler checks:
   a line that must not compile carries `// @ts-expect-error` with its reason

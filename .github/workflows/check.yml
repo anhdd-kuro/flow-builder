@@ -54,7 +54,7 @@ jobs:
       - run: node --experimental-strip-types apps/desktop/scripts/release/windowsRiskScan.mts
       - run: pnpm run typecheck
 
-  # The desktop static checks with the builds (`--checks=desktop`: tsc, ESLint, Prettier, the
+  # The desktop static checks with the builds (`--checks=desktop`: tsc, Oxlint, Prettier, the
   # policy scan, the adapter ratchet). Linux only: their verdict does not depend on the platform.
   static:
     name: test static (ubuntu-latest)

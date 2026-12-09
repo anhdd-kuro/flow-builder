@@ -13,7 +13,17 @@ type SentenceMessageIds = 'space' | 'capital' | 'terminal';
 // Tool directives are not prose.
 const DIRECTIVE = new RegExp(
   '^\\s*(?:' +
-    ['eslint-(?:disable|enable)', 'eslint\\s+[\\w/-]+:', '@ts-', 'prettier-ignore', '#(?:end)?region', '/', 'global\\s', 'c8\\s', 'istanbul\\s'].join('|') +
+    [
+      '(?:eslint|oxlint)-(?:disable|enable)',
+      'eslint\\s+[\\w/-]+:',
+      '@ts-',
+      'prettier-ignore',
+      '#(?:end)?region',
+      '/',
+      'global\\s',
+      'c8\\s',
+      'istanbul\\s',
+    ].join('|') +
     ')',
 );
 // A first character that opens code or a list rather than a word.
@@ -128,7 +138,7 @@ export const requireDisableReason: RuleModule<'missingReason'> = {
     type: 'suggestion',
     docs: { description: 'Every lint suppression states its reason.' },
     messages: {
-      missingReason: 'State why the rule does not apply: `eslint-disable… <rule> -- <reason>` ' + '(AGENTS.md: always say why).',
+      missingReason: 'State why the rule does not apply: `<directive> <rule> -- <reason>` ' + '(AGENTS.md: always say why).',
     },
     schema: [],
   },
@@ -138,7 +148,7 @@ export const requireDisableReason: RuleModule<'missingReason'> = {
       Program() {
         for (const comment of context.sourceCode.getAllComments()) {
           const text = comment.value.trim();
-          if (!/^eslint-disable(?:-next-line|-line)?\b/.test(text)) {
+          if (!/^(?:eslint|oxlint)-disable(?:-next-line|-line)?\b/.test(text)) {
             continue;
           }
           const separator = text.indexOf(' -- ');

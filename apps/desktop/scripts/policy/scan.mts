@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The repository policy scan: the AGENTS.md rules that are properties of files
-// and of the repository rather than of syntax, so ESLint cannot hold them.
+// and of the repository rather than of syntax, so a linter cannot hold them.
 //
 //   node scripts/policy/scan.mts                 every tracked and new file
 //   node scripts/policy/scan.mts --files a b     just these files (hooks)
@@ -36,9 +36,9 @@ const EXEMPT_PREFIXES = ['test/fixtures/', 'test/corpus/', 'node_modules/', 'dis
 const EXEMPT_FILES = new Set(['package-lock.json', 'pnpm-lock.yaml']);
 const LOCKFILES = ['package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
 // A suppression with no rule list switches every rule off, including the one
-// that asks for a reason, so ESLint cannot see it; the scan can. Spelled with
+// that asks for a reason, so a linter cannot see it; the scan can. Spelled with
 // a character class so this file does not match itself.
-const BLANKET_DISABLE = /(?:\/\/|\/\*)\s*eslint-disabl[e](?:-next-line|-line)?\s*(?:\*\/|--|$)/;
+const BLANKET_DISABLE = /(?:\/\/|\/\*)\s*(?:eslint|oxlint)-disabl[e](?:-next-line|-line)?\s*(?:\*\/|--|$)/;
 // Spelled in two pieces so this file does not match itself.
 const NO_CHECK_DIRECTIVE = '@ts-' + 'nocheck';
 

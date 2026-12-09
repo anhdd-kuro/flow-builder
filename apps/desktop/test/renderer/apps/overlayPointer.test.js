@@ -52,6 +52,7 @@ const FRAME_PAGE = `<!doctype html><html data-avb-p="0"><head><meta charset=utf-
 </head><body data-avb-p="0.1">
 <section data-avb-p="0.1.0">One</section><section data-avb-p="0.1.1">Two</section><section data-avb-p="0.1.2">Three</section><section data-avb-p="0.1.3">Four</section>
 <script>
+  addEventListener('pointermove', (event) => { window.lastPointer = { x: event.clientX, y: event.clientY }; }, true);
   // Every press and click the page hears, told to the host: what reaches the frame is what a capture takes.
   for (const type of ['pointerdown', 'click']) {
     addEventListener(type, () => parent.postMessage({ type: 'test:' + type }, '*'), true);
@@ -191,7 +192,7 @@ function hostPage() {
      app.disableHardwareAcceleration();
      app.on('window-all-closed', () => app.quit());
      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-     const { pollUntil } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
+     const { pollUntil, waitFor, waitForSteady } = require(${JSON.stringify(repoPath('test/helpers/waitFor.js'))});
      app.whenReady().then(async () => {
        const win = new BrowserWindow({
          show: false, width: ${CANVAS.width}, height: ${CANVAS.height}, useContentSize: true,
@@ -202,31 +203,21 @@ function hostPage() {
        win.webContents.on('console-message', (_event, level, message) => { if (level >= 3) out.errors.push(message); });
        try {
          await win.loadURL('http://127.0.0.1:${port}/host.html');
-         for (let attempt = 0; attempt < 100; attempt += 1) {
-           if (await run('!!document.getElementById("canvas").contentDocument?.querySelector("section")')) break;
-           await sleep(50);
-         }
+         await waitFor({ what: 'the canvas page', read: () => run('!!document.getElementById("canvas").contentDocument?.querySelector("section")'), until: Boolean });
          await run('window.attach()');
          const frameY = () => run('document.getElementById("canvas").contentWindow.scrollY');
          const scrollTo = (top) => run('document.getElementById("canvas").contentWindow.scrollTo({ top: ' + top + ', behavior: "instant" }); true');
          // Wheels at a point from a known place; reads where the frame settles, within a bound.
          const wheel = async (x, y) => {
            await scrollTo(1000);
-           const start = (await pollUntil({ what: 'the frame at 1000', read: frameY, until: (y) => y === 1000 })).value;
+           const start = await waitFor({ what: 'the frame at 1000', read: frameY, until: (top) => top === 1000 });
            win.webContents.sendInputEvent({ type: 'mouseMove', x, y });
            for (let tick = 0; tick < 4; tick += 1) {
              win.webContents.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: 0, deltaY: -120, canScroll: true });
              await sleep(16);
            }
-           let last = start;
-           let still = 0;
-           for (let attempt = 0; attempt < 60 && still < 4; attempt += 1) {
-             await sleep(50);
-             const now = await frameY();
-             still = now === last && now !== start ? still + 1 : 0;
-             last = now;
-           }
-           return { start, end: last };
+           const end = await waitForSteady({ what: 'the canvas scroll after a wheel at ' + x + ',' + y, read: frameY, until: (top) => top !== start });
+           return { start, end };
          };
          const click = async (x, y) => {
            win.webContents.sendInputEvent({ type: 'mouseMove', x, y });
@@ -242,7 +233,21 @@ function hostPage() {
          for (const capturing of [false, true]) {
            await run('window.render(' + JSON.stringify({ capturing, held: false }) + ')');
            // The capture chip is drawn exactly while capturing: its presence says the render landed.
-           await pollUntil({ what: 'the overlay drawn with capturing ' + capturing, read: () => run('document.querySelector(".app-capture-chip") !== null'), until: (drawn) => drawn === capturing });
+           await waitFor({ what: 'the overlay drawn with capturing ' + capturing, read: () => run('!!document.querySelector(".app-overlay-label") && (!!document.querySelector(".app-capture-chip") === ' + capturing + ')'), until: Boolean });
+           if (!capturing) {
+             // A rendered iframe can still be absent from Chromium's input hit test. Wait for a real
+             // pointer move through the heat map before sending the first wheel gesture.
+             let x = 119;
+             await waitFor({
+               what: 'the canvas receiving pointer input through the heat map',
+               read: () => {
+                 x = x === 119 ? 120 : 119;
+                 win.webContents.sendInputEvent({ type: 'mouseMove', x, y: 95 });
+                 return run('document.getElementById("canvas").contentWindow.lastPointer ?? null');
+               },
+               until: (point) => point?.y === 95 && (point.x === 119 || point.x === 120),
+             });
+           }
            const key = capturing ? 'capturing' : 'plain';
            out.wheel[key] = {
              heat: await wheel(120, 95),

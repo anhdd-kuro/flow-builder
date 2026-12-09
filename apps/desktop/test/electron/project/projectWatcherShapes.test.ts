@@ -23,7 +23,7 @@ class FakeWatcher extends EventEmitter {
 function watching(root: string, failures: Readonly<Record<string, string>> = {}) {
   const asked: string[] = [];
   const watchers: FakeWatcher[] = [];
-  // eslint-disable-next-line no-restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
+  // oxlint-disable-next-line stacki/restricted-syntax -- the fake watcher stands in for fs.watch's overloaded signature.
   const watch = ((directory: string) => {
     asked.push(path.relative(root, directory).split(path.sep).join('/'));
     const code = failures[path.relative(root, directory)];

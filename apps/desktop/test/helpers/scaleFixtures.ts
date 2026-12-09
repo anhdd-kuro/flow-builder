@@ -140,8 +140,24 @@ export const GROWTH_LIMITS = {
   runsMax: 50,
 } as const satisfies Record<string, number>;
 
+/** Mean CPU time per call for repeatable synchronous work, excluding scheduler waits. */
+export function cpuMilliseconds(work: () => void): number {
+  const started = process.cpuUsage();
+  // Batch short operations across multiple CPU accounting ticks, including on Windows.
+  const sampleMinUs = 50_000;
+  let iterations = 0;
+  let elapsedUs = 0;
+  do {
+    work();
+    iterations += 1;
+    const elapsed = process.cpuUsage(started);
+    elapsedUs = elapsed.user + elapsed.system;
+  } while (elapsedUs < sampleMinUs);
+  return elapsedUs / iterations / 1000;
+}
+
 /**
- * How much longer the `large` input takes than the `small` one: the best of several timings at each size, taken
+ * How much more CPU time the `large` input takes than the `small` one: the best of several timings at each size, taken
  * alternately in the same run, so a machine that is slow (or busy) for both cancels out. For inputs `k` times
  * apart, linear work reads about `k` and quadratic work `k²`; a test asserts a bound between the two (for 8x the
  * input, under 24 against 64), which holds on any machine because it compares the machine with itself.
@@ -157,12 +173,8 @@ export function timeGrowth(work: { readonly small: () => void; readonly large: (
   let smallMs = Number.POSITIVE_INFINITY;
   let largeMs = Number.POSITIVE_INFINITY;
   for (let run = 0; run < runs; run += 1) {
-    const smallStarted = performance.now();
-    small();
-    smallMs = Math.min(smallMs, performance.now() - smallStarted);
-    const largeStarted = performance.now();
-    large();
-    largeMs = Math.min(largeMs, performance.now() - largeStarted);
+    smallMs = Math.min(smallMs, cpuMilliseconds(small));
+    largeMs = Math.min(largeMs, cpuMilliseconds(large));
   }
   // A floor of a microsecond keeps a run too quick to time from dividing by zero.
   return largeMs / Math.max(smallMs, 0.001);

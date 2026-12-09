@@ -16,6 +16,37 @@
   "electron/project/publishCommands.ts": {
     "publishEnvironment": "apps/desktop/electron/project/publishEnvironment.ts#publishEnvironment"
   },
+  "eslint.config.mjs": {
+    "USER_CONTENT_CAP_ALLOWLIST": "oxlint.config.mjs#capAllowlist",
+    "ABBREVIATIONS": "oxlint.config.mjs#ABBREVIATIONS",
+    "QUANTITY_WORDS": "oxlint.config.mjs#QUANTITY_WORDS",
+    "NAMING": "oxlint.config.mjs#NAMING",
+    "STACKI_SYNTAX_RULES": "oxlint.config.mjs#STACKI_SYNTAX_RULES",
+    "STACKI_TYPESCRIPT_RULES": "oxlint.config.mjs#STACKI_TYPESCRIPT_RULES",
+    "NO_ASSERTIONS": "oxlint.config.mjs#NO_ASSERTIONS",
+    "WHOLE_FILE_REGENERATION_MESSAGE": "oxlint.config.mjs#WHOLE_FILE_REGENERATION_MESSAGE",
+    "NO_ASTRO_PRINTING": "oxlint.config.mjs#NO_ASTRO_PRINTING",
+    "NO_MARKDOWN_PRINTING": "oxlint.config.mjs#NO_MARKDOWN_PRINTING",
+    "NO_WHOLE_FILE_REGENERATION": "oxlint.config.mjs#NO_WHOLE_FILE_REGENERATION",
+    "ASTRO_PRINTER_BOUNDARY": "oxlint.config.mjs#ASTRO_PRINTER_BOUNDARY",
+    "PRINTER_BOUNDARY": "oxlint.config.mjs#PRINTER_BOUNDARY",
+    "NO_ASYNC": "oxlint.config.mjs#NO_ASYNC",
+    "DETERMINISM_RULES": "oxlint.config.mjs#DETERMINISM_RULES",
+    "ENGINE_CONTRACTS": "oxlint.config.mjs#ENGINE_CONTRACTS",
+    "SOURCE_LAYERS": "oxlint.config.mjs#SOURCE_LAYERS",
+    "ELECTRON_AREAS": "oxlint.config.mjs#ELECTRON_AREAS",
+    "SHARED_AREAS": "oxlint.config.mjs#SHARED_AREAS"
+  },
+  "scripts/eslintPlugin/statements.mts": {
+    "noEnum": "apps/desktop/scripts/eslintPlugin/noEnum.mts#noEnum"
+  },
+  "scripts/policy/gitExcludes.mts": {
+    "eslintIgnoresFor": "apps/desktop/scripts/policy/gitExcludes.mts#lintIgnorePatterns"
+  },
+  "studio/eslint.config.ts": {
+    "userContentCapOptions": "apps/studio/oxlint.config.ts#userContentCapOptions",
+    "userContentCapAllowlist": "apps/studio/oxlint.config.ts#allowlist"
+  },
   "shared/core/i18n/catalog.ts": {
     "MessageParams": "packages/core/src/core/i18n/messageTypes.ts#MessageParams"
   },

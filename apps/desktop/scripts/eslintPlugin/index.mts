@@ -1,7 +1,7 @@
-// The stacki ESLint plugin: AGENTS.md rules that stock ESLint cannot express.
+// Stacki lint rules for the repository-specific standards in AGENTS.md.
 // Each rule cites the section it enforces; docs/enforcement.md maps every
 // AGENTS.md rule to the mechanism that checks it. Loaded directly by
-// eslint.config.mjs under Node's type stripping (Node >= 22.18), so there is
+// Oxlint and ESLint under Node's type stripping (Node >= 22.18), so there is
 // no build step between editing a rule and running it.
 
 import { boundedRecursion } from './boundedRecursion.mts';

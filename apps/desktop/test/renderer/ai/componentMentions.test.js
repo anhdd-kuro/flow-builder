@@ -608,19 +608,11 @@ const fullScan = scanned(HERO, {
   slots: ['default', 'header'],
 });
 
-// Types up to a component's name, waits for the picker to list it (it opens a measure frame after the keystroke,
-// which a loaded machine can take a few rounds to reach), chooses it, and waits for its pill.
 async function pickComponent(record, typed, name) {
   await typeText(record, typed);
-  for (let round = 0; round < 20 && rowsOf()[0] !== name; round += 1) {
-    await settle();
-  }
-  assert.equal(rowsOf()[0], name);
+  await waitUntil(`the picker offers ${name} first`, () => rowsOf()[0] === name);
   await act(async () => void press(record.view, 'Enter'));
-  for (let round = 0; round < 20 && document.querySelectorAll('.cm-content .chip-editor-chip').length === 0; round += 1) {
-    await settle();
-  }
-  assert.ok(document.querySelector('.cm-content .chip-editor-chip'), 'the component chip is in the draft');
+  await waitUntil(`the ${name} component chip is in the draft`, () => pills().some((pill) => pill.kind === 'component' && pill.label === name));
 }
 
 async function mountWithHero() {

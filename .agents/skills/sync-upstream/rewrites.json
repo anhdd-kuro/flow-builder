@@ -16,6 +16,14 @@
       "targets": ["AGENTS.md", ".agents/VERIFICATION.md"],
       "reason": "Claude loads the shared instructions through a symlink. Route verification and release changes to the verification reference."
     },
+    "eslint.config.mjs": {
+      "targets": ["oxlint.config.mjs", "apps/desktop/scripts/eslintPlugin/oxlint.mjs"],
+      "reason": "Port Desktop and workspace lint policies to the root Oxlint config and register syntax rule implementations in the local plugin."
+    },
+    "studio/eslint.config.ts": {
+      "targets": ["apps/studio/oxlint.config.ts", "apps/studio/oxlint-plugin.mts"],
+      "reason": "Studio configures Oxlint in its standalone package and loads the vendored Stacki rules through its plugin."
+    },
     "package-lock.json": {
       "targets": ["pnpm-lock.yaml"],
       "reason": "Reconcile dependency changes in the workspace manifests and regenerate the pnpm lockfile. Studio keeps its own npm lockfile for the standalone artifact."
@@ -27,6 +35,10 @@
     "packages/create-stacki/package.json": {
       "targets": ["packages/create-stacki/package.json"],
       "reason": "Preserve the fork CLI names, legacy aliases and release source when porting package metadata."
+    },
+    "scripts/eslintPlugin/noFixedUserContentCap.mts": {
+      "targets": ["apps/desktop/scripts/eslintPlugin/noFixedUserContentCap.mts", "apps/desktop/scripts/eslintPlugin/userContentCapTypes.mts"],
+      "reason": "The shared Oxlint rule checks fixed bounds and uses a TypeScript helper to resolve platform ceilings. Studio vendors both files."
     },
     "scripts/policy/scan.mts": {
       "targets": ["apps/desktop/scripts/policy/scan.mts"],

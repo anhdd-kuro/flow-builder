@@ -22,12 +22,12 @@ function workspaceTargets(root: string): readonly (readonly SourceProject[])[] {
     .readdirSync(packages)
     .filter((name) => fs.existsSync(path.join(packages, name, 'src')))
     .map((name) => ({ directory: path.join(packages, name), sources: ['src'] }));
-  const shared = { directory: desktop, sources: ['shared'], config: 'shared/tsconfig.json' };
+  const shared = { directory: desktop, sources: ['shared'], config: 'shared/tsconfig.build.json' };
   return [
     // The renderer consumes package source under its browser export conditions.
     [{ directory: desktop, sources: ['src'] }, shared, ...sourcePackages],
     [
-      { directory: desktop, sources: ['electron'], config: 'electron/tsconfig.json', exclude: ['preload/**', 'previewClient/**'] },
+      { directory: desktop, sources: ['electron'], config: 'electron/tsconfig.build.json', exclude: ['preload/**', 'previewClient/**'] },
       { directory: desktop, sources: ['electron/preload'], config: 'electron/tsconfig.preload.json' },
       { directory: desktop, sources: ['electron/previewClient'], config: 'electron/tsconfig.morph.json' },
       { directory: desktop, sources: ['scripts'], config: 'scripts/tsconfig.build.json', extensions: ['.ts'] },

@@ -4,7 +4,7 @@
 // tree, every build, every static check, every suite. Naming suites
 // (`npm test -- panelField`) asks a narrower question — do these suites pass
 // against the current sources? — so the run builds what the suites load and
-// nothing else. The static checks (tsc, ESLint, Prettier, the policy scan, the
+// nothing else. The static checks (tsc, Oxlint, Prettier, the policy scan, the
 // adapter ratchet) answer for the whole tree, not for a suite: the stop hook
 // and `npm run check:changed` run them on changed files, and the full gate and
 // CI run them on everything. Before this split, naming one suite still cost
@@ -72,6 +72,9 @@ export function gatePlanFor(input: {
     const staticChecks = input.shard === undefined && input.tier === undefined ? 'run' : 'skip';
     return { kind: 'full', chain: CHAIN_FULL, beside: ['build:web'], staticChecks };
   }
+  if (input.selected.every((suite) => suite.options.build === 'scripts-only')) {
+    return { kind: 'targeted', chain: [], beside: [], staticChecks: 'skip' };
+  }
   const renderer = input.selected.some((suite) => suite.options.build === 'renderer');
   const plan: GatePlan = {
     kind: 'targeted',
@@ -93,9 +96,10 @@ export function targetedNotice(plan: GatePlan): string {
   if (plan.kind !== 'targeted') {
     throw new Error('targetedNotice: only a targeted run skips anything');
   }
+  const runtime = plan.chain.length === 0 ? ', the runtime build' : '';
   const renderer = plan.beside.includes('build:web') ? '' : ', the renderer bundle';
   return (
-    `[gate] Named suites only: skipping the clean, tsc, ESLint, Prettier, the policy ` +
-    `scan, adapter-surface, test-timing${renderer}. \`npm test\` with no suite runs the full gate.`
+    `[gate] Named suites only: skipping the clean, tsc, Oxlint, Prettier, the policy ` +
+    `scan, adapter-surface, test-timing${runtime}${renderer}. \`npm test\` with no suite runs the full gate.`
   );
 }

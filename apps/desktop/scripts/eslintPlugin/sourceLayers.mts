@@ -51,8 +51,8 @@ export const sourceLayers: RuleModule<MessageIds, [Options]> = {
     docs: { description: 'Modules import along the structure of their root (docs/codebase.md).' },
     messages: {
       layerOrder: '{{from}} may not import {{to}}: a layer imports only the layers below it ({{order}}).',
-      areaEdge: '{{root}}/{{from}} may not import {{root}}/{{to}}; it may import {{allowed}} ' + '(eslint.config.mjs).',
-      crossFeature: 'features/{{from}} may not import {{target}}: features import each other only along ' + 'the edges eslint.config.mjs lists.',
+      areaEdge: '{{root}}/{{from}} may not import {{root}}/{{to}}; it may import {{allowed}} ' + '(oxlint.config.mjs).',
+      crossFeature: 'features/{{from}} may not import {{target}}: features import each other only along ' + 'the edges oxlint.config.mjs lists.',
       outsideRoot: '{{importer}} may not import {{target}}: renderer code reaches outside {{root}}/ only ' + 'into {{outside}}.',
       extension: "Relative imports carry no extension ('{{specifier}}'): tsc and Vite resolve the module.",
     },
@@ -106,7 +106,8 @@ export const sourceLayers: RuleModule<MessageIds, [Options]> = {
       ExportAllDeclaration: (node) => check(node.source),
       ExportNamedDeclaration: (node) => check(node.source ?? undefined),
       ImportExpression: (node) => check(node.source),
-      TSImportType: (node) => check(node.argument.type === 'TSLiteralType' ? node.argument.literal : undefined),
+      // Oxlint exposes the specifier directly, while typescript-eslint wraps it in a TSLiteralType.
+      'TSImportType > Literal, TSImportType > TSLiteralType > Literal': check,
     };
   },
 };

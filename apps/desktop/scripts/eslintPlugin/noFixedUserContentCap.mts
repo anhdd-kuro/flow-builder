@@ -15,12 +15,11 @@
 // option (test/helpers/userContentCapAllowlist.json). Small literals (below
 // LITERAL_MIN) are structural — a tuple's arity, an offset — and pass.
 //
-// This file imports types only, so Studio's ESLint config can load the
-// vendored copy (studio/scripts/shared-source.json) without the rest of the
-// plugin.
+// Studio vendors this rule and its TypeScript lookup together for its hosted source checks.
 
 import type { TSESLint, TSESTree } from '@typescript-eslint/utils';
 import type ts from 'typescript';
+import { capTypesForFile, type CapLookup, type CapType } from './userContentCapTypes.mts';
 
 /**
  * One fixed bound the rule allows. `outside-world`: a limit the outside world imposes (a platform maximum, a
@@ -38,6 +37,10 @@ export interface UserContentCapException {
 
 export interface UserContentCapOptions {
   readonly exceptions: readonly UserContentCapException[];
+  /** The allowlist names files relative to this directory. */
+  readonly repository?: string;
+  /** TypeScript config for resolving declarations when the host supplies no parser services. */
+  readonly project?: string;
 }
 
 // The platform's ceilings (shared/core/limits.ts PLATFORM_LIMITS): a bound at one of these never caps content.
@@ -86,6 +89,8 @@ export const noFixedUserContentCap: TSESLint.RuleModule<'fixedCap', [UserContent
       {
         type: 'object',
         properties: {
+          repository: { type: 'string' },
+          project: { type: 'string' },
           exceptions: {
             type: 'array',
             items: {
@@ -110,8 +115,19 @@ export const noFixedUserContentCap: TSESLint.RuleModule<'fixedCap', [UserContent
   create(context) {
     const options = context.options[0];
     const exceptions = options === undefined ? [] : options.exceptions;
-    const file = relativeFile(context.filename, context.cwd);
-    const services = context.sourceCode.parserServices;
+    const file = relativeFile(context.filename, options?.repository ?? context.cwd);
+    let lookup: CapLookup | undefined;
+    function resolveType(bound: TSESTree.Node): CapType | undefined {
+      const services = context.sourceCode.parserServices;
+      if (services?.program && services.esTreeNodeToTSNodeMap) {
+        return { checker: services.program.getTypeChecker(), node: services.esTreeNodeToTSNodeMap.get(bound) };
+      }
+      if (options?.project === undefined) {
+        return undefined;
+      }
+      lookup ??= capTypesForFile(options.project, context.filename, context.sourceCode.text);
+      return lookup(bound.range);
+    }
 
     function check(condition: TSESTree.Expression): void {
       for (const comparison of comparisonsIn(condition)) {
@@ -120,12 +136,12 @@ export const noFixedUserContentCap: TSESLint.RuleModule<'fixedCap', [UserContent
           continue;
         }
         const text = context.sourceCode.getText(bound);
-        // `LIMITS.x + 1` is at a ceiling when `LIMITS.x` is.
-        const term = bound.type === 'BinaryExpression' && bound.left.type !== 'PrivateIdentifier' ? bound.left : bound;
-        if (isPlatformCeiling(term, context.sourceCode.getText(term), services)) {
+        if (allowed(exceptions, text, file)) {
           continue;
         }
-        if (allowed(exceptions, text, file)) {
+        // `LIMITS.x + 1` is at a ceiling when `LIMITS.x` is.
+        const term = bound.type === 'BinaryExpression' && bound.left.type !== 'PrivateIdentifier' ? bound.left : bound;
+        if (isPlatformCeiling(term, context.sourceCode.getText(term), resolveType)) {
           continue;
         }
         context.report({ node: bound, messageId: 'fixedCap', data: { bound: text } });
@@ -236,23 +252,22 @@ function isFixedTerm(node: TSESTree.Node): boolean {
   return false;
 }
 
-function isPlatformCeiling(bound: TSESTree.Node, text: string, services: TSESLint.SourceCode['parserServices']): boolean {
+function isPlatformCeiling(bound: TSESTree.Node, text: string, resolveType: (node: TSESTree.Node) => CapType | undefined): boolean {
   if (isCeilingText(text)) {
     return true;
   }
   if (bound.type === 'Literal') {
     return typeof bound.value === 'number' && PLATFORM_CEILINGS.has(bound.value);
   }
-  const program = services?.program;
-  const map = services?.esTreeNodeToTSNodeMap;
-  if (program === undefined || program === null || map === undefined) {
+  const resolved = resolveType(bound);
+  if (resolved === undefined) {
     return false;
   }
   // A constant's value as written where it is declared, followed through the names it is set from:
   // `LIMITS.treeNodesMax` is `PLATFORM_LIMITS.arrayLengthMax`. Arithmetic loses literal types, so the
   // declarations are read, not the types.
-  const checker = program.getTypeChecker();
-  let node: ts.Node | undefined = map.get(bound);
+  const checker = resolved.checker;
+  let node: ts.Node | undefined = resolved.node;
   for (let hop = 0; node !== undefined && hop < DECLARATION_HOPS_MAX; hop += 1) {
     const named = memberNode(node, 'name') ?? node;
     let symbol = checker.getSymbolAtLocation(named);

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Git hook entry point. The stubs in .githooks/ call this with the hook name:
 //
-//   pre-commit   staged files: Prettier check, policy scan, ESLint
+//   pre-commit   staged files: Prettier check, policy scan, Oxlint
 //   commit-msg   the message: typed subject, length, a body (AGENTS.md §17)
 //   pre-push     the full CI gate: clean builds, static checks, every test;
 //                a release tag also runs the Linux preflight
