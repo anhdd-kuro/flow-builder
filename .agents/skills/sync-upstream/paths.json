@@ -1,5 +1,5 @@
 {
-  "base": "011c8d2c76d68d94f0bb9eeeeb53e57eb6179099",
+  "base": "ce8993b37da0e979a50438f5ae6265c11c383882",
   "directories": {
     ".claude": ".claude",
     ".claude/skills": ".agents/skills",
