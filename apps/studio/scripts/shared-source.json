@@ -17,6 +17,7 @@
     "electron/content/cmsRemoteService.ts",
     "electron/content/contentConfig.ts",
     "electron/content/contentEntries.ts",
+    "electron/content/contentOrder.ts",
     "electron/content/contentRefs.ts",
     "electron/content/contentWitness.ts",
     "electron/content/formats/csv.ts",
@@ -31,6 +32,7 @@
     "electron/content/linkPreview.ts",
     "electron/content/media/bucketStore.ts",
     "electron/content/media/bunnyStore.ts",
+    "electron/content/media/bunnyStreamStore.ts",
     "electron/content/media/mediaAccounts.ts",
     "electron/content/media/mediaHttp.ts",
     "electron/content/media/mediaOrder.ts",
@@ -123,7 +125,9 @@
     "electron/lib/slicedWork.ts",
     "electron/lib/studioDirectory.ts",
     "electron/parse/astroAttrs.ts",
+    "electron/parse/astroBranchComments.ts",
     "electron/parse/astroChunks.ts",
+    "electron/parse/astroCommentSerialize.ts",
     "electron/parse/astroComponentApi.ts",
     "electron/parse/astroFence.ts",
     "electron/parse/astroFunctionSyntax.ts",
@@ -164,6 +168,7 @@
     "electron/preload/frameDoubleTap.ts",
     "electron/preload/frameDrag.ts",
     "electron/preload/frameGuide.ts",
+    "electron/preload/frameHeightLoop.ts",
     "electron/preload/frameImage.ts",
     "electron/preload/frameInteraction.ts",
     "electron/preload/frameIterations.ts",
@@ -548,6 +553,8 @@
     "shared/properties/cmsConstants.ts",
     "shared/properties/cmsRemote.ts",
     "shared/properties/cmsRemoteSchema.ts",
+    "shared/properties/cmsRemoteTree.ts",
+    "shared/properties/cmsRemoteTypeWire.ts",
     "shared/properties/sanitySite.ts",
     "shared/properties/cmsSources/astroEntryIds.ts",
     "shared/properties/cmsSources/astroSupport.ts",
@@ -634,7 +641,6 @@
     "shared/properties/fonts/fontCatalog.ts",
     "shared/properties/fonts/fontChanges.ts",
     "shared/properties/fonts/fontFormat.ts",
-    "shared/properties/fonts/fontLimits.ts",
     "shared/properties/fonts/fontNames.ts",
     "shared/properties/fonts/fontProviderRegistry.ts",
     "shared/properties/fonts/fontProviderRequests.ts",
@@ -645,6 +651,7 @@
     "shared/properties/formatting/formattingSetting.ts",
     "shared/properties/formatting/formattingTypes.ts",
     "shared/ipc/lintAuditsChannels.ts",
+    "shared/properties/lintAudits/lintAuditNames.ts",
     "shared/properties/lintAudits/lintAuditsLimits.ts",
     "shared/properties/lintAudits/lintAuditsRequests.ts",
     "shared/properties/lintAudits/lintAuditsTypes.ts",
@@ -2026,6 +2033,7 @@
     "src/features/cms/RemotePendingItem.tsx",
     "src/features/cms/RemoteReferenceInput.tsx",
     "src/features/cms/RemoteValueEditor.tsx",
+    "src/features/cms/RemoteVideoField.tsx",
     "src/features/cms/RichFieldFrame.tsx",
     "src/features/cms/SanityTypeIcon.tsx",
     "src/features/cms/StructuredCodeView.tsx",
@@ -2051,6 +2059,7 @@
     "src/features/cms/remoteCmsShared.tsx",
     "src/features/cms/remoteColumns.ts",
     "src/features/cms/remoteFieldTypes.tsx",
+    "src/features/cms/remoteRecursion.ts",
     "src/features/cms/remoteTime.ts",
     "src/features/cms/remoteValidation.ts",
     "src/features/cms/remoteValues.ts",
@@ -2988,23 +2997,16 @@
     "src/features/variables/variableTree.css",
     "src/features/variables/variableTree.ts",
     "src/features/variables/variableViewPreference.ts",
-    "src/ipc/appAccessBridge.ts",
-    "src/ipc/appFoldersBridge.ts",
-    "src/ipc/appMarketplaceBridge.ts",
-    "src/ipc/appPublishBridge.ts",
     "src/ipc/appsBridge.ts",
     "src/ipc/assetBridge.ts",
     "src/ipc/bridge.ts",
     "src/ipc/cmsConnectionsBridge.ts",
     "src/ipc/codeFormatBridge.ts",
     "src/ipc/editorEnvironment.ts",
-    "src/ipc/emdashBridge.ts",
     "src/ipc/feedSource.ts",
     "src/ipc/gitTransport.ts",
     "src/ipc/hiddenVariables.ts",
-    "src/ipc/mediaHostingBridge.ts",
     "src/ipc/newStyleTagBridge.ts",
-    "src/ipc/pasteImagesBridge.ts",
     "src/ipc/projectBreakpoints.ts",
     "src/ipc/projectFolderSettings.ts",
     "src/ipc/projectMetadataBridge.ts",
@@ -3043,6 +3045,7 @@
     "src/lib/projectPreference.ts",
     "src/lib/roleAccess.ts",
     "src/lib/searchText.ts",
+    "src/lib/tusUpload.ts",
     "src/lib/seoHost.ts",
     "src/lib/settingsSections.ts",
     "src/lib/shortcutLabel.ts",
@@ -3179,8 +3182,6 @@
     "src/ui/codeEditorLockedEdges.ts",
     "src/ui/codeFormat/astroSupport.tsx",
     "src/ui/codeFormat/codeTabWidth.ts",
-    "src/ui/codeFormat/fieldFormat.ts",
-    "src/ui/codeFormat/formatterNotices.ts",
     "src/ui/codeHighlight.ts",
     "src/ui/codeIndentStyle.ts",
     "src/ui/codeIndentView.ts",
@@ -3214,6 +3215,7 @@
     "src/ui/floatingDrag.ts",
     "src/ui/fontPreview.ts",
     "src/ui/gfmTables.ts",
+    "src/ui/growingSlice.ts",
     "src/ui/headingSlug.ts",
     "src/ui/htmlFieldModel.ts",
     "src/ui/htmlFieldPaste.ts",
@@ -3325,7 +3327,6 @@
     "src/ui/toastRelevance.ts",
     "src/ui/tomlSyntax.ts",
     "src/ui/touchClaim.ts",
-    "src/ui/useAstroVersion.ts",
     "src/ui/useCodeFormat.ts",
     "src/ui/useDismiss.ts",
     "src/ui/useFloatingDrag.ts",
@@ -3425,6 +3426,80 @@
     },
     "src/features/publishing/useDestinationSettings.ts": {
       "../../ipc/publishCustomBridge": "src/features/publishing/customClient.ts"
+    },
+    "src/app/shell/insertApps.ts": {
+      "../../ipc/appMarketplaceBridge": "src/features/apps/marketplaceClient.ts"
+    },
+    "src/features/apps/AppConnections.tsx": {
+      "../../ipc/appAccessBridge": "src/features/apps/accessClient.ts"
+    },
+    "src/features/apps/AppFolderRows.tsx": {
+      "../../ipc/appFoldersBridge": "src/features/apps/appFoldersClient.ts",
+      "../../ipc/appPublishBridge": "src/features/apps/publishClient.ts"
+    },
+    "src/features/apps/AppSettings.tsx": {
+      "../../ipc/appPublishBridge": "src/features/apps/publishClient.ts"
+    },
+    "src/features/apps/AppsPanel.tsx": {
+      "../../ipc/appMarketplaceBridge": "src/features/apps/marketplaceClient.ts",
+      "../../ipc/appFoldersBridge": "src/features/apps/appFoldersClient.ts"
+    },
+    "src/features/apps/PublishMarketplace.tsx": {
+      "../../ipc/appPublishBridge": "src/features/apps/publishClient.ts"
+    },
+    "src/features/apps/ShareApp.tsx": {
+      "../../ipc/appPublishBridge": "src/features/apps/publishClient.ts"
+    },
+    "src/features/apps/appFolderChanges.ts": {
+      "../../ipc/appFoldersBridge": "src/features/apps/appFoldersClient.ts"
+    },
+    "src/features/apps/appPlaces.tsx": {
+      "../../ipc/appMarketplaceBridge": "src/features/apps/marketplaceClient.ts"
+    },
+    "src/features/apps/installedAppsCache.ts": {
+      "../../ipc/appFoldersBridge": "src/features/apps/appFoldersClient.ts"
+    },
+    "src/features/apps/marketplace/MarketplaceView.tsx": {
+      "../../../ipc/appMarketplaceBridge": "src/features/apps/marketplaceClient.ts"
+    },
+    "src/features/assets/AssetSources.tsx": {
+      "../../ipc/mediaHostingBridge": "src/features/assets/mediaHostingClient.ts"
+    },
+    "src/features/assets/HostedMediaBrowser.tsx": {
+      "../../ipc/mediaHostingBridge": "src/features/assets/mediaHostingClient.ts"
+    },
+    "src/features/assets/HostedMediaConnect.tsx": {
+      "../../ipc/mediaHostingBridge": "src/features/assets/mediaHostingClient.ts"
+    },
+    "src/features/assets/assetLinks.ts": {
+      "../../ipc/mediaHostingBridge": "src/features/assets/mediaHostingClient.ts"
+    },
+    "src/features/cms/RemoteVideoField.tsx": {
+      "../../ipc/mediaHostingBridge": "src/features/assets/mediaHostingClient.ts"
+    },
+    "src/features/cmsConnections/EmDashButton.tsx": {
+      "../../ipc/emdashBridge": "src/features/emdash/emdashClient.ts"
+    },
+    "src/features/cmsConnections/EmDashDetails.tsx": {
+      "../../ipc/emdashBridge": "src/features/emdash/emdashClient.ts"
+    },
+    "src/features/cmsConnections/EmDashInstall.tsx": {
+      "../../ipc/emdashBridge": "src/features/emdash/emdashClient.ts"
+    },
+    "src/features/style/components/CssCodeEditor.tsx": {
+      "../../../ui/codeFormat/fieldFormat": "src/features/formatting/fieldFormat.ts"
+    },
+    "src/ui/ExprInput.tsx": {
+      "./codeFormat/fieldFormat": "src/features/formatting/fieldFormat.ts"
+    },
+    "src/ui/MarkdownField.tsx": {
+      "./useAstroVersion": "src/ui/useAstroVersion.ts"
+    },
+    "src/ui/pastedImages.ts": {
+      "../ipc/pasteImagesBridge": "src/features/assets/pasteImagesClient.ts"
+    },
+    "src/ui/useCodeFormat.ts": {
+      "./codeFormat/formatterNotices": "src/features/formatting/formatterNotices.ts"
     }
   },
   "modules": {
@@ -3433,18 +3508,8 @@
     "src/ipc/projectMetadataBridge.ts": "src/features/settings/metadataClient.ts",
     "src/features/componentDefaults/defaultsHost.ts": "src/features/settings/defaultsHost.ts",
     "src/ipc/cmsConnectionsBridge.ts": "src/features/cms/cmsConnectionsClient.ts",
-    "src/ipc/emdashBridge.ts": "src/features/emdash/emdashClient.ts",
-    "src/ipc/mediaHostingBridge.ts": "src/features/assets/mediaHostingClient.ts",
     "src/ipc/appsBridge.ts": "src/features/apps/appsClient.ts",
-    "src/ipc/appFoldersBridge.ts": "src/features/apps/appFoldersClient.ts",
-    "src/ipc/appMarketplaceBridge.ts": "src/features/apps/marketplaceClient.ts",
-    "src/ipc/appPublishBridge.ts": "src/features/apps/publishClient.ts",
-    "src/ipc/appAccessBridge.ts": "src/features/apps/accessClient.ts",
-    "src/ipc/pasteImagesBridge.ts": "src/features/assets/pasteImagesClient.ts",
-    "src/ui/codeFormat/fieldFormat.ts": "src/features/formatting/fieldFormat.ts",
-    "src/ui/codeFormat/astroSupport.tsx": "src/features/formatting/astroSupport.ts",
-    "src/ui/codeFormat/formatterNotices.ts": "src/features/formatting/formatterNotices.ts",
-    "src/ui/useAstroVersion.ts": "src/ui/useAstroVersion.ts"
+    "src/ui/codeFormat/astroSupport.tsx": "src/features/formatting/astroSupport.ts"
   },
   "packageSources": {
     "shared/core/assert.ts": "packages/core/src/core/assert.ts",

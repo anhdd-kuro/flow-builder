@@ -5,8 +5,8 @@
 //   node scripts/agent/claude.mts pre-tool|post-tool|upstream-mapping|stop
 //   node scripts/agent/codex.mts pre-tool|post-tool|upstream-mapping|stop
 //
-// pre-tool   refuses commands that skip the gates and asks before edits to the
-//            files that define them (core.mts).
+// pre-tool   refuses commands that skip the gates or copy the whole checkout,
+//            and asks before edits to the files that define the gates (core.mts).
 // post-tool  formats and checks the files the edit touched (checks.mts).
 // upstream-mapping adds context after an edit that might change a mapped destination.
 // stop       checks everything changed since HEAD; a failure sends the agent
@@ -93,7 +93,7 @@ function preTool(root: string, harness: Harness, payload: HookPayload): number {
 function toolVerdict(root: string, payload: HookPayload): Verdict {
   const verdicts: Verdict[] = [];
   if (payload.command !== undefined) {
-    verdicts.push(commandVerdict(payload.command, root));
+    verdicts.push(commandVerdict(payload.command, root, payload.cwd ?? root));
   }
   for (const file of editedFiles(root, payload)) {
     verdicts.push(pathVerdict(file));

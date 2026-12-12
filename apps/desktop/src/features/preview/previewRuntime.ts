@@ -7,7 +7,7 @@ import type React from 'react';
 import type { OverlayInfo, RectMap, SpacingMap } from './PreviewOverlays';
 import type { CanvasDragMessage } from './canvasDragMessages';
 import type { PreviewDevice } from './PreviewToolbar';
-import type { PreviewMessage, PreviewReloadReason, TextMarks } from './previewMessages';
+import type { PreviewComponentRoot, PreviewMessage, PreviewReloadReason, TextMarks } from './previewMessages';
 import { NO_TEXT_MARKS } from './previewMessages';
 import type { GuideMetrics } from './guideModel';
 import { parsePreviewMessage } from './previewMessages';
@@ -119,13 +119,14 @@ export interface CanvasSelectInfo {
   /** Where and when the press was made; undefined for a selection the editor made itself. */
   readonly press?: CanvasPress | undefined;
   readonly stylex?: Extract<PreviewMessage, { kind: 'click-node' }>['stylex'];
+  /** The components drawn around the point inside the node, outermost first; absent when there are none. */
+  readonly components?: readonly PreviewComponentRoot[];
 }
 
 // Why bounded: a pending selection is a picture drawn while main judges a click, and a judgement
 // that never answers must not leave it on the canvas. Past the bound it is taken away.
 const PENDING_SELECTION_MS_MAX = 4000;
 // A node renders once per loop item, and the page is capped at 20 000 stamps (docs/canvas-click.md).
-const BOXES_PER_NODE_MAX = 20_000;
 
 /**
  * The node a canvas click named, shown as the selection from the moment the frame says so
@@ -710,7 +711,6 @@ function drawSentBoxes(path: string | undefined, boxes: readonly Box[] | undefin
   if (path === undefined || boxes === undefined) {
     return;
   }
-  assert(boxes.length <= BOXES_PER_NODE_MAX, 'drawSentBoxes: a node reports a bounded number of boxes');
   setters.setRects((previous) => ({ ...previous, [path]: boxes }));
 }
 
@@ -819,12 +819,14 @@ export function canvasSelectInfoOf(message: ClickedNodeMessage): CanvasSelectInf
     iterations: message.iterations,
     ...(message.stylex === undefined ? {} : { stylex: message.stylex }),
     press: { x: message.x, y: message.y, atMs: message.pressedAtMs },
+    ...(message.components === undefined ? {} : { components: message.components }),
   };
 }
 
 type ClickedNodeMessage = Pick<Extract<PreviewMessage, { readonly kind: 'click-node' }>, 'path' | 'occurrence' | 'outside' | 'pseudo'> & {
   readonly boxes?: readonly unknown[] | undefined;
   readonly iterations?: readonly PreviewIteration[] | undefined;
+  readonly components?: readonly PreviewComponentRoot[];
   readonly x?: number | undefined;
   readonly y?: number | undefined;
   readonly pressedAtMs?: number | undefined;

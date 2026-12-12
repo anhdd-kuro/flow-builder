@@ -14,15 +14,7 @@ import { assert } from '../../../shared/core/assert';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import type { MessageKey, Translator } from '../../lib/i18n/localeContext';
 import { ENGLISH_TRANSLATE } from '../../../shared/properties/i18n/englishTranslator';
-import {
-  COMMIT_CONVENTION_NONE,
-  COMMIT_SCOPE_LENGTH_MAX,
-  COMMIT_TYPE_DESCRIPTIONS,
-  COMMIT_TYPES,
-  parseCommitScope,
-  type CommitConvention,
-  type CommitTypeName,
-} from './commitType';
+import { COMMIT_CONVENTION_NONE, COMMIT_TYPE_DESCRIPTIONS, COMMIT_TYPES, parseCommitScope, type CommitConvention, type CommitTypeName } from './commitType';
 import { commitTypeProjectKey, loadCommitType, saveCommitType } from './commitTypePreference';
 
 const NO_TYPE = 'none';
@@ -33,7 +25,7 @@ const COMMIT_TYPE_KEYWORDS = {
   feat: 'add new page section component',
   fix: 'bug broken repair',
   content: 'text copy words image photo data cms',
-  style: 'css design colour color layout spacing font',
+  style: 'css design color color layout spacing font',
   refactor: 'cleanup reorganise reorganize tidy',
   perf: 'performance speed slow fast size',
   docs: 'readme documentation',
@@ -198,7 +190,6 @@ export function CommitTypeDetails({ control, disabled }: { readonly control: Com
         placeholder={translate('git.type.scopePlaceholder')}
         aria-label={translate('git.type.scopeLabel')}
         aria-invalid={invalid ? true : undefined}
-        maxLength={COMMIT_SCOPE_LENGTH_MAX + 1}
         disabled={disabled}
         value={control.scopeText}
         onChange={(event) => control.setScopeText(event.target.value)}

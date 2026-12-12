@@ -1,5 +1,5 @@
 // CSS chips in code editors: variables as the purple chip, a small preview in front of each easing,
-// clip-path, shadow layer, gradient and colour that opens the Style panel's editor for it, a chip in
+// clip-path, shadow layer, gradient and color that opens the Style panel's editor for it, a chip in
 // front of each layered property that opens its whole list, and a create chip where a value is still
 // to be written.
 //
@@ -10,7 +10,7 @@
 // code" setting removes them from an open editor at once and brings them back.
 // Method: the scanner (cssValueChips.ts) is checked on its own, over a stylesheet and over markup's
 // `<style>` blocks and quoted `style` attributes (never its frontmatter, scripts or expressions), with the negative space beside each positive: selectors with colons, comments,
-// strings, unclosed calls, keywords no editor shows, a gradient the editor cannot hold, colours inside
+// strings, unclosed calls, keywords no editor shows, a gradient the editor cannot hold, colors inside
 // comments, strings, urls and variable fallbacks, vendor prefixes and `!important`. Create chips are
 // checked as a declaration is typed (an empty value, an unfinished word, a declaration with no `;`
 // above another), and the insertion a first write makes is checked on the text and in a view. Then the real
@@ -78,7 +78,8 @@ before(async () => {
   await build({
     stdin: {
       contents: `
-        export { cssValueChips, styleBlocks, CHIP_TEXT_CHARS_MAX } from './src/features/style/codeChips/cssValueChips';
+        export { cssValueChips, styleBlocks } from './src/features/style/codeChips/cssValueChips';
+        export { pastedSegments, pastedText } from './src/features/style/tokenFieldClipboard';
         export { codeChipsExtension, drawnCodeChips, setOpenChip, writeChipValue, openChipRange, createdValueFrame, chipsInViewport } from './src/features/style/codeChips/codeChipsExtension';
         export { KEYWORD_PROPERTIES, keywordChoices, isKeywordOf } from './src/features/style/codeChips/keywordOptions';
         export { ENGLISH_TRANSLATE } from './shared/properties/i18n/englishTranslator';
@@ -190,9 +191,20 @@ test('markup has chips only inside its style blocks and quoted style attributes'
   assert.deepEqual(chips.styleBlocks('<p>no styles</p>'), []);
 });
 
-test('a text past the bound has no chips', () => {
-  const text = `.a { gap: var(--a); }${' '.repeat(chips.CHIP_TEXT_CHARS_MAX)}`;
-  assert.deepEqual(chips.cssValueChips(text, 'stylesheet'), []);
+test('a stylesheet of any size has every chip', () => {
+  const text = Array.from({ length: 20_000 }, (_, index) => `.rule-${index} { gap: var(--space-${index}); }`).join('\n');
+  assert.ok(text.length > 400_000, 'past the old text cap');
+  const found = chips.cssValueChips(text, 'stylesheet');
+  assert.equal(found.length, 20_000);
+  assert.equal(found.at(-1).value, 'var(--space-19999)');
+});
+
+test('markup with thousands of style blocks and attributes has every chip', () => {
+  const blocks = Array.from({ length: 600 }, (_, index) => `<style>.b${index} { gap: var(--block-${index}); }</style>`);
+  const tags = Array.from({ length: 3000 }, (_, index) => `<div style="gap: var(--tag-${index})"></div>`);
+  const found = chips.cssValueChips([...blocks, ...tags].join('\n'), 'markup');
+  assert.equal(found.length, 3600);
+  assert.equal(found.at(-1).value, 'var(--tag-2999)');
 });
 
 // ─────────────────────────── The extension ───────────────────────────
@@ -285,9 +297,9 @@ test('pressing a chip opens it, and a write replaces only its range, wherever ty
   done();
 });
 
-// ─────────────────────────── Layers, colours and create chips ───────────────────────────
+// ─────────────────────────── Layers, colors and create chips ───────────────────────────
 
-test('a layered property has a chip for its whole list, and colours have swatches', () => {
+test('a layered property has a chip for its whole list, and colors have swatches', () => {
   const text = [
     '.a {',
     '  -webkit-transform: translateX(1px);',
@@ -317,16 +329,16 @@ test('a layered property has a chip for its whole list, and colours have swatche
   assert.ok(!found[3].value.includes('important'), '`!important` stays outside the range a write replaces');
 });
 
-test('colours inside comments, strings, urls and variables, and outside colour properties, have no swatch', () => {
+test('colors inside comments, strings, urls and variables, and outside color properties, have no swatch', () => {
   const kinds = (text) => summary(chips.cssValueChips(text, 'stylesheet'));
   assert.deepEqual(kinds('.a { color: /* red */ var(--ink); }'), ['variable:var(--ink)']);
   assert.deepEqual(kinds('.a { color: var(--ink, red); }'), ['variable:var(--ink, red)'], 'a fallback is the variable’s');
-  assert.deepEqual(kinds('.a { color: rgb(var(--r) 0 0); }'), ['variable:var(--r)'], 'a channel in a variable is not a colour yet');
+  assert.deepEqual(kinds('.a { color: rgb(var(--r) 0 0); }'), ['variable:var(--r)'], 'a channel in a variable is not a color yet');
   assert.deepEqual(kinds('.a { background: url("red.png") no-repeat; }'), []);
   assert.deepEqual(kinds('.a { background: url(red.png); }'), []);
   assert.deepEqual(kinds('.a { content: "red"; color: currentColor; }'), []);
-  assert.deepEqual(kinds('.a { width: red; font-family: black; }'), [], 'a colour word in a property that holds none');
-  assert.deepEqual(kinds('.a { border: 1px solid #ggg; outline: #12 solid; }'), [], 'not a hex colour');
+  assert.deepEqual(kinds('.a { width: red; font-family: black; }'), [], 'a color word in a property that holds none');
+  assert.deepEqual(kinds('.a { border: 1px solid #ggg; outline: #12 solid; }'), [], 'not a hex color');
   assert.deepEqual(kinds('.a { color: #12; }'), ['color:#12'], 'an unfinished hex is offered the picker, which replaces it');
   assert.deepEqual(kinds('.a { transform: var(--t); box-shadow: inherit; }'), ['variable:var(--t)'], 'a whole variable or keyword is no list');
 });
@@ -379,7 +391,7 @@ test('a create chip inserts its value, then becomes the value’s own chip', () 
   const source = '.a {\n  color:\n  gap: 1px;\n}';
   const { view, opened, done } = mount(source);
   const create = view.contentDOM.querySelector('.code-chip.is-create');
-  assert.ok(create, 'an empty colour has its create chip');
+  assert.ok(create, 'an empty color has its create chip');
   create.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
   assert.equal(opened.length, 1);
   assert.equal(opened[0].chip.kind, 'color');
@@ -392,7 +404,7 @@ test('a create chip inserts its value, then becomes the value’s own chip', () 
   assert.equal(view.state.sliceDoc(range.from, range.to), '#ff0000', 'the open range is the value, not its space or `;`');
   assert.equal(chips.writeChipValue(view, 'rgb(0, 0, 255)'), true);
   assert.equal(view.state.doc.toString(), '.a {\n  color: rgb(0, 0, 255);\n  gap: 1px;\n}', 'a second write replaces the value alone');
-  assert.ok(view.contentDOM.querySelector('.code-chip.is-create') === null, 'the create chip has become the colour’s swatch');
+  assert.ok(view.contentDOM.querySelector('.code-chip.is-create') === null, 'the create chip has become the color’s swatch');
   assert.ok(view.contentDOM.querySelector('.code-chip.is-swatch'));
   done();
 });
@@ -720,4 +732,13 @@ test('code windows and markup panels pass chips into their editors', () => {
     assert.match(read(file), /extensions=\{extensions\}/, `${file} hands its caller's chips to the editor`);
     assert.match(read(file), /\{overlay\}/, `${file} draws its caller's chip popups`);
   }
+});
+
+test('a paste into a value field is taken whole, every reference in it a chip', () => {
+  const text = Array.from({ length: 5000 }, (_, index) => `var(--space-${index})`).join(' ');
+  assert.ok(text.length > 65_536, 'a long paste');
+  assert.equal(chips.pastedText(text, 'join'), text, 'none of it is cut off');
+  const references = chips.pastedSegments(text).filter((segment) => segment.kind === 'reference');
+  assert.equal(references.length, 5000);
+  assert.equal(references.at(-1)?.text, 'var(--space-4999)');
 });

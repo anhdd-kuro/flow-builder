@@ -14,11 +14,9 @@
 // left or a save was tried on one being made.
 // A field the Studio locks (`readOnly`) shows its value without a control.
 // An entry held on screen while the next one loads says nothing at all (FieldChecksContext).
-import { assert } from '../../../shared/core/assert';
 import { useContext, useState, type FocusEvent, type ReactNode } from 'react';
 import {
   isLocked,
-  REMOTE_SCHEMA_LIMITS,
   remoteObject,
   type RemoteOption,
   type RemoteSchemaField,
@@ -27,7 +25,9 @@ import {
 } from '../../../shared/properties/cmsRemoteSchema';
 import { CmsFieldFrame, CmsPropField, type CmsScalar, type CmsScalarKind } from './CmsPropField';
 import type { Translator } from '../../lib/i18n/localeContext';
-import { fieldTypeOf } from './remoteFieldTypes';
+import { fieldTypeOf, nameInSentence } from './remoteFieldTypes';
+import { holdsItself, isDeep } from './remoteRecursion';
+import { PlusIcon } from '../../ui/Icons';
 import { problemsOf, type RemoteProblem } from './remoteValidation';
 import { fieldTitle, isEmptyValue } from './remoteValues';
 import { RemoteLeafEditor, type RemoteEditContext, type RemoteValueProps } from './RemoteValueEditor';
@@ -53,6 +53,7 @@ import { NoticeToast } from '../../ui/NoticeToast';
 import { FieldMarksContext, RequiredRevealContext, type FieldMarks, type RequiredReveal } from '../../ui/fieldIssue';
 import { RemoteListEditor } from './RemoteListEditor';
 import { RemoteAssetInput, assetReference } from './RemoteAssetInput';
+import { RemoteVideoField } from './RemoteVideoField';
 
 export function RemoteField(props: {
   readonly field: RemoteSchemaField;
@@ -98,6 +99,10 @@ export function RemoteField(props: {
         {isLocked(field, value) ? (
           <CmsFieldFrame name={name} help={lockedHelp(field, translate)} icon={<Icon size={12} />} set={!isEmptyValue(value)}>
             <LockedValue type={field.type} value={value} context={props.context} />
+          </CmsFieldFrame>
+        ) : field.type.kind === 'string' && field.type.video !== undefined ? (
+          <CmsFieldFrame name={name} help={help} icon={<Icon size={12} />} set={!isEmptyValue(value)}>
+            <RemoteVideoField video={field.type.video} value={value} context={props.context} onChange={props.onChange} />
           </CmsFieldFrame>
         ) : isImagePath(field.type) ? (
           <CmsFieldFrame name={name} help={help} icon={<Icon size={12} />} set={!isEmptyValue(value)}>
@@ -375,7 +380,6 @@ function ImagePathField(props: {
 
 function RemoteValueEditor(props: RemoteValueProps) {
   const { type, value, onChange } = props;
-  assert(props.context.depth <= REMOTE_SCHEMA_LIMITS.valueDepthMax, 'Editors nest boundedly');
   if (type.kind === 'object') {
     return <RemoteObjectEditor fields={type.fields} typeName={type.name} columns={type.columns} value={value} context={props.context} onChange={onChange} />;
   }
@@ -426,12 +430,34 @@ function RemoteObjectEditor(props: {
     props.onChange({ ...typed, ...rest, ...(next === undefined ? {} : { [name]: next }) });
   };
   return (
-    <div className="remote-cms-group" style={props.columns ? { gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } : undefined}>
+    <div
+      className={`remote-cms-group${isDeep(context) ? ' is-deep' : ''}`}
+      style={props.columns ? { gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } : undefined}
+    >
       <RequiredRevealContext.Provider value={inner}>
-        {props.fields.map((field) => (
-          <RemoteField key={field.name} field={field} value={object[field.name]} context={context} onChange={(next) => change(field.name, next)} />
-        ))}
+        {props.fields.map((field) => {
+          const value = object[field.name];
+          const shown = <RemoteField key={field.name} field={field} value={value} context={context} onChange={(next) => change(field.name, next)} />;
+          // A group that holds itself would draw its own empty copy without end, so an empty one waits to be added.
+          return value === undefined && holdsItself(field.type) ? <AddGroup key={field.name} field={field} children={shown} /> : shown;
+        })}
       </RequiredRevealContext.Provider>
+    </div>
+  );
+}
+
+function AddGroup(props: { readonly field: RemoteSchemaField; readonly children: ReactNode }) {
+  const translate = useTranslate();
+  const { locale } = useLocale();
+  const [added, setAdded] = useState(false);
+  if (added) {
+    return props.children;
+  }
+  return (
+    <div className="remote-cms-list-add">
+      <button type="button" className="cms-add" onClick={() => setAdded(true)}>
+        <PlusIcon size={11} /> {translate('cmsRemote.list.add', { name: nameInSentence(fieldTitle(props.field), locale) })}
+      </button>
     </div>
   );
 }

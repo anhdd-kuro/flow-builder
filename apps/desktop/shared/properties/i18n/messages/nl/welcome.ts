@@ -17,8 +17,6 @@ export const messages = {
   'welcome.copy.failure.fileTooLarge': '{file} is groter dan {size}, meer dan Flow Builder in één bestand kopieert.',
   'welcome.copy.failure.notWebsite': 'Die map bevat geen HTML-pagina’s om te kopiëren.',
   'welcome.copy.failure.packageManager': '{manager} is niet geïnstalleerd. Installeer het en probeer het opnieuw.',
-  'welcome.copy.failure.tooManyBytes': 'De map is groter dan {size}, meer dan Flow Builder kopieert.',
-  'welcome.copy.failure.tooManyFiles': 'De map bevat meer dan {limit} bestanden, meer dan Flow Builder kopieert.',
   'welcome.copy.installFailed': 'De kopie is klaar, maar de pakketten zijn niet geïnstalleerd: {detail}',
   'welcome.copy.keptAsFiles': {
     one: '{count} pagina blijft een gewoon HTML-bestand zodat het adres blijft werken: {files}',

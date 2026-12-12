@@ -8,7 +8,7 @@
 // the app draws in purple with a page glyph. This checks the parts of that
 // which are easy to break by accident — the filter box narrowing the list, the
 // keyboard still landing on the right option once it has, and the classes the
-// colour hangs off.
+// color hangs off.
 //
 // It then checks hover preview, which is opt-in: a dropdown previews only when
 // its caller asks (a component prop previewing live on the canvas). Without
@@ -58,6 +58,18 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
   // `jsdom` has no layout, so it has no scrollIntoView; the popup calls it to
   // keep the highlighted option visible.
   dom.window.Element.prototype.scrollIntoView = function scrollIntoView() {};
+  // Nor an IntersectionObserver, which a long list watches its end with: every watched end counts as in reach.
+  global.IntersectionObserver = class {
+    constructor(callback) {
+      this.callback = callback;
+    }
+    observe() {
+      setTimeout(() => this.callback([{ isIntersecting: true }]), 0);
+    }
+    disconnect() {
+      this.callback = () => {};
+    }
+  };
 
   const React = require('react');
   const { createRoot } = require('react-dom/client');
@@ -176,7 +188,10 @@ const settle = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms));
     find('.dd-trigger').click();
     await settle(20);
   });
-  check('a large collection opens without a render loop', all('.dd-option').length === 296);
+  await act(async () => {
+    await settle();
+  });
+  check('a large collection opens without a render loop, and grows to every row', all('.dd-option').length === 296);
   await act(async () => {
     all('.dd-option')[295].click();
     await settle(20);

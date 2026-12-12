@@ -1,4 +1,5 @@
 import type { StylexSourceSnapshot } from '@flow-builder/core/style-source';
+import type { RemoteWireDocument } from '../properties/cmsRemoteTypeWire';
 import type { FontInspection, FontPlan, FontsChanged, FontsResult, FontsState } from '../properties/fonts/fontsContract';
 import type { FontCatalog } from '../properties/fonts/fontCatalog';
 import type { PackageFonts } from '../properties/fonts/fontProviderRequests';
@@ -41,7 +42,6 @@ import type { ConstantEditReply, ConstantListingReply } from '../properties/cmsC
 import type {
   RemoteCollection,
   RemoteAsset,
-  RemoteDocument,
   RemoteReferenceOption,
   RemoteRevision,
   RemoteDocumentList,
@@ -55,6 +55,7 @@ import type { AppFolderBroken } from '../properties/appFolders';
 import type { MarketplaceIndex } from '../properties/appMarketplace';
 import type { AppRepositoryPlaceReply } from '../properties/appPlace';
 import type { MediaConnectionList, MediaListing, MediaResult, MediaSaveResult } from '../properties/mediaHosting';
+import type { VideoUploadTicket } from '../properties/mediaHosting';
 import type { DataSample, PageTemplatePlan } from '../properties/pageTemplate';
 import type { EmDashProject } from '../properties/emdash';
 import type { EmDashInstallPlan, EmDashInstallResult } from '../properties/emdashInstall';
@@ -651,12 +652,12 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'cmsRemote:create': RemoteResult<RemoteDocumentSummary>;
   readonly 'cmsRemote:delete': RemoteResult<number>;
   readonly 'cmsRemote:move': RemoteResult<RemoteDocumentList>;
-  readonly 'cmsRemote:document': RemoteResult<RemoteDocument>;
-  readonly 'cmsRemote:template': RemoteResult<RemoteDocument>;
-  readonly 'cmsRemote:write': RemoteResult<RemoteDocument>;
-  readonly 'cmsRemote:act': RemoteResult<RemoteDocument | undefined>;
+  readonly 'cmsRemote:document': RemoteResult<RemoteWireDocument>;
+  readonly 'cmsRemote:template': RemoteResult<RemoteWireDocument>;
+  readonly 'cmsRemote:write': RemoteResult<RemoteWireDocument>;
+  readonly 'cmsRemote:act': RemoteResult<RemoteWireDocument | undefined>;
   readonly 'cmsRemote:history': RemoteResult<readonly RemoteRevision[]>;
-  readonly 'cmsRemote:restore': RemoteResult<RemoteDocument>;
+  readonly 'cmsRemote:restore': RemoteResult<RemoteWireDocument>;
   readonly 'cmsRemote:references': RemoteResult<readonly RemoteReferenceOption[]>;
   readonly 'cmsRemote:upload': RemoteResult<RemoteAsset | undefined>;
   readonly 'cmsRemote:linkPreview': RemoteResult<LinkPreview | undefined>;
@@ -709,6 +710,7 @@ export interface IpcResults extends AiResults, AgentResults, FileExplorerResults
   readonly 'mediaHosting:discover': MediaResult<MediaAccountChoices>;
   readonly 'mediaHosting:connectAccount': MediaSaveResult;
   readonly 'mediaHosting:list': MediaResult<MediaListing>;
+  readonly 'mediaHosting:videoUpload': MediaResult<VideoUploadTicket>;
   readonly 'mediaHosting:pickUpload': MediaResult<MediaListing | undefined>;
   readonly 'mediaHosting:upload': MediaResult<MediaListing>;
   readonly 'mediaHosting:createFolder': MediaResult<MediaListing>;

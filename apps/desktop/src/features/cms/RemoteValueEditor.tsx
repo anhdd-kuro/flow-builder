@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { REMOTE_SCHEMA_LIMITS, remoteObject, type RemoteOption, type RemoteType, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
+import { remoteObject, type RemoteOption, type RemoteType, type RemoteValue } from '../../../shared/properties/cmsRemoteSchema';
 import type { RemoteAsset } from '../../../shared/properties/cmsRemote';
 import { useTranslate } from '../../lib/i18n/useTranslate';
 import AutoTextarea from '../../ui/AutoTextarea';
@@ -23,6 +23,7 @@ export interface RemoteEditContext {
   readonly folder: string | undefined;
   /** That project file itself, when it is one: its extension says the format a list or group opens as code in. */
   readonly file: string | undefined;
+  /** Deep groups and list items stop indenting in remoteCms.css. */
   readonly depth: number;
 }
 
@@ -110,7 +111,6 @@ function TextControl(
       value={shown}
       type={kind === 'url' ? 'url' : kind === 'email' ? 'email' : 'text'}
       spellCheck={kind === 'string'}
-      maxLength={REMOTE_SCHEMA_LIMITS.valueCharsMax}
       onChange={(event) => emit(event.target.value)}
     />
   );

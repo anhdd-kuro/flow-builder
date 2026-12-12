@@ -1,6 +1,6 @@
 {
   "name": "@flow-builder/studio",
-  "version": "1.4.30",
+  "version": "1.4.32",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -123,7 +123,8 @@
     }
   },
   "overrides": {
-    "ws": "$ws"
+    "ws": "$ws",
+    "css-what": "^8.1.0"
   },
   "imports": {
     "#flow-builder/core/assert": "./vendor/stacki/shared/core/assert.ts",

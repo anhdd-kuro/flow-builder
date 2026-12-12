@@ -4,6 +4,7 @@ import { reportActionToast } from '../../ui/errorNotices';
 import { itemFieldTitle } from '../../editor/itemFields';
 import type { Translator } from '../../../shared/properties/i18n/messageRef';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useGrowingSlice } from '../../ui/growingSlice';
 import type { Attr } from '../../../shared/page/pageNode';
 import type { Item, ItemField } from './arrayValue';
 import { assert } from '../../../shared/core/assert';
@@ -487,11 +488,21 @@ type Drag =
       readonly gap: number | undefined;
     };
 
+const LIST_ROWS_BATCH = 200;
+
 export default function ListFieldEditor(props: ListFieldEditorProps) {
   const translate = useTranslate();
   const state = useListField(props);
   const note = state.fallback ? '' : emptyNote(props.placeholder);
   const { itemsRef, scrolls } = useItemsScroll(state.items.length);
+  // A list of any length draws a batch of rows at a time and grows as it is scrolled (AGENTS.md rule 11).
+  const slice = useGrowingSlice('list-field', state.items.length, LIST_ROWS_BATCH);
+  const { rootRef } = slice;
+  // The rows' own box scrolls where a host caps its height (Options); elsewhere the panel around it does.
+  useLayoutEffect(() => {
+    const element = itemsRef.current;
+    rootRef(element && (scrolls ? element : element.ownerDocument.documentElement));
+  }, [itemsRef, rootRef, scrolls, state.items.length]);
   const oneItem = state.layout === 'one-item';
   return (
     <div
@@ -502,9 +513,10 @@ export default function ListFieldEditor(props: ListFieldEditorProps) {
       {state.items.length === 0 && note ? <div className="list-field-empty">{note}</div> : undefined}
       {state.items.length > 0 && (
         <div ref={itemsRef} className={`list-field-items${scrolls ? ' is-scrolling' : ''}`} onScroll={() => closeListRowEditor(state)}>
-          {state.items.map((item, index) => (
+          {state.items.slice(0, slice.shown).map((item, index) => (
             <ListRow key={index} item={item} index={index} state={state} />
           ))}
+          {slice.more && <div ref={slice.sentinelRef} aria-hidden="true" />}
         </div>
       )}
       {!oneItem && (

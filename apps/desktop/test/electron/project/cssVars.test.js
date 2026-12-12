@@ -87,6 +87,11 @@ const cssFiles = (root) => {
   // The prefix as a variable of its own counts too: all or none.
   const self = ['--gap-1', '--gap-1-min', '--gap-1-max', '--gap-2-min', '--gap-2-max', '--gap-3', '--gap-3-min', '--gap-3-max'];
   check('a base value present in only some prefixes splits them', columnsOf(self).join(';') === 'gap-1,gap-3|min,max', JSON.stringify(columnsOf(self)));
+  // A large design system: every table is found, not only the first few.
+  const tables = Array.from({ length: 120 }, (_, index) =>
+    [`a${index}x`, `b${index}x`].flatMap((prefix) => [`--${prefix}-r${index}q`, `--${prefix}-s${index}q`]),
+  ).flat();
+  check('every family of a large stylesheet becomes a table', findFamilies(tables).families.length === 120, String(findFamilies(tables).families.length));
 }
 
 // --- a stylesheet written by hand, with the shapes the real one lacks -------
@@ -351,10 +356,10 @@ if (!fs.existsSync(path.join(source, 'src', 'styles'))) {
     JSON.stringify(theme && rowLabels(theme.blocks[0])),
   );
 
-  // Colours resolve through the chain; the ones that cannot say so.
+  // Colors resolve through the chain; the ones that cannot say so.
   const themeRows = theme.blocks[0].rows;
   const background = themeRows.find((row) => row.label === 'background');
-  // Against the stylesheet itself rather than against a colour written down
+  // Against the stylesheet itself rather than against a color written down
   // here: this fixture is a real project someone is working in, and its palette
   // is theirs to change. What is being checked is that the swatch followed the
   // reference — `--background: var(--light-300)` shows what --light-300 IS —
@@ -380,7 +385,7 @@ if (!fs.existsSync(path.join(source, 'src', 'styles'))) {
   check('a swatch resolves through its reference', through(background.cells[0]) === true, JSON.stringify(background.cells[0]));
   check('per mode', through(background.cells[1]) === true && through(background.cells[2]) === true, JSON.stringify([background.cells[1], background.cells[2]]));
   const border = themeRows.find((row) => row.label === 'border');
-  check('a colour nothing can compute says so', border.cells[0].unknownColor === true && !border.cells[0].color);
+  check('a color nothing can compute says so', border.cells[0].unknownColor === true && !border.cells[0].color);
 
   // The panel resolves values against this map as they are typed (see
   // src/features/variables/fluid.ts), so it has to carry everything a value can reference.

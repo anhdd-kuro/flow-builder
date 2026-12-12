@@ -90,10 +90,17 @@ export async function readSource(root: string, relative: string): Promise<string
   }
   return readFile(absolute, 'utf8');
 }
+/** A source file's text for the scan, whole at any size: a large one must not stop the project from opening. */
+export async function readScanSource(root: string, file: string): Promise<string> {
+  sourcePath(file);
+  return readFile(await safePath(root, file), 'utf8');
+}
+
 export async function walk(root: string, directory: string): Promise<string[]> {
   const queue = [directory];
   const files: string[] = [];
-  for (let index = 0; index < queue.length && index < 10_000; index++) {
+  // Links are skipped, so the walk visits each folder of the project once, however many there are.
+  for (let index = 0; index < queue.length; index++) {
     const current = queue[index];
     if (!current) {
       break;
@@ -107,25 +114,15 @@ export async function walk(root: string, directory: string): Promise<string[]> {
       }
       throw error;
     }
-    let visited = 0;
     for await (const entry of entries) {
-      if (++visited > 110_000) {
-        throw new Error('Project directory exceeds its entry limit');
-      }
       if (entry.name.startsWith('.') || entry.isSymbolicLink()) {
         continue;
       }
       const relative = `${current}/${entry.name}`;
       if (entry.isDirectory()) {
-        if (queue.length >= 10_000) {
-          throw new Error('Project directory limit exceeded');
-        }
         queue.push(relative);
       } else if (entry.isFile()) {
         files.push(relative);
-      }
-      if (files.length > 100_000) {
-        throw new Error('Project file limit exceeded');
       }
     }
   }

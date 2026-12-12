@@ -12,9 +12,8 @@ import { commitPublishSource } from '#dist/electron/project/publishCommit.js';
 import { readPublishAvailability } from '#dist/electron/project/publishAvailability.js';
 import commands from '#dist/electron/project/publishCommands.js';
 import github from '#dist/electron/project/publishGitHub.js';
-import { DEFAULT_PUBLISH_CONFIG, PUBLISH_LIMITS } from '#dist/shared/properties/publishConfig.js';
+import { DEFAULT_PUBLISH_CONFIG } from '#dist/shared/properties/publishConfig.js';
 import { PUBLISH_TEMPORARY_SEAMS } from '#dist/electron/project/publishTemporary.js';
-import { PUBLISH_GIT_LIMITS } from '#dist/electron/project/publishSize.js';
 
 setToolPathHome(homedir());
 const repositoryURL = 'https://github.com/example/fixture.git';
@@ -76,7 +75,7 @@ test('large listings and assets can push and report current', async (context) =>
   const { root, remote } = await fixture(context);
   await mkdir(path.join(root, 'public'));
   // Batches cap concurrent writes. These names alone exceed the old 1 MiB stdout buffer.
-  const photoCount = PUBLISH_LIMITS.filesMax + 1;
+  const photoCount = 10_001;
   for (let start = 0; start < photoCount; start += 64) {
     await Promise.all(
       Array.from({ length: Math.min(64, photoCount - start) }, (_, offset) =>
@@ -90,8 +89,10 @@ test('large listings and assets can push and report current', async (context) =>
     await writeFile(file, '');
     await truncate(file, 48 * 1024 * 1024);
   }
-  const snapshot = await createPublishSnapshot(root);
-  assert.equal(snapshot.ok, false);
+  // Past the old 10,000-file and 256 MiB bounds, the site is still captured.
+  const snapshot = await createPublishSource(root);
+  assert.ok(snapshot.ok, snapshot.ok ? '' : snapshot.error.message);
+  await rm(snapshot.value.temporary, { recursive: true, force: true });
   const publisher = new DesktopPublisher();
   publisher.start(root, 'all', 'Publish photo library');
   assert.deepEqual(await waitForPublish(publisher, root), {
@@ -111,24 +112,13 @@ test('large listings and assets can push and report current', async (context) =>
   assert.equal(await readFile(path.join(smaller.value.root, 'page.txt'), 'utf8'), 'Initial');
 });
 
-test('inspection bounds files staged for removal before hashing', async (context) => {
-  const { root } = await fixture(context);
-  await git(root, ['rm', '--cached', 'page.txt']);
-  await truncate(path.join(root, 'page.txt'), PUBLISH_GIT_LIMITS.bytesMax + 1);
-  const source = await createPublishSource(root, 'github');
-  assert.equal(source.ok, false);
-  if (!source.ok) {
-    assert.match(source.error.message, /8 GiB/);
-  }
-});
-
 test('capture contains only an index and preserves real staging', async (context) => {
   const { root } = await fixture(context);
   await writeFile(path.join(root, 'page.txt'), 'Staged');
   await git(root, ['add', 'page.txt']);
   await writeFile(path.join(root, 'page.txt'), 'Working');
   const staged = (await git(root, ['write-tree'])).stdout;
-  const source = await createPublishSource(root, 'github');
+  const source = await createPublishSource(root);
   assert.ok(source.ok);
   context.after(() => rm(source.value.temporary, { recursive: true, force: true }));
   assert.deepEqual(await readdir(source.value.temporary), ['index']);
@@ -139,7 +129,7 @@ test('capture contains only an index and preserves real staging', async (context
 for (const change of ['file', 'branch', 'head'] as const) {
   test(`a changed ${change} prevents committing the captured source`, async (context) => {
     const { root } = await fixture(context);
-    const source = await createPublishSource(root, 'github');
+    const source = await createPublishSource(root);
     assert.ok(source.ok);
     context.after(() => rm(source.value.temporary, { recursive: true, force: true }));
     if (change === 'file') {

@@ -4,10 +4,9 @@ import { projectPageTitles } from './projectPageTitles';
 import { readProjectRenderingFrom } from './projectRendering';
 import { ComponentAnalysis } from './componentAnalysis';
 import { batchedRead } from '../../shared/batchedRead';
-import { stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { MAX_SOURCE } from '../../shared/validation';
-import { readSource, safePath, supportedPath, walk } from './projectFiles';
+import { readScanSource, safePath, supportedPath, walk } from './projectFiles';
 import { packageComponentFiles, readPackageSource, packageComponentImport } from '../../../vendor/stacki/electron/lib/componentSources';
 import { componentSpecifier } from '../../../vendor/stacki/electron/properties/componentImports';
 import { packageOf } from '../../../vendor/stacki/electron/lib/installedPackages';
@@ -88,16 +87,11 @@ export async function scanProject(root: string, analysis = new ComponentAnalysis
 }
 
 async function readComponentSource(root: string, file: string): Promise<string> {
-  return file.startsWith('node_modules/') ? readPackageSource(root, file) : readSource(root, file);
+  return file.startsWith('node_modules/') ? readPackageSource(root, file) : readScanSource(root, file);
 }
 
 async function scanStyleClasses(root: string, files: readonly string[]) {
-  const batches = await batchedRead(files, async (file) => {
-    // These names only feed class suggestions, so a stylesheet past the editing limit (a
-    // minified vendor file in public/) is skipped rather than failing the project scan.
-    const size = (await stat(await safePath(root, file))).size;
-    return size > MAX_SOURCE ? [] : sourceClasses(file, await readSource(root, file));
-  });
+  const batches = await batchedRead(files, async (file) => sourceClasses(file, await readFile(await safePath(root, file), 'utf8')));
   return new Set(batches.flat());
 }
 

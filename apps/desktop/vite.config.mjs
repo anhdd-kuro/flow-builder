@@ -1,4 +1,4 @@
-import { basename } from 'node:path';
+import { basename, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import stylex from '@stylexjs/unplugin';
 import { defaultClientConditions, defineConfig } from 'vite';
@@ -14,6 +14,14 @@ const rendererContentSecurityPolicy = {
   apply: 'build',
   transformIndexHtml: { order: 'post', handler: (html) => withContentSecurityPolicy(html) },
 };
+
+// This checkout's agent folder, as a watcher glob. `.claude/worktrees` holds hundreds of whole checkouts (millions
+// of files) the development server must never watch. Anchored here so a server started inside a worktree still
+// watches its own files.
+const agentFolder = fileURLToPath(new URL('../../.claude', import.meta.url))
+  .split(sep)
+  .join('/')
+  .replace(/[\\()[\]{}*?!]/g, '\\$&');
 
 export default defineConfig(({ command }) => ({
   // Existing feature selectors can override the shared control's layered defaults.
@@ -36,6 +44,7 @@ export default defineConfig(({ command }) => ({
   server: {
     port: 5173,
     strictPort: true,
+    watch: { ignored: [`${agentFolder}/**`] },
   },
   // Dictation's Whisper worker (src/features/ai/voice/whisperWorker.ts) imports Transformers.js lazily, which
   // needs an ES module worker; the capture worklet is bundled the same way (`?worker&url`).

@@ -8,6 +8,7 @@ import { InspectorTabButton } from './InspectorTabButton';
 import { assetScopeOf, shownAssetSource } from '../../editor/richAssetImports';
 import { innerSourceOf } from '../../features/props/richTextContent';
 import { sourceRangeForSelection } from '../../features/code/codePanelModel';
+import { useRawBlockDraft } from '../../features/code/rawBlockDraft';
 import { templateCodeSelectionOf } from '../../editor/templateCodeRow';
 import { FilesCover, useOpenInFiles } from './DesktopFiles';
 import { useFormat, useTranslate, useTranslateRich } from '../../lib/i18n/useTranslate';
@@ -47,6 +48,7 @@ import PreviewPane from '../../features/preview/PreviewPane';
 import { wordHolderPaths } from '../../features/preview/wordHolders';
 import SaveConflictNotice from '../SaveConflictNotice';
 import { nodeAtPath } from '../../editor/editorTree';
+import type { CanvasCopy } from '../appTypes';
 import type { AssetReference, PickedAsset } from '../../ui/AssetField';
 import type { InlineNode } from '../../features/props/RichContent';
 import type { TextPiece } from '../../features/props/textConnect';
@@ -65,7 +67,7 @@ import CmsFileFields from '../../features/cms/CmsFileFields';
 import { selectInstruction, useInstructionSelection } from '../../features/instructions/instructionSelection';
 import { holdsInlineText, commentAbove, schemaFor, trailOf, withClassField } from '../model/pageGestures';
 import type { ShellView } from '../App';
-import { openDynamicCopy } from './dynamicBlocks';
+import { openDynamicCopy, useRenderedPick } from './dynamicBlocks';
 import { useDynamicSettings, type DynamicSettings } from './dynamicSettings';
 import { editLoopProperty, type LoopPropertyEdit } from '../state/loopPropertyEdit';
 import { assert } from '../../../shared/core/assert';
@@ -125,7 +127,13 @@ export function CanvasPane({ app }: { readonly app: ShellView }) {
   // Comment pins (DesktopPins.tsx): the elements pins sit on are measured too, and their markers drawn over the canvas.
   const pins = usePinCanvas(app);
   const pinPaths = pins.trackPaths;
-  const trackPaths = useMemo(() => [...appOverlayPaths, ...pinPaths, ...(dropKey === '' ? [] : dropKey.split('\n'))], [appOverlayPaths, pinPaths, dropKey]);
+  // A component the selection draws from data, offered on the canvas by name (dynamicBlocks.ts).
+  const rendered = useRenderedPick(app);
+  const renderedPath = rendered?.path;
+  const trackPaths = useMemo(
+    () => [...appOverlayPaths, ...pinPaths, ...(dropKey === '' ? [] : dropKey.split('\n')), ...(renderedPath === undefined ? [] : [renderedPath])],
+    [appOverlayPaths, pinPaths, dropKey, renderedPath],
+  );
   const appOverlays = appOverlayLayer(app);
   const guideSubject = useGuideSubject(app);
   // The Fragments and loops whose own words select them on the canvas (wordHolders.ts), in the frame's paths.
@@ -137,6 +145,7 @@ export function CanvasPane({ app }: { readonly app: ShellView }) {
       <PreviewPane
         guideSubject={guideSubject}
         extraTrackPaths={trackPaths}
+        rendered={rendered}
         wordHolderPaths={holderPaths}
         overlayLayer={(frame) => (
           <>
@@ -324,6 +333,7 @@ export function selectCanvasPath(
         readonly iterations?: readonly { readonly path: string; readonly index: number }[] | undefined;
         readonly press?: CanvasPress | undefined;
         readonly stylex?: StylexPreviewSelection | undefined;
+        readonly components?: CanvasCopy['components'];
       }
     | undefined,
 ): void {
@@ -340,7 +350,15 @@ export function selectCanvasPath(
     }
     // The copy clicked, for the data picker's loop items (editor/loopSelection.ts).
     app.setCanvasCopy(
-      info?.occurrence === undefined ? undefined : { nodeId: node.id, occurrence: info.occurrence, copies: info.copies, iterations: info.iterations },
+      info?.occurrence === undefined
+        ? undefined
+        : {
+            nodeId: node.id,
+            occurrence: info.occurrence,
+            copies: info.copies,
+            iterations: info.iterations,
+            ...(info.components === undefined ? {} : { components: info.components }),
+          },
     );
     // A click on a ::before or ::after picks it as its navigator row does; a
     // click on the element itself puts down whatever pseudo-element was held.
@@ -766,7 +784,7 @@ export function StyleTab({ app }: { readonly app: ShellView }) {
   const refreshStylex = useCallback(() => setStylexRefreshKey((count) => count + 1), [setStylexRefreshKey]);
   const pageFile = app.editStack[app.editStack.length - 1]?.path || app.currentPage?.path || undefined;
   // Each component the page uses, read as it loads (StylePanel): the first instance
-  // picked is then drawn in its settled chip colours rather than blue, then green.
+  // picked is then drawn in its settled chip colors rather than blue, then green.
   const renderedClassesKnown = useRenderedClassesKnown(selectedId, { reported: app.classesForRef.current === selectedId });
   // The save's reply parses to the same tree with new offsets, which the Style panel does not read: it keeps its tree.
   const shownModel = useSameValue(app.model, sameShownTree);
@@ -1170,16 +1188,35 @@ export function CodeWindowHost({ app }: { readonly app: ShellView }) {
     }
     return language === 'css' ? snippetTarget('css', 'css') : snippetTarget('script', 'typescript');
   });
+  const translate = useTranslate();
+  const targetId = codeWin?.targetId;
+  const inBlock = codeWin !== undefined && !isFileWin && targetId !== 'frontmatter';
+  const draft = useRawBlockDraft(
+    {
+      tag: inBlock ? (language === 'css' ? 'style' : 'script') : undefined,
+      key: `${app.currentPage?.path}:${targetId}`,
+      saved: codeWinValue ?? '',
+    },
+    (value) => {
+      if (isFileWin) {
+        app.setAssetFileText(value);
+      } else if (targetId === 'frontmatter') {
+        app.setFrontmatter(value);
+      } else if (targetId) {
+        app.setNodeText(targetId, value);
+      }
+    },
+    (tag) => app.showToast(translate('shell.codeWindow.closingTag', { tag: `</${tag}>` }), 'error'),
+  );
   if (!codeWin || codeWinValue === undefined || !canCode) {
     return undefined;
   }
-  const targetId = codeWin.targetId;
   return (
     <CodeWindow
       title={codeWin.title}
       language={codeWin.language}
       indentation={codeWin.indentation}
-      value={codeWinValue}
+      value={draft.value}
       editorKey={isFileWin ? `file:${codeWin.rel}` : targetId}
       revealLine={codeWin.revealLine}
       revealLineLast={codeWin.revealLineLast}
@@ -1188,16 +1225,11 @@ export function CodeWindowHost({ app }: { readonly app: ShellView }) {
       revealSerial={codeWin.revealSerial}
       extensions={wholeFile === undefined ? [codeChips.extension ?? [], formatExtension] : [codeChips.extension ?? [], intelligence, formatExtension]}
       overlay={codeChips.overlay}
-      onChange={(value) => {
-        if (isFileWin) {
-          app.setAssetFileText(value);
-        } else if (targetId === 'frontmatter') {
-          app.setFrontmatter(value);
-        } else if (targetId) {
-          app.setNodeText(targetId, value);
-        }
+      onChange={draft.change}
+      onClose={() => {
+        draft.drop();
+        app.setCodeWin(undefined);
       }}
-      onClose={() => app.setCodeWin(undefined)}
     />
   );
 }

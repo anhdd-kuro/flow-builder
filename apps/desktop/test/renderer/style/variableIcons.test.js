@@ -63,7 +63,7 @@ export { kindOf } from './electron/project/cssVarValues'`,
     disconnect() {}
   };
   dom.window.Element.prototype.scrollIntoView = () => {};
-  // The jsdom window has no CSS.supports; the detectors only need it to say "not a colour / not a width"
+  // The jsdom window has no CSS.supports; the detectors only need it to say "not a color / not a width"
   // for the values below, which the regex branches then decide.
   global.CSS = { supports: () => false };
 
@@ -81,7 +81,7 @@ export { kindOf } from './electron/project/cssVarValues'`,
   }
   assert.equal(varKind('x', 'calc(100% - 1rem)'), 'Size', 'calc() holding a % is a size');
   assert.equal(kindOf('calc(100% - 1rem)', 'calc(100% - 1rem)'), 'size');
-  assert.equal(varKind('x', 'color-mix(in srgb, red 20%, blue)'), 'Color', 'color-mix() holding a % is a colour');
+  assert.equal(varKind('x', 'color-mix(in srgb, red 20%, blue)'), 'Color', 'color-mix() holding a % is a color');
   assert.equal(kindOf('color-mix(in srgb, red 20%, blue)', 'color-mix(in srgb, red 20%, blue)') === 'percentage', false);
   assert.equal(varKind('x', '50'), 'Number', 'a bare number');
   assert.equal(kindOf('50', '50'), 'number');
@@ -98,6 +98,11 @@ export { kindOf } from './electron/project/cssVarValues'`,
   ]);
   assert.equal(varKind('a', resolveAlias('var(--a)', values)), 'Percentage', 'a var() chain ending in a percentage');
   assert.equal(kindOf('var(--a)', '37.5%'), 'percentage', 'the panel types its resolved value');
+  const chain = new Map(Array.from({ length: 500 }, (_, index) => [`n${index}`, `var(--n${index + 1})`]));
+  chain.set('n500', '12%');
+  assert.equal(resolveAlias('var(--n0)', chain), '12%', 'a chain of any length is followed to its end');
+  chain.set('n500', 'var(--n0)');
+  assert.match(resolveAlias('var(--n0)', chain), /^var\(--n\d+\)$/, 'a cycle stops');
 
   const host = document.getElementById('root');
   const root = createRoot(host);

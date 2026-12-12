@@ -1,6 +1,5 @@
 {
   "electron/content/media/mediaStore.ts": {
-    "MEDIA_FOLDER_KEYS_MAX": "apps/desktop/electron/content/media/mediaObjects.ts#MEDIA_FOLDER_KEYS_MAX",
     "StoredFile": "apps/desktop/electron/content/media/mediaObjects.ts#StoredFile",
     "StoredListing": "apps/desktop/electron/content/media/mediaObjects.ts#StoredListing",
     "MediaStore": "apps/desktop/electron/content/media/mediaObjects.ts#MediaStore",
@@ -66,6 +65,10 @@
   },
   "src/features/audits/AuditsPanel.tsx": {
     "FileKindIcon": "apps/desktop/src/features/audits/FileKindIcon.tsx#FileKindIcon"
+  },
+  "src/features/cms/RemoteField.tsx": {
+    "isDeep": "apps/desktop/src/features/cms/remoteRecursion.ts#isDeep",
+    "INDENT_LEVELS": "apps/desktop/src/features/cms/remoteRecursion.ts#INDENT_LEVELS"
   },
   "src/features/cms/RemoteValueEditor.tsx": {
     "RemoteValueEditor": "apps/desktop/src/features/cms/RemoteField.tsx#RemoteValueEditor"
@@ -145,6 +148,7 @@
     "editableSource": "apps/studio/src/features/project/projectFiles.ts#editableSource",
     "preparePath": "apps/studio/src/features/project/projectFiles.ts#preparePath",
     "readSource": "apps/studio/src/features/project/projectFiles.ts#readSource",
+    "readScanSource": "apps/studio/src/features/project/projectFiles.ts#readScanSource",
     "walk": "apps/studio/src/features/project/projectFiles.ts#walk"
   },
   "studio/src/features/source/sourceOperations.ts": {

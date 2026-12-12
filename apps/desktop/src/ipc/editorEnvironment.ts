@@ -61,7 +61,6 @@ export const styleTransport = {
     readonly expected?: string;
   }) => window.avb.writeStyleFile(parseIpcPayload('style:writeFile', { ...input, expected: input.expected ?? input.base })),
 };
-export const assetDropLimit = 1_000;
 export const assetDeletionMessage = 'The file moves to your Bin.';
 export const collectionDeletionMessage = 'Moves the collection to the Trash.';
 /** What deleting content collection entries does to their files. */

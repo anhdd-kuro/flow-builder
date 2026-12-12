@@ -21,6 +21,7 @@
 import { assert } from '../core/assert';
 import { err, ok, type Result } from '../core/result';
 import { record } from '../core/boundary';
+import { LIMITS, PLATFORM_LIMITS } from '../core/limits';
 import {
   defaultAssetUses,
   heldDefaults,
@@ -39,26 +40,30 @@ import type { PropField, PropUnion } from './propSchema';
 export const COMPONENT_CANVAS_FILE = '.stacki/component-canvas.json';
 
 export const CANVAS_LIMITS = {
-  /** The file's text: the metadata transport's own bound. */
-  sourceCharsMax: 256 * 1024,
-  componentsMax: 500,
+  // The file is the user's own project data, so none of its counts or lengths is capped (AGENTS.md rule 11): each
+  // bound below this line is the platform's ceiling for a string or an array.
+  /** The file's text. */
+  sourceCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  componentsMax: PLATFORM_LIMITS.arrayLengthMax,
+  /** Stored entries per component: every frame, every variant scope and the all-frames scope together. */
+  entriesMax: PLATFORM_LIMITS.arrayLengthMax,
+  /** Preview values one entry holds. */
+  valuesMax: PLATFORM_LIMITS.arrayLengthMax,
+  valueCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  contentCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  propNameCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  keyCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  backgroundCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  /** Classes the canvas root (its page's <html>) carries. */
+  rootClassesMax: PLATFORM_LIMITS.arrayLengthMax,
+  classNameCharsMax: PLATFORM_LIMITS.stringUnitsMax,
+  // What follows bounds what the canvas DRAWS, never what the file holds: frames are the combinations of the split
+  // props' values, which multiply, and every frame is one more render of the component on the one canvas page.
   /** Props one component may split its frames by. Four props of four values is already 256 combinations. */
   splitPropsMax: 4,
-  /** Stored entries per component: every frame, every variant scope and the all-frames scope together. */
-  entriesMax: 256,
-  /** Preview values one entry holds. */
-  valuesMax: 64,
-  valueCharsMax: 16_384,
-  contentCharsMax: 16_384,
-  propNameCharsMax: 100,
-  keyCharsMax: 1_024,
-  backgroundCharsMax: 256,
-  /** Classes the canvas root (its page's <html>) carries: a theme class or two, never a stylesheet's worth. */
-  rootClassesMax: 32,
-  classNameCharsMax: 128,
   sizePxMin: 1,
   sizePxMax: 10_000,
-  /** Frames drawn at once. Every frame is one more render of the component on the one canvas page. */
+  /** Frames drawn at once. */
   framesMax: 64,
   /** Combinations weighed before pruning to the frames that differ. */
   combinationsMax: 4_096,
@@ -81,7 +86,7 @@ export interface FrameEntry {
   readonly content?: string;
   readonly width?: FrameLength;
   readonly height?: FrameLength;
-  /** A CSS colour or `var(--…)`; absent: transparent, or what a wider scope sets. */
+  /** A CSS color or `var(--…)`; absent: transparent, or what a wider scope sets. */
   readonly background?: string;
 }
 
@@ -91,7 +96,7 @@ export interface FrameEntry {
  * component's own replaces it, setting by setting (classes as a whole list, not merged).
  */
 export interface CanvasRoot {
-  /** A CSS colour, `transparent`, or `var(--name)`; absent: what the project sets, else the app's own grey. */
+  /** A CSS color, `transparent`, or `var(--name)`; absent: what the project sets, else the app's own grey. */
   readonly background?: string;
   /** Class names, in order, after the classes the site's layout puts on <html>. */
   readonly classes?: readonly string[];
@@ -154,7 +159,7 @@ export interface ComponentCanvasFile {
   readonly version: 1;
   /**
    * The project's canvas background: the surface every component canvas draws on, and what a frame shows where neither
-   * the frame nor its component sets a background. A CSS colour, `transparent`, or `var(--name)`, which follows the
+   * the frame nor its component sets a background. A CSS color, `transparent`, or `var(--name)`, which follows the
    * variable. Absent: the app's own canvas grey. Versions before this key ignore it, and drop it on their next save.
    */
   readonly background?: string;
@@ -182,9 +187,6 @@ const ROOT_FIELDS = new Set(['background', 'classes']);
 const CLASS_NAME = /^-?[A-Za-z_][\w-]*$/;
 
 export function parseComponentCanvasSource(source: string): Result<ComponentCanvasFile> {
-  if (source.length > CANVAS_LIMITS.sourceCharsMax) {
-    return err({ code: 'invalid-canvas', message: 'Component canvas settings exceed 256 KiB.' });
-  }
   try {
     const input: unknown = JSON.parse(source);
     return ok(parseComponentCanvasFile(input));
@@ -268,8 +270,8 @@ function parseCanvasRoot(input: unknown, file: string): CanvasRoot {
 
 /** A project-relative component path, as `.stacki/components.json` keys them. */
 export function canvasComponentFile(input: unknown): string {
-  if (typeof input !== 'string' || input.length === 0 || input.length > 500) {
-    throw new Error('Component canvas: a component is a path of 1 to 500 characters');
+  if (typeof input !== 'string' || input.length === 0 || input.length > LIMITS.ipcPathCharsMax) {
+    throw new Error('Component canvas: a component is a path');
   }
   if (!COMPONENT_FILE.test(input) || input.includes('\\') || input.split('/').includes('..')) {
     throw new Error(`Component canvas: ${input} is not a project .astro component`);
@@ -551,14 +553,14 @@ export function frameLength(input: unknown): FrameLength {
   return input;
 }
 
-// A colour goes into a style attribute of the generated canvas page, so anything that could end the declaration or
+// A color goes into a style attribute of the generated canvas page, so anything that could end the declaration or
 // the attribute is refused here rather than escaped there: the canvas never writes a value this did not accept.
 export function canvasBackground(input: unknown): string {
   if (typeof input !== 'string' || input.trim().length === 0 || input.length > CANVAS_LIMITS.backgroundCharsMax) {
-    throw new Error(`Component canvas: a background is a CSS colour of at most ${CANVAS_LIMITS.backgroundCharsMax} characters`);
+    throw new Error(`Component canvas: a background is a CSS color of at most ${CANVAS_LIMITS.backgroundCharsMax} characters`);
   }
   if (/[;{}<>"'\\]|\/\*/.test(input)) {
-    throw new Error('Component canvas: a background is one CSS colour value');
+    throw new Error('Component canvas: a background is one CSS color value');
   }
   return input.trim();
 }

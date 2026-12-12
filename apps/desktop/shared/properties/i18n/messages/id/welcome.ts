@@ -17,8 +17,6 @@ export const messages = {
   'welcome.copy.failure.fileTooLarge': '{file} lebih besar dari {size}, melebihi yang disalin Flow Builder dalam satu file.',
   'welcome.copy.failure.notWebsite': 'Folder itu tidak memiliki halaman HTML untuk disalin.',
   'welcome.copy.failure.packageManager': '{manager} belum terpasang. Pasang lalu coba lagi.',
-  'welcome.copy.failure.tooManyBytes': 'Folder ini berisi lebih dari {size}, melebihi yang disalin Flow Builder.',
-  'welcome.copy.failure.tooManyFiles': 'Folder ini berisi lebih dari {limit} file, melebihi yang disalin Flow Builder.',
   'welcome.copy.installFailed': 'Salinan sudah siap, tetapi paketnya gagal dipasang: {detail}',
   'welcome.copy.keptAsFiles': {
     other: '{count} halaman tetap menjadi file HTML biasa agar alamatnya tetap berfungsi: {files}',

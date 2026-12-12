@@ -14,6 +14,7 @@ import {
   parseLintRun,
 } from '#dist/shared/properties/lintAudits/lintAuditsReplies.js';
 import { LINT_AUDITS_LIMITS } from '#dist/shared/properties/lintAudits/lintAuditsLimits.js';
+import { lintAuditNamesText, parseLintAuditNames, withLintAuditName } from '#dist/shared/properties/lintAudits/lintAuditNames.js';
 
 const DIGEST = 'a'.repeat(64);
 
@@ -156,7 +157,7 @@ const AUDIT = {
   priority: 'medium',
   title: 'color-no-hex',
   fixable: false,
-  recommendedId: 'no-hex-colours',
+  recommendedId: 'no-hex-colors',
 };
 
 const STATUS = {
@@ -173,10 +174,10 @@ const STATUS = {
       audits: [AUDIT],
       recommended: [
         {
-          id: 'no-hex-colours',
+          id: 'no-hex-colors',
           tool: 'stylelint',
           ruleId: 'color-no-hex',
-          title: 'Colours come from variables',
+          title: 'Colors come from variables',
           why: 'Why.',
           category: 'css',
           icon: 'droplet',
@@ -241,14 +242,14 @@ test('status, findings, runs, plans and applied writes read back; each corrupt f
     operation: { kind: 'add-recommended', tool: 'eslint', ids: ['image-alt-text'], severities: { 'image-alt-text': 'warning' } },
     revision: DIGEST,
     digest: DIGEST,
-    changes: [{ file: 'eslint.stacki.json', line: 1, removed: [], added: ['{'], more: 0, created: true }],
+    changes: [{ file: 'eslint.stacki.json', line: 1, removed: [], added: ['{'], created: true }],
     skipped: [{ ruleId: 'no-console', reason: 'already-set', severity: 'warning' }],
     wiring: {
       file: 'eslint.config.mjs',
       managedFile: 'eslint.stacki.mjs',
       snippet: "import stackiAudits from './eslint.stacki.mjs';",
       mode: 'apply',
-      change: { file: 'eslint.config.mjs', line: 1, removed: [], added: ['x'], more: 0, created: false },
+      change: { file: 'eslint.config.mjs', line: 1, removed: [], added: ['x'], created: false },
     },
   };
   assert.deepEqual(parseLintPlan(planReply), planReply);
@@ -309,7 +310,6 @@ test('the build step: every state reads back; unknown states, reasons, managers 
         line: 6,
         removed: ['    "build": "npm run lint && astro build"'],
         added: ['    "build": "astro build"'],
-        more: 0,
         created: false,
       },
     ],
@@ -328,4 +328,42 @@ test('a reply is ok with a value, or an error with a known code', () => {
   });
   assert.throws(() => parseLintResult({ ok: false, error: { code: 'oops' } }, parseLintRun));
   assert.throws(() => parseLintResult({ value: 1 }, parseLintRun));
+});
+
+test('a rename names one rule with one line of text, or leaves the name out to take it back', () => {
+  const named = { kind: 'set-name', tool: 'eslint', ruleId: 'lumos/grid-breakpoints', name: 'Grid breakpoints' };
+  assert.deepEqual(plan(named), { projectPath: '/site', request: { revision: DIGEST, operation: named } });
+  plan({ kind: 'set-name', tool: 'eslint', ruleId: 'lumos/grid-breakpoints' });
+  // A name is the person's content: any length.
+  plan({ ...named, name: 'a'.repeat(100_000) });
+  for (const name of ['', '   ', ' padded ', 'two\nlines', 'two\u2028lines', 7]) {
+    assert.throws(() => plan({ ...named, name }), JSON.stringify(name));
+  }
+});
+
+test('the names file: a good one parses and round-trips; each bad shape throws; an emptied one is no file', () => {
+  const text = '{\n  "version": 1,\n  "names": {\n    "eslint": {\n      "lumos/grid-breakpoints": "Grid breakpoints"\n    }\n  }\n}\n';
+  const names = parseLintAuditNames(JSON.parse(text));
+  assert.equal(names.get('eslint')?.get('lumos/grid-breakpoints'), 'Grid breakpoints');
+  assert.equal(lintAuditNamesText(names), text);
+  assert.equal(lintAuditNamesText(withLintAuditName(names, 'eslint', 'lumos/grid-breakpoints', undefined)), undefined);
+  const both = withLintAuditName(names, 'stylelint', 'color-no-hex', 'Brand colors');
+  assert.equal(both.get('stylelint')?.get('color-no-hex'), 'Brand colors');
+  assert.equal(both.get('eslint')?.size, 1);
+  const bad: unknown[] = [
+    undefined,
+    [],
+    {},
+    { version: 2, names: {} },
+    { version: 1 },
+    { version: 1, names: [] },
+    { version: 1, names: { prettier: {} } },
+    { version: 1, names: { eslint: [] } },
+    { version: 1, names: { eslint: { curly: '' } } },
+    { version: 1, names: { eslint: { curly: 3 } } },
+    { version: 1, names: { eslint: { curly: 'two\nlines' } } },
+  ];
+  for (const input of bad) {
+    assert.throws(() => parseLintAuditNames(input), JSON.stringify(input));
+  }
 });

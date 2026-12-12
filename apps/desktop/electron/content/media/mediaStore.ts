@@ -3,6 +3,7 @@ import type { MediaConnection, MediaSecret } from '../../../shared/properties/me
 import { bucketStore } from './bucketStore';
 import { bunnyStore } from './bunnyStore';
 import type { MediaStore, StoreOptions } from './mediaObjects';
+import { bunnyStreamStore } from './bunnyStreamStore';
 
 /** The adapter for one saved connection and its keys. */
 export function storeFor(connection: MediaConnection, secret: MediaSecret, options: StoreOptions): MediaStore {
@@ -28,6 +29,9 @@ export function storeFor(connection: MediaConnection, secret: MediaSecret, optio
     case 'bunny':
       assert(secret.kind === 'accessKey', 'Bunny Storage takes its zone password');
       return bunnyStore(connection, secret.accessKey, options.fetch);
+    case 'bunnyStream':
+      assert(secret.kind === 'accessKey', 'Bunny Stream takes its library API key');
+      return bunnyStreamStore(connection, secret.accessKey, options.fetch);
     default: {
       const exhaustive: never = connection;
       return exhaustive;
