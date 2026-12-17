@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planCatalogs } from './catalogBundle';
 import { record, string } from '../src/shared/primitiveValidation';
+import { moduleRedirects, redirectModuleSpecifiers, relativeModule, type ModuleRedirects } from './moduleRedirects';
 import { syncTree, withVendorLock, writeIfChanged } from './vendorSync';
 
 // The workspace marker ships only in the repository. A Studio release has the
@@ -30,19 +31,12 @@ function paths(value: unknown): readonly string[] {
   });
 }
 
-function relativeModule(from: string, to: string): string {
-  const relative = path.relative(path.dirname(from), to).split(path.sep).join('/');
-  return relative.startsWith('.') ? relative : './' + relative;
-}
+const vendor = path.join(studio, 'vendor/stacki');
 
-// The bytes one inventory entry becomes in vendor/stacki.
-async function assembledContent(file: string, adapters: ReadonlySet<string>): Promise<string | Buffer> {
-  const destination = path.join(studio, 'vendor/stacki', file);
-  const modules = record(inventory['modules']);
-  if (modules[file]) {
-    const target = path.join(studio, string(modules[file], 500));
-    return `export * from ${JSON.stringify(relativeModule(destination, target))};\n`;
-  }
+// The bytes one inventory entry becomes in vendor/stacki. An entry the `modules` map replaces is
+// never written (moduleRedirects.ts); imports of it are rewritten here instead.
+async function assembledContent(file: string, adapters: ReadonlySet<string>, redirects: ModuleRedirects): Promise<string | Buffer> {
+  const destination = path.join(vendor, file);
   const source = adapters.has(file) ? path.join(studio, 'adapters', file) : canonicalSource(file);
   const mappings = record(inventory['imports']);
   if (mappings[file] || /\.(?:css|[cm]?[jt]sx?)$/.test(file)) {
@@ -50,18 +44,25 @@ async function assembledContent(file: string, adapters: ReadonlySet<string>): Pr
     // Node and Astro can load vendored modules from a site's working directory.
     // Use Studio's package imports so resolution follows the importing file.
     text = text.replace(/(['"])@flow-builder\/((?:core|editor|ui)\/[\w./-]+)\1/g, '$1#flow-builder/$2$1');
-    if (mappings[file] === undefined) {
-      return text;
-    }
-    for (const [specifier, target] of Object.entries(record(mappings[file]))) {
-      const replacement = relativeModule(destination, path.join(studio, string(target, 500)));
-      for (const quote of ["'", '"']) {
-        text = text.replaceAll(quote + specifier + quote, quote + replacement + quote);
+    if (mappings[file] !== undefined) {
+      for (const [specifier, target] of Object.entries(record(mappings[file]))) {
+        const replacement = relativeModule(destination, path.join(studio, string(target, 500)));
+        for (const quote of ["'", '"']) {
+          text = text.replaceAll(quote + specifier + quote, quote + replacement + quote);
+        }
       }
     }
-    return text;
+    return redirectModuleSpecifiers(file, text, redirects, vendor);
   }
   return readFile(source);
+}
+
+function moduleTargets(value: unknown): Readonly<Record<string, string>> {
+  const targets: Record<string, string> = {};
+  for (const [file, target] of Object.entries(record(value))) {
+    targets[file] = string(target, 500);
+  }
+  return targets;
 }
 
 /** Packages supply source at the same logical paths used by an installed Studio. */
@@ -103,9 +104,13 @@ if (await isWorkspace()) {
   const version = string(manifest['version'], 50);
   const contents = new Map<string, string | Buffer>();
   // Each language's namespace catalogs become its one index (catalogBundle.ts says why).
+  const modules = moduleTargets(inventory['modules']);
+  const redirects = moduleRedirects(modules, studio);
   const catalogs = await planCatalogs(desktop, files);
   for (const file of catalogs.files) {
-    contents.set(file, await assembledContent(file, adapters));
+    if (modules[file] === undefined) {
+      contents.set(file, await assembledContent(file, adapters, redirects));
+    }
   }
   for (const [file, text] of catalogs.bundles) {
     contents.set(file, text);
@@ -120,7 +125,7 @@ if (await isWorkspace()) {
   );
   // Locked and incremental (vendorSync.ts): concurrent assembles never leave the tree half written.
   await withVendorLock(path.join(studio, '.studio/assemble.lock'), async () => {
-    await syncTree(path.join(studio, 'vendor/stacki'), contents);
+    await syncTree(vendor, contents);
     await writeIfChanged(path.join(studio, 'src/shared/release.json'), JSON.stringify({ version }, null, 2) + '\n');
   });
   console.log(`Assembled ${assembledCount} files from ${files.length} shared sources for Flow Builder Studio ${version}.`);

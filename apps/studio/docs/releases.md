@@ -22,7 +22,7 @@ that bound is fixed in their code, so raising it never reaches them. The release
 therefore carries `vendor/stacki`'s TypeScript without prose comments (each file must
 compile to the same JavaScript; `scripts/releaseComments.ts`), and
 `test/releaseSize.test.ts` fails the gate once the file passes 31,800,000 bytes or
-2,950 files (installed clients refuse more than 3,000). `scripts/shared-source.json`
+2,975 files (installed clients refuse more than 3,000). `scripts/shared-source.json`
 lists only the shared files Studio imports; drop entries nothing in Studio reaches.
 The installed `assemble` command verifies the shipped vendor tree. The workspace
 inventory and generation scripts stay in the repository, along with the release

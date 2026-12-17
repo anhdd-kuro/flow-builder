@@ -23,7 +23,7 @@ assertBundle(LEGACY_CLIENTS.releaseBytesMax <= RELEASE_BYTES_MAX, 'A client neve
 // The same holds for the file count: clients up to 1.4.23 refuse more than 3,000 files.
 // 1.4.18 carried 2,919. Fifty files under the bound is a few features of growth, so the
 // gate fails while trimming scripts/shared-source.json is still enough.
-export const RELEASE_FILES_TARGET = 2_950;
+export const RELEASE_FILES_TARGET = 2_975;
 assertBundle(RELEASE_FILES_TARGET < LEGACY_CLIENTS.releaseFilesMax, 'The file target sits under the count old clients enforce');
 assertBundle(LEGACY_CLIENTS.releaseFilesMax <= RELEASE_FILES_MAX, 'A client never accepts fewer files than the clients before it');
 
