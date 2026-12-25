@@ -11,7 +11,10 @@
 // known flat colors. The window is hidden and offscreen. The probe drives real input (sendInputEvent) for the
 // region drag, the Stop click and Escape, and polls the DOM for every state (bounded, no fixed pauses). Pixels
 // come from capturePage: the region's crop must contain only the page's two colors, the window outside it
-// must be darker than the page, and the capture bar's own pixels must equal those taken with no scrim up.
+// must be darker than the page, and the capture bar's own pixels must equal those taken with no scrim up. Input
+// waits until the page reports a pointer move (Chromium drops input to a page not yet painted), each crop waits for
+// a freshly drawn frame, and the fake preload notes how many frames were drawn between the selector leaving the DOM
+// and main being asked to start: main's first frame is taken at once, so that count must be at least one.
 const fs = require('node:fs');
 const path = require('node:path');
 const { buildSync } = require('esbuild');
@@ -28,6 +31,24 @@ import { ScreenshotButton } from ${JSON.stringify(repoPath('src/features/ai/scre
 
 const calls = [];
 window.calls = calls;
+// Where the page last saw the pointer, so the probe knows its input arrives (see takesInput in the probe).
+document.addEventListener('pointermove', (event) => { window.lastPointer = { x: event.clientX, y: event.clientY }; }, true);
+// Frames drawn, and the frame in which the region selector left the DOM: main takes its first frame the moment it
+// is asked to start, so it must not be asked until a frame without the selector's dim has been drawn.
+window.frame = 0;
+const tick = () => { window.frame += 1; requestAnimationFrame(tick); };
+requestAnimationFrame(tick);
+window.startFrames = [];
+// The observer's callback runs a microtask late, so the fake start also takes its pending records first.
+const noteRemovals = (records) => {
+  for (const record of records) {
+    for (const node of record.removedNodes) {
+      if (node instanceof Element && node.classList.contains('ai-region-layer')) { window.layerGoneFrame = window.frame; }
+    }
+  }
+};
+const removals = new MutationObserver(noteRemovals);
+removals.observe(document.body, { childList: true });
 window.mode = { startFails: false, stopReason: undefined };
 const ID = 'r' + 'a'.repeat(16);
 window.avb = {
@@ -35,6 +56,8 @@ window.avb = {
     calls.push(payload.action.kind);
     switch (payload.action.kind) {
       case 'start':
+        noteRemovals(removals.takeRecords());
+        window.startFrames.push(document.querySelector('.ai-region-layer') === null ? window.frame - window.layerGoneFrame : -1);
         if (window.mode.startFails) { throw new Error('start failed'); }
         return { ok: true, value: { kind: 'started', id: ID } };
       case 'status':
@@ -68,7 +91,7 @@ const REGION = { fromX: 200, fromY: 100, toX: 500, toY: 300 };
 
 const PROBE = (directory) => `
 const { app, BrowserWindow } = require('electron');
-const { capturePageRetrying } = require(${JSON.stringify(repoPath('test/helpers/capturePage.js'))});
+const { capturePageRetrying, freshFrame } = require(${JSON.stringify(repoPath('test/helpers/capturePage.js'))});
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
@@ -108,7 +131,25 @@ app.whenReady().then(async () => {
       until: (rgb) => rgb.every((channel, index) => channel === color[index]),
     });
   };
+  // Chromium drops mouse input sent to a page that has not painted yet, and a loaded runner paints late, after the DOM
+  // checks hold: on CI (run 49821288793) the whole first drag was lost and the region layer stayed up with nothing
+  // dragged. So before driving input, move the pointer over plain page (alternating two points, so no move repeats
+  // the last) until the page reports one of those moves.
+  let pointerMoves = 0;
+  const takesInput = async () => {
+    await host('window.lastPointer = undefined');
+    await waitFor({
+      what: 'the window takes input',
+      read: () => {
+        pointerMoves += 1;
+        input({ type: 'mouseMove', x: 20 + (pointerMoves % 2), y: 20 });
+        return host('window.lastPointer');
+      },
+      until: (value) => value !== undefined && value !== null && value.y === 20 && (value.x === 20 || value.x === 21),
+    });
+  };
   const drag = async () => {
+    await takesInput();
     await host("document.querySelector('[data-segment=record]').click()");
     await until('the region selector focused at the drag origin', "document.activeElement?.matches('.ai-region-layer') && document.elementFromPoint(${REGION.fromX}, ${REGION.fromY}) === document.activeElement");
     input({ type: 'mouseMove', x: REGION.fromX, y: REGION.fromY });
@@ -164,7 +205,8 @@ app.whenReady().then(async () => {
     await host("document.querySelector('.ai-record-scrim').style.display = 'none'");
     await waitForPaint([255, 0, 255]);
     const clear = await crop({ x: 0, y: 0, width: 900, height: 600 });
-    await host("document.querySelector('.ai-record-scrim').style.display = ''; new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    await host("document.querySelector('.ai-record-scrim').style.display = ''");
+    await freshFrame(win.webContents);
     let barDimmed = 0;
     for (let y = recordingBarBox.y + 3; y < recordingBarBox.y + recordingBarBox.height - 3; y += 1) {
       for (let x = recordingBarBox.x + 3; x < recordingBarBox.x + recordingBarBox.width - 3; x += 1) {
@@ -224,6 +266,7 @@ app.whenReady().then(async () => {
     await gone('the failed start');
     output.phases.afterFailure = await state();
     output.phases.interactiveAfterFailure = await host("document.querySelector('[data-segment=record]').disabled === false");
+    output.phases.startFrames = await host('window.startFrames');
   } catch (error) { output.error = String((error && error.stack) || error); }
   try {
     fs.writeFileSync(path.join(DIRECTORY, 'last.png'), (await capturePageRetrying(win.webContents)).toPNG());
@@ -296,6 +339,12 @@ function check(phases) {
   for (const name of ['afterSheet', 'afterFailure']) {
     expect(`${name}: nothing of the capture is left`, !phases[name].scrim && !phases[name].bar && !phases[name].layer && !phases[name].sheet, phases[name]);
   }
+  expect('every recording was started (four drags)', Array.isArray(phases.startFrames) && phases.startFrames.length === 4, phases.startFrames);
+  expect(
+    'main is asked to start only once a frame without the region selector has been drawn',
+    Array.isArray(phases.startFrames) && phases.startFrames.every((frames) => frames >= 1),
+    phases.startFrames,
+  );
   expect('after a failed start the app is interactive again', phases.interactiveAfterFailure === true, phases.interactiveAfterFailure);
   return failures;
 }
