@@ -1,6 +1,6 @@
 import { pruneGitDrafts } from './gitWorkspacePrune';
 import type { Environment } from './environment';
-import { record } from '../shared/validation';
+import { record } from '../shared/primitiveValidation';
 import { discardBody } from './requestBody';
 import { assert } from '../../vendor/stacki/shared/core/assert';
 import {

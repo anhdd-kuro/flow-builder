@@ -15,7 +15,7 @@ import { toRecord } from '../../../shared/core/record';
 import type { ChatSetting } from '../../../shared/ipc/aiChat';
 import { AI_LIMITS } from '../../../shared/properties/ai/aiLimits';
 import type { AgentId } from '../../../shared/properties/ai/agentIds';
-import { isDangerousMode } from '../../../shared/properties/ai/agentPresentation';
+import { isDangerousMode } from '../../../shared/properties/ai/agentSessionPolicy';
 import type { ChatOption } from '../../../shared/properties/ai/chatModel';
 
 export interface ChatPick extends ChatSetting {

@@ -47,7 +47,7 @@ function main() {
   const after = readTree(git, tip);
   const baseProjection = projectTree(before, mapping.find);
   const tipProjection = projectTree(after, mapping.find);
-  const missing = baseProjection.mapped.filter(({ target }) => lstatSync(path.join(root, target), { throwIfNoEntry: false }) === undefined);
+  const missing = baseProjection.owners.filter(({ target }) => lstatSync(path.join(root, target), { throwIfNoEntry: false }) === undefined);
   const changes = readChanges(git, base, tip).map((change) => ({
     status: change.status,
     ...(change.before === undefined ? {} : { before: inspect(root, format, change.before, before.get(change.before), mapping.find) }),
@@ -162,13 +162,19 @@ function readChanges(git: Git, base: string, tip: string): readonly Change[] {
 
 function projectTree(tree: ReadonlyMap<string, GitEntry>, find: FindDestination) {
   const seen = new Map<string, string>();
-  const mapped: { readonly source: string; readonly target: string }[] = [];
+  const owners: { readonly source: string; readonly target: string }[] = [];
   const unmapped: string[] = [];
   const collisions: string[] = [];
   for (const source of tree.keys()) {
     const destination = find(source);
     if (destination.kind === 'unmapped') {
       unmapped.push(source);
+    }
+    // Manual ports can share an owner. Check each file exists without treating shared ownership as a collision.
+    if (destination.kind === 'manual') {
+      for (const target of destination.targets) {
+        owners.push({ source, target });
+      }
     }
     if (destination.kind !== 'mapped') {
       continue;
@@ -181,9 +187,9 @@ function projectTree(tree: ReadonlyMap<string, GitEntry>, find: FindDestination)
       collisions.push(first + ' and ' + source + ' both map to ' + target);
     }
     seen.set(key, source);
-    mapped.push({ source, target });
+    owners.push({ source, target });
   }
-  for (const { source, target } of mapped) {
+  for (const { source, target } of owners) {
     const parts = target.normalize('NFC').toLowerCase().split('/');
     for (let depth = 1; depth < parts.length; depth += 1) {
       const parent = seen.get(parts.slice(0, depth).join('/'));
@@ -192,7 +198,7 @@ function projectTree(tree: ReadonlyMap<string, GitEntry>, find: FindDestination)
       }
     }
   }
-  return { mapped, unmapped, collisions };
+  return { owners, unmapped, collisions };
 }
 
 function inspect(root: string, format: string, source: string, base: GitEntry | undefined, find: FindDestination) {

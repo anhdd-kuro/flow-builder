@@ -42,6 +42,12 @@ export function relativeTo(projectPath: string, path: string): string {
   return relative.split('\\').join('/');
 }
 
+export function absolutePath(projectPath: string, file: string): string {
+  assert(!file.startsWith('/'), 'absolutePath: a finding names a project-relative file');
+  const separator = projectPath.includes('\\') && !projectPath.includes('/') ? '\\' : '/';
+  return `${projectPath.replace(/[\\/]+$/, '')}${separator}${separator === '\\' ? file.split('/').join('\\') : file}`;
+}
+
 function componentTarget(projectPath: string, component: ScanComponent): AuditTarget {
   return { path: component.path, file: relativeTo(projectPath, component.path), kind: component.isLayout === true ? 'layout' : 'component', route: undefined };
 }

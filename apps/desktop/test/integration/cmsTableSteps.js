@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const flow = require('./cmsTableFlow.js');
+const flow = require('./cmsTableFixture.js');
 
 const shot = async (window, name) => {
   const file = path.join(flow.SHOTS, `${name}.png`);

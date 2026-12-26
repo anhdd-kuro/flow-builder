@@ -1,4 +1,4 @@
-import { record, string } from '../../shared/validation';
+import { record, string } from '../../shared/primitiveValidation';
 
 export interface HistoryInfo {
   readonly repository: string;

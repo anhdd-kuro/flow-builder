@@ -48,13 +48,22 @@
       "targets": ["packages/core/src/page/pageNode.ts"],
       "reason": "The parser owns its node counter. Port shared-root counting and traversal changes through parsePageNodes, and single-root changes through parsePageNode."
     },
+    "shared/properties/ai/agentPresentation.ts": {
+      "targets": ["apps/desktop/shared/properties/ai/agentPresentation.ts", "apps/desktop/shared/properties/ai/agentSessionPolicy.ts"],
+      "reason": "Keep menu ordering and labels in agentPresentation. Electron and the menu share the unrestricted mode IDs and compact support through agentSessionPolicy."
+    },
     "src/features/assets/AssetBatchTools.tsx": {
       "targets": [
         "apps/desktop/src/features/assets/AssetBatchTools.tsx",
         "apps/desktop/src/features/assets/assetKinds.ts",
-        "apps/desktop/src/features/assets/AssetSelection.tsx"
+        "apps/desktop/src/features/assets/AssetSelection.tsx",
+        "apps/desktop/src/features/assets/AssetsPanel.tsx"
       ],
       "reason": "AssetKinds owns the encoder's file-name check. The toolbar and panel check host conversion capability. All files remain selectable for deletion."
+    },
+    "src/features/audits/auditFixes.ts": {
+      "targets": ["apps/desktop/src/features/audits/auditFixes.ts", "apps/desktop/src/features/audits/auditScope.ts"],
+      "reason": "Keep path conversion beside relativeTo in auditScope so navigation can resolve findings without loading edit gestures. Preserve the auditFixes export."
     },
     "src/features/cms/RemoteAssetInput.tsx": {
       "targets": ["apps/desktop/src/features/cms/RemoteAssetInput.tsx", "apps/desktop/src/features/cms/RemoteField.tsx"],
@@ -83,6 +92,10 @@
     "src/features/style/components/CssCodeEditor.tsx": {
       "targets": ["apps/desktop/src/features/style/components/CssCodeEditor.tsx", "apps/desktop/src/features/style/components/CssDeclarationEditor.tsx"],
       "reason": "The base CSS editor owns CodeMirror and its variable picker. The declaration editor owns chips so the clip-path value editor stays independent of the popovers."
+    },
+    "src/features/style/model/webflow.ts": {
+      "targets": ["apps/desktop/src/features/style/model/webflow.ts", "packages/editor/src/style.ts"],
+      "reason": "Desktop's writeFileNow owns serialization, undo history and error handling. The editor package schedules writes per file and its writeStylesheet sends only changed CSS."
     },
     "src/features/welcome/StackiLogo.tsx": {
       "targets": ["apps/desktop/src/features/welcome/WelcomeScreen.tsx"],
@@ -127,6 +140,10 @@
     "studio/src/features/variables/VariablesWorkspace.tsx": {
       "targets": ["apps/studio/src/features/variables/VariablesWorkspace.tsx", "apps/studio/src/app/useEditorView.ts"],
       "reason": "VariablesWorkspace owns the workspace UI. closeVariablesWorkspace in the editor view owns docked and collapsed close behavior."
+    },
+    "test/integration/cmsTableFlow.js": {
+      "targets": ["apps/desktop/test/integration/cmsTableFlow.js", "apps/desktop/test/integration/cmsTableFixture.js"],
+      "reason": "Keep the CLI and compatibility exports in cmsTableFlow. The steps and source flows import the shared project fixture and Electron launcher directly."
     }
   },
   "directories": {

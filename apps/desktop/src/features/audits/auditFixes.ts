@@ -27,6 +27,9 @@ import { insertGesture } from '../../editor/insertGestures';
 import { nodeAtPath } from '../../editor/editorTree';
 import { sendGesture, type AppliedEdit, type EditGesture, type EditsRecord } from '../../editor/pageEdits';
 import { nodeId, type EditorModel, type EditorNode } from '../../editor/pageView';
+import { absolutePath } from './auditScope';
+
+export { absolutePath };
 
 export interface FixDeps {
   readonly projectPath: string;
@@ -271,12 +274,6 @@ function stepWork(written: readonly { readonly path: string; readonly applied: r
     state = next;
   };
   return { undo: flip, redo: flip };
-}
-
-export function absolutePath(projectPath: string, file: string): string {
-  assert(!file.startsWith('/'), 'absolutePath: a finding names a project-relative file');
-  const separator = projectPath.includes('\\') && !projectPath.includes('/') ? '\\' : '/';
-  return `${projectPath.replace(/[\\/]+$/, '')}${separator}${separator === '\\' ? file.split('/').join('\\') : file}`;
 }
 
 function samePath(left: string, right: string): boolean {

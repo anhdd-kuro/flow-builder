@@ -70,7 +70,7 @@ import {
   type AcpUpdate,
   type JsonRpcId,
 } from '../../../shared/properties/ai/acpWire';
-import { canCompact, isDangerousMode } from '../../../shared/properties/ai/agentPresentation';
+import { canCompact, isDangerousMode } from '../../../shared/properties/ai/agentSessionPolicy';
 import { AGENTS, AGENT_IDS, parseAgentId, type AgentId } from '../../../shared/properties/ai/agentIds';
 import { autoCompactEnvironment } from '../../../shared/properties/ai/autoCompact';
 import { AI_LIMITS } from '../../../shared/properties/ai/aiLimits';
@@ -1791,10 +1791,7 @@ export class AgentHost {
       return undefined;
     }
     // A fork continues the original's mode; one that left the original unrestricted starts asking again.
-    const mode = runtime.options.find((option) => option.category === 'mode' || option.id === 'mode');
-    if (mode !== undefined && isDangerousMode(runtime.agent, mode.currentValue)) {
-      await this.applyAskMode(process, runtime);
-    }
+    await this.askAgainWhenUnrestricted(process, runtime);
     // The original's own picks come last: its first settings are older than a model switched to since.
     const wanted = overlaySettings(record.settings, record.picks ?? []);
     await this.applySettings(process, runtime, withoutDangerousModes(runtime.agent, wanted, runtime.options));

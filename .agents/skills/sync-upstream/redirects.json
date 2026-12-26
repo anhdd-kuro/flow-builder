@@ -52,6 +52,10 @@
   "shared/core/i18n/messageReference.ts": {
     "MessageRef": "packages/core/src/core/i18n/messageTypes.ts#MessageRef"
   },
+  "shared/properties/ai/agentPresentation.ts": {
+    "isDangerousMode": "apps/desktop/shared/properties/ai/agentSessionPolicy.ts#isDangerousMode",
+    "canCompact": "apps/desktop/shared/properties/ai/agentSessionPolicy.ts#canCompact"
+  },
   "src/app/settings/FolderSettings.tsx": {
     "FolderTitle": "apps/desktop/src/app/settings/FolderTitle.tsx#FolderTitle"
   },
@@ -65,6 +69,9 @@
   },
   "src/features/audits/AuditsPanel.tsx": {
     "FileKindIcon": "apps/desktop/src/features/audits/FileKindIcon.tsx#FileKindIcon"
+  },
+  "src/features/audits/auditFixes.ts": {
+    "absolutePath": "apps/desktop/src/features/audits/auditScope.ts#absolutePath"
   },
   "src/features/cms/RemoteField.tsx": {
     "isDeep": "apps/desktop/src/features/cms/remoteRecursion.ts#isDeep",
@@ -96,13 +103,19 @@
     "emptyNote": "apps/desktop/src/features/props/ListFieldEditor.tsx#emptyNote",
     "ListFieldChange": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldChange",
     "ListLayout": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListLayout",
-    "ListFieldProps": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldProps"
+    "ListFieldProps": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldProps",
+    "ListField": "apps/desktop/src/features/props/ListFieldEditor.tsx#ListFieldEditor",
+    "LIST_ROWS_BATCH": "apps/desktop/src/features/props/ListFieldEditor.tsx#LIST_ROWS_BATCH",
+    "NestedFieldEditor": "apps/desktop/src/features/props/ListFieldEditor.tsx#NestedFieldEditor",
+    "useListField": "apps/desktop/src/features/props/ListFieldEditor.tsx#useListField"
   },
   "src/features/props/NewPropForm.tsx": {
     "NewPropFormProps": "apps/desktop/src/features/props/newPropModel.ts#NewPropFormProps"
   },
   "src/features/props/propBindings.tsx": {
-    "BindField": "apps/desktop/src/features/props/BindField.tsx#BindField"
+    "BindField": "apps/desktop/src/features/props/BindField.tsx#BindField",
+    "useBindFieldModel": "apps/desktop/src/features/props/BindField.tsx#useBindFieldModel",
+    "BindFieldView": "apps/desktop/src/features/props/BindField.tsx#BindFieldView"
   },
   "src/features/props/propFieldModel.ts": {
     "valueFromExpr": "apps/desktop/src/features/props/normalFieldDecision.ts#literalValue"
@@ -112,7 +125,11 @@
   },
   "src/features/style/model/webflow.ts": {
     "queueFileWrite": "packages/editor/src/style.ts#createStylesheetWriteQueue",
-    "writeFileNow": "packages/editor/src/style.ts#writeStylesheet"
+    "writeFileNow": "apps/desktop/src/features/style/model/webflow.ts#writeFileNow",
+    "FileWriteLane": "packages/editor/src/style.ts#WriteLane",
+    "fileWriteLane": "packages/editor/src/style.ts#laneFor",
+    "fileWriteLanes": "packages/editor/src/style.ts#lanes",
+    "queueOnLane": "packages/editor/src/style.ts#schedule"
   },
   "src/ui/ElementIcons.tsx": {
     "FILE_GLYPHS": "apps/desktop/src/ui/FileIcons.tsx#FILE_GLYPHS",
@@ -153,5 +170,21 @@
   },
   "studio/src/features/source/sourceOperations.ts": {
     "insertFragment": "apps/studio/src/features/source/sourcePlanner.ts#insertFragment"
+  },
+  "test/integration/cmsTableFlow.js": {
+    "SHOTS": "apps/desktop/test/integration/cmsTableFixture.js#SHOTS",
+    "SITE": "apps/desktop/test/integration/cmsTableFixture.js#SITE",
+    "MODULES": "apps/desktop/test/integration/cmsTableFixture.js#MODULES",
+    "WAIT_MS": "apps/desktop/test/integration/cmsTableFixture.js#WAIT_MS",
+    "BIG_ROWS": "apps/desktop/test/integration/cmsTableFixture.js#BIG_ROWS",
+    "OPEN_BUDGET_MS": "apps/desktop/test/integration/cmsTableFixture.js#OPEN_BUDGET_MS",
+    "SORT_BUDGET_MS": "apps/desktop/test/integration/cmsTableFixture.js#SORT_BUDGET_MS",
+    "MOD": "apps/desktop/test/integration/cmsTableFixture.js#MOD",
+    "PRODUCTS": "apps/desktop/test/integration/cmsTableFixture.js#PRODUCTS",
+    "FAQS": "apps/desktop/test/integration/cmsTableFixture.js#FAQS",
+    "writeFixture": "apps/desktop/test/integration/cmsTableFixture.js#writeFixture",
+    "standInCommands": "apps/desktop/test/integration/cmsTableFixture.js#standInCommands",
+    "electronEnvironment": "apps/desktop/test/integration/cmsTableFixture.js#electronEnvironment",
+    "launch": "apps/desktop/test/integration/cmsTableFixture.js#launch"
   }
 }

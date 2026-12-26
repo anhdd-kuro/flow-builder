@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const flow = require('./cmsTableFlow.js');
+const flow = require('./cmsTableFixture.js');
 
 const STAFF_CSV = 'slug,name,role,bio\nanna,Anna Berg,Design,Draws the plans\nben,Ben Ode,Build,=SUM(A1)\nzara,Zara Ali,Lead,"Says ""hi"""\n';
 

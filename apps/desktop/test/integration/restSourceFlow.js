@@ -16,7 +16,7 @@ const https = require('node:https');
 const os = require('node:os');
 const path = require('node:path');
 const { repoPath } = require('../helpers/sources.js');
-const flow = require('./cmsTableFlow.js');
+const flow = require('./cmsTableFixture.js');
 const { _electron: electron } = require(repoPath('studio/node_modules/playwright'));
 
 const KEY = 'sk_flow_31c7_DO_NOT_LEAK';

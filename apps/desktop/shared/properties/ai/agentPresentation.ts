@@ -16,8 +16,11 @@
 import { assert } from '../../core/assert';
 import { englishText, messageRef, type MessageKey } from '../i18n/messageRef';
 import type { AgentId } from './agentIds';
+import { AGENT_SESSION_POLICY } from './agentSessionPolicy';
 import { AI_LIMITS } from './aiLimits';
 import type { ChatOption } from './chatModel';
+
+export { canCompact, isDangerousMode } from './agentSessionPolicy';
 
 type Choice = ChatOption['choices'][number];
 
@@ -76,7 +79,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
       optionId: 'mode',
       order: ['auto', 'default', 'acceptEdits', 'plan', 'bypassPermissions'],
       recommended: 'auto',
-      dangerous: ['bypassPermissions'],
+      dangerous: AGENT_SESSION_POLICY.claude.dangerousModes,
       planOptionId: undefined,
     },
     effort: {
@@ -92,7 +95,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
     modelsPrimaryMax: 4,
     toggleOptionIds: ['ultracode', 'fast'],
     toggleLabels: { ultracode: 'ai.toggle.ultracode', fast: 'ai.toggle.fastMode' },
-    canCompact: true,
+    canCompact: AGENT_SESSION_POLICY.claude.canCompact,
     pinSends: 'subagents',
   },
   codex: {
@@ -100,7 +103,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
       optionId: 'mode',
       order: ['read-only', 'workspace-write', 'agent', 'agent-full-access'],
       recommended: undefined,
-      dangerous: ['agent-full-access'],
+      dangerous: AGENT_SESSION_POLICY.codex.dangerousModes,
       planOptionId: 'collaboration_mode',
     },
     effort: {
@@ -119,7 +122,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
     modelsPrimaryMax: 4,
     toggleOptionIds: ['fast-mode'],
     toggleLabels: { 'fast-mode': 'ai.toggle.fastMode' },
-    canCompact: false,
+    canCompact: AGENT_SESSION_POLICY.codex.canCompact,
     pinSends: 'single',
   },
   // Gemini CLI 0.72.0 offers session modes (`default`, `autoEdit`, `yolo`, `plan`; packages/cli/src/acp/acpUtils.ts)
@@ -129,7 +132,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
       optionId: 'mode',
       order: ['default', 'autoEdit', 'plan', 'yolo'],
       recommended: undefined,
-      dangerous: ['yolo'],
+      dangerous: AGENT_SESSION_POLICY.gemini.dangerousModes,
       planOptionId: undefined,
     },
     effort: {
@@ -145,7 +148,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
     modelsPrimaryMax: 4,
     toggleOptionIds: [],
     toggleLabels: {},
-    canCompact: false,
+    canCompact: AGENT_SESSION_POLICY.gemini.canCompact,
     pinSends: 'single',
   },
   // Antigravity documents its pickers by name only ("Model", "Thinking level": Low, Medium, High, Extra, Max;
@@ -156,7 +159,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
       optionId: 'mode',
       order: ['default', 'accept-edits', 'plan', 'auto'],
       recommended: undefined,
-      dangerous: [],
+      dangerous: AGENT_SESSION_POLICY.antigravity.dangerousModes,
       planOptionId: undefined,
     },
     effort: {
@@ -172,7 +175,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
     modelsPrimaryMax: 4,
     toggleOptionIds: [],
     toggleLabels: {},
-    canCompact: false,
+    canCompact: AGENT_SESSION_POLICY.antigravity.canCompact,
     pinSends: 'single',
   },
   // OpenCode (packages/cli-rs/crates/acp/src/config_option.rs, v2.4.5) reports three config options: `mode` (its
@@ -183,7 +186,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
       optionId: 'mode',
       order: ['build', 'plan'],
       recommended: undefined,
-      dangerous: [],
+      dangerous: AGENT_SESSION_POLICY.opencode.dangerousModes,
       planOptionId: undefined,
     },
     effort: {
@@ -199,7 +202,7 @@ export const AGENT_PRESENTATION: Readonly<Record<AgentId, AgentPresentation>> = 
     modelsPrimaryMax: 4,
     toggleOptionIds: [],
     toggleLabels: {},
-    canCompact: true,
+    canCompact: AGENT_SESSION_POLICY.opencode.canCompact,
     pinSends: 'single',
   },
 };
@@ -216,11 +219,6 @@ export function orderedChoices(order: readonly string[], choices: readonly Choic
 
 export function modeChoices(agent: AgentId, choices: readonly Choice[]): readonly Choice[] {
   return orderedChoices(AGENT_PRESENTATION[agent].modes.order, choices);
-}
-
-/** Whether choosing this mode gives the agent unrestricted access, so the person is asked first. */
-export function isDangerousMode(agent: AgentId, mode: string): boolean {
-  return AGENT_PRESENTATION[agent].modes.dangerous.includes(mode);
 }
 
 export function isRecommendedMode(agent: AgentId, mode: string): boolean {
@@ -303,8 +301,4 @@ export function toggleOptions(agent: AgentId, options: readonly ChatOption[]): r
 /** How a "Send all" of comment pins reaches `agent`: one message with a subagent per pin, or one message per pin. */
 export function pinSendMode(agent: AgentId): 'subagents' | 'single' {
   return AGENT_PRESENTATION[agent].pinSends;
-}
-
-export function canCompact(agent: AgentId): boolean {
-  return AGENT_PRESENTATION[agent].canCompact;
 }

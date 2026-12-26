@@ -33,7 +33,7 @@ fs.mkdirSync(path.dirname(output), { recursive: true });
 esbuild.buildSync({
   stdin: {
     contents: [
-      "export { auditPlan, importedTargets, parseAuditScope } from './src/features/audits/auditScope';",
+      "export { auditPlan, importedTargets, parseAuditScope, relativeTo } from './src/features/audits/auditScope';",
       "export { auditCache, runAudit, frontmatterOf, headingComponents } from './src/features/audits/auditRunner';",
       "export { applyFixes, fixGesture, frontmatterGesture, newElement, absolutePath } from './src/features/audits/auditFixes';",
       "export { auditView } from './src/features/audits/auditView';",
@@ -91,6 +91,16 @@ const { act } = React;
 const { createRoot } = require('react-dom/client');
 const audits = require(output);
 const { parsePage } = require('#dist/electron/parse/astroParser.js');
+
+test('a finding round-trips through its project path on POSIX and Windows', () => {
+  const file = 'src/pages/index.astro';
+  for (const root of ['/site/', 'C:\\site\\']) {
+    const absolute = audits.absolutePath(root, file);
+    assert.equal(audits.relativeTo(root, absolute), file);
+  }
+  assert.equal(audits.absolutePath('C:\\site', file), 'C:\\site\\src\\pages\\index.astro');
+  assert.throws(() => audits.absolutePath('/site', '/outside.astro'), /project-relative file/);
+});
 
 const parse = (source) => {
   const parsed = audits.parsePageResult(parsePage(source, { locs: true }));

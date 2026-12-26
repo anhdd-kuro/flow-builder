@@ -29,9 +29,28 @@ test('routes split symbols and the shared agent skill layout', () => {
   assert.equal(assetBatch.kind, 'manual');
   assert.ok(assetBatch.targets.includes('apps/desktop/src/features/assets/assetKinds.ts'));
   assert.equal(assetBatch.redirects?.['convertible'], 'apps/desktop/src/features/assets/assetKinds.ts#convertibleAssetName');
+  assert.ok(assetBatch.targets.includes('apps/desktop/src/features/assets/AssetsPanel.tsx'));
   const studioProject = find('studio/src/features/project/projectServer.ts');
   assert.equal(studioProject.kind, 'manual');
   assert.equal(studioProject.redirects?.['readSource'], 'apps/studio/src/features/project/projectFiles.ts#readSource');
+});
+
+test('upstream edits reach the owner of each split or retained symbol', () => {
+  const { find } = loadMapping();
+  const cases = [
+    ['shared/properties/ai/agentPresentation.ts', 'isDangerousMode', 'apps/desktop/shared/properties/ai/agentSessionPolicy.ts#isDangerousMode'],
+    ['src/features/audits/auditFixes.ts', 'absolutePath', 'apps/desktop/src/features/audits/auditScope.ts#absolutePath'],
+    ['src/features/props/ListField.tsx', 'LIST_ROWS_BATCH', 'apps/desktop/src/features/props/ListFieldEditor.tsx#LIST_ROWS_BATCH'],
+    ['src/features/style/model/webflow.ts', 'fileWriteLane', 'packages/editor/src/style.ts#laneFor'],
+    ['src/features/style/model/webflow.ts', 'writeFileNow', 'apps/desktop/src/features/style/model/webflow.ts#writeFileNow'],
+    ['test/integration/cmsTableFlow.js', 'launch', 'apps/desktop/test/integration/cmsTableFixture.js#launch'],
+  ] as const;
+  for (const [source, symbol, location] of cases) {
+    const owner = find(source);
+    assert.equal(owner.kind, 'manual');
+    assert.equal(owner.redirects?.[symbol], location);
+    assert.ok(owner.targets.includes(location.slice(0, location.indexOf('#'))));
+  }
 });
 
 test('reports a mapped rename, deletion, addition and overlapping edit on the current fork tree', (context) => {
@@ -53,6 +72,8 @@ test('reports a mapped rename, deletion, addition and overlapping edit on the cu
   write('src/edit.ts', 'base edit\n');
   write('src/rename.ts', 'stable content for the rename\n');
   write('src/remove.ts', 'content to remove\n');
+  write('src/features/audits/auditFixes.ts', 'original fixes\n');
+  write('src/features/audits/auditScope.ts', 'original scope\n');
   git('add', '.');
   git('commit', '--quiet', '-m', 'base');
   const base = git('rev-parse', 'HEAD');
@@ -66,6 +87,11 @@ test('reports a mapped rename, deletion, addition and overlapping edit on the cu
   write('apps/desktop/src/edit.ts', 'fork edit\n');
   write('apps/desktop/src/rename.ts', 'stable content for the rename\n');
   write('apps/desktop/src/remove.ts', 'content to remove\n');
+  write('apps/desktop/src/features/audits/auditScope.ts', 'shared path owner\n');
+  const missing = spawnSync(process.execPath, [checker, '--base', base, '--tip', tip], { cwd: root, encoding: 'utf8' });
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /Missing fork destination: src\/features\/audits\/auditFixes.ts -> apps\/desktop\/src\/features\/audits\/auditFixes.ts/);
+  write('apps/desktop/src/features/audits/auditFixes.ts', 'edit gestures\n');
   const reportPath = path.join(root, 'report.json');
   const check = spawnSync(process.execPath, [checker, '--base', base, '--tip', tip, '--json', reportPath], { cwd: root, encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);

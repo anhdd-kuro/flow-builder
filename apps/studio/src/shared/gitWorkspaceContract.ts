@@ -1,5 +1,5 @@
 import { assert } from '../../vendor/stacki/shared/core/assert';
-import { record, string } from './validation';
+import { record, string } from './primitiveValidation';
 
 /**
  * The container route that takes in what GitHub's published branch gained. The Worker's

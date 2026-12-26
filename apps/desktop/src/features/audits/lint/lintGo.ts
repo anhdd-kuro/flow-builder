@@ -5,7 +5,7 @@
 // Lighthouse finding opens the page that serves the address it measured, and says so when no page in the project does.
 import type { LintFinding } from '../../../../shared/properties/lintAudits/lintAuditsTypes';
 import { readPage } from '../../../ipc/bridge';
-import { absolutePath } from '../auditFixes';
+import { absolutePath } from '../auditScope';
 import type { AuditCodeTarget } from '../codeTarget';
 import { isMarkupFile, markupPlace, pageOfAddress, type LintPlace, type MarkupPlace, type ProjectPage } from './lintPlaces';
 
