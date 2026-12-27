@@ -5,9 +5,8 @@
 // (it is `pointer-events: none` through `.rail-tooltip`, and sits outside the row's own text), and a row without a
 // shortcut never gets one. `ariaKeyShortcuts` turns the shown glyphs into the names ARIA expects.
 // Method: mount the real components in jsdom; hover is a dispatched mouseover (React derives mouseenter from it), focus is a
-// real focus. The rest is driven, not waited for: once the rows are mounted the test takes over `setTimeout`
-// (node:test's mock timers) and moves the clock past the shared delay, read through the product's own constant, so a
-// loaded runner cannot show or hide the tip late.
+// real focus. The test takes over `setTimeout` before opening a menu because focusing its first row starts the
+// tooltip timer. The mock clock then advances past the shared delay, read through the product's own constant.
 const assert = require('node:assert/strict');
 const { test, afterEach } = require('node:test');
 const fs = require('node:fs');
@@ -67,7 +66,6 @@ afterEach(async () => {
 });
 
 const tips = () => [...dom.window.document.body.querySelectorAll('.shortcut-tip[role="tooltip"]')];
-// Takes over the clock once the surface is mounted (mounting and opening keep real timers), then moves it past the rest.
 const driveClock = (context) => context.mock.timers.enable({ apis: ['setTimeout'] });
 const rest = (context) => act(async () => context.mock.timers.tick(RESTED_MS));
 const hover = (element) => act(async () => element.dispatchEvent(new dom.window.MouseEvent('mouseover', { bubbles: true })));
@@ -98,8 +96,9 @@ function MenuHarness() {
   );
 }
 
-async function openMenu() {
+async function openMenu(context) {
   await mountElement(React.createElement(MenuHarness));
+  driveClock(context);
   await act(async () => dom.window.document.getElementById('opener').click());
   await act(async () => new Promise((resolve) => setImmediate(resolve)));
   const rows = [...dom.window.document.querySelectorAll('.menu-row')];
@@ -118,8 +117,7 @@ test('ariaKeyShortcuts names modifiers the way ARIA does and leaves plain keys a
 });
 
 test('a menu row prints no shortcut; the tip names it after the rest and goes on leave', async (context) => {
-  const { copy } = await openMenu();
-  driveClock(context);
+  const { copy } = await openMenu(context);
   assert.equal(copy.textContent, 'Copy', 'the key is not in the row text');
   assert.equal(copy.getAttribute('aria-keyshortcuts'), 'Meta+C', 'screen readers still hear it');
   await hover(copy);
@@ -133,8 +131,7 @@ test('a menu row prints no shortcut; the tip names it after the rest and goes on
 });
 
 test('a quick pass over a row shows nothing', async (context) => {
-  const { copy } = await openMenu();
-  driveClock(context);
+  const { copy } = await openMenu(context);
   await hover(copy);
   await leave(copy);
   await rest(context);
@@ -142,8 +139,7 @@ test('a quick pass over a row shows nothing', async (context) => {
 });
 
 test('a digit that chooses a row is told the same way; a row with no key gets no tip', async (context) => {
-  const { first, plain } = await openMenu();
-  driveClock(context);
+  const { first, plain } = await openMenu(context);
   assert.equal(first.textContent, 'First');
   assert.equal(first.getAttribute('aria-keyshortcuts'), '1');
   await hover(first);
@@ -157,8 +153,7 @@ test('a digit that chooses a row is told the same way; a row with no key gets no
 });
 
 test('keyboard focus shows the tip after the rest and blur hides it', async (context) => {
-  const { copy } = await openMenu();
-  driveClock(context);
+  const { copy } = await openMenu(context);
   await act(async () => copy.blur());
   await act(async () => copy.focus());
   await rest(context);
@@ -168,8 +163,7 @@ test('keyboard focus shows the tip after the rest and blur hides it', async (con
 });
 
 test('the tip is the app tooltip, outside the menu, and cannot take a click', async (context) => {
-  const { copy } = await openMenu();
-  driveClock(context);
+  const { copy } = await openMenu(context);
   await hover(copy);
   await rest(context);
   const [tip] = tips();
@@ -185,13 +179,13 @@ test('the More menu row prints no shortcut and tells it in the tip', async (cont
       items: [{ label: 'Settings', shortcut: '⌥S', onSelect: () => undefined }, { label: 'Other' }],
     }),
   );
+  driveClock(context);
   await act(async () => dom.window.document.querySelector('.more-menu-button').click());
   await act(async () => new Promise((resolve) => setImmediate(resolve)));
   const row = [...dom.window.document.querySelectorAll('.more-menu-item')].find((element) => element.textContent === 'Settings');
   assert.ok(row !== undefined, 'the row text is the label alone');
   assert.equal(dom.window.document.querySelector('.more-menu-shortcut') === null, true);
   assert.equal(row.getAttribute('aria-keyshortcuts'), 'Alt+S');
-  driveClock(context);
   await hover(row);
   await rest(context);
   assert.equal(tips()[0].textContent, 'Settings (⌥S)');
